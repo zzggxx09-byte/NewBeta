@@ -25,6 +25,8 @@ public class ModItems {
     public static Item flintAxe;
     public static Item flintShovel;
     public static Item flintHoe;
+    public static Item fiberBow;
+    public static Item woodenArrow;
 
     public static Item.ToolMaterial FLINT;
 
@@ -98,5 +100,17 @@ public class ModItems {
                 .setTextureName(NewBeta.MODID + ":flint_hoe")
                 .setCreativeTab(CreativeTabs.tabTools);
         GameRegistry.registerItem(flintHoe, "flint_hoe");
+
+                fiberBow = new FiberBow()
+                .setUnlocalizedName("fiber_bow")
+                .setTextureName(NewBeta.MODID + ":fiber_bow")
+                .setCreativeTab(CreativeTabs.tabCombat);
+        GameRegistry.registerItem(fiberBow, "fiber_bow");
+
+        woodenArrow = new Item()
+                .setUnlocalizedName("wooden_arrow")
+                .setTextureName(NewBeta.MODID + ":wooden_arrow")
+                .setCreativeTab(CreativeTabs.tabCombat);
+        GameRegistry.registerItem(woodenArrow, "wooden_arrow");
     }
 }

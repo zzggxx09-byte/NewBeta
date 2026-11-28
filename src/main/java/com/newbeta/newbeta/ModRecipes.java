@@ -1,24 +1,62 @@
 package com.newbeta.newbeta;
 
 import cpw.mods.fml.common.registry.GameRegistry;
+import java.util.Iterator;
+import java.util.List;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.crafting.CraftingManager;
+import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.item.crafting.ShapedRecipes;
 
 public class ModRecipes {
 
     public static void init() {
+        // 1. Спочатку видаляємо ванільні рецепти (порядок важливий!)
+        removeRecipesFor(
+                Items.wooden_sword, Items.wooden_pickaxe, Items.wooden_axe,
+                Items.wooden_shovel, Items.wooden_hoe,
+                Items.stone_sword, Items.stone_pickaxe, Items.stone_axe,
+                Items.stone_shovel, Items.stone_hoe);
+
+        // 2. Cobblestone інструменти (булижник + палиці + Plant Fiber)
         addWithFiber(new ItemStack(ModItems.cobbleSword),   "C", "C", "S");
         addWithFiber(new ItemStack(ModItems.cobblePickaxe), "CCC", " S ", " S ");
         addWithFiber(new ItemStack(ModItems.cobbleAxe),     "CC", "CS", " S");
         addWithFiber(new ItemStack(ModItems.cobbleHoe),     "CC", " S", " S");
 
+        // 3. Дерев'яні інструменти (дошки + палиці + Plant Fiber)
+        addWithFiber(new ItemStack(Items.wooden_sword),   "P", "P", "S");
+        addWithFiber(new ItemStack(Items.wooden_pickaxe), "PPP", " S ", " S ");
+        addWithFiber(new ItemStack(Items.wooden_axe),     "PP", "PS", " S");
+        addWithFiber(new ItemStack(Items.wooden_shovel),  "P", "S", "S");
+        addWithFiber(new ItemStack(Items.wooden_hoe),     "PP", " S", " S");
+
+        // 4. Ремонт дерев'яних інструментів дошками
         GameRegistry.addRecipe(new WoodRepairRecipe());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void removeRecipesFor(Item... items) {
+        List<IRecipe> list = (List<IRecipe>) CraftingManager.getInstance().getRecipeList();
+        Iterator<IRecipe> it = list.iterator();
+        while (it.hasNext()) {
+            ItemStack out = it.next().getRecipeOutput();
+            if (out == null) continue;
+            for (Item item : items) {
+                if (out.getItem() == item) {
+                    it.remove();
+                    break;
+                }
+            }
+        }
     }
 
     private static ItemStack stackFor(char c) {
         if (c == 'C') return new ItemStack(Blocks.cobblestone);
+        if (c == 'P') return new ItemStack(Blocks.planks, 1, 32767); // будь-які дошки
         if (c == 'S') return new ItemStack(Items.stick);
         return null;
     }

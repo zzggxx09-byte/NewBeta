@@ -3,8 +3,14 @@ package com.newbeta.newbeta;
 import cpw.mods.fml.common.registry.GameRegistry;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemAxe;
+import net.minecraft.item.ItemHoe;
+import net.minecraft.item.ItemPickaxe;
+import net.minecraft.item.ItemSpade;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemSword;
 import net.minecraftforge.common.util.EnumHelper;
 
 public class ModItems {
@@ -14,6 +20,13 @@ public class ModItems {
     public static Item cobblePickaxe;
     public static Item cobbleAxe;
     public static Item cobbleHoe;
+    public static Item flintSword;
+    public static Item flintPickaxe;
+    public static Item flintAxe;
+    public static Item flintShovel;
+    public static Item flintHoe;
+
+    public static Item.ToolMaterial FLINT;
 
     public static Item.ToolMaterial COBBLE_UNSTABLE;
 
@@ -46,10 +59,44 @@ public class ModItems {
                 .setCreativeTab(CreativeTabs.tabTools);
         GameRegistry.registerItem(cobbleAxe, "cobblestone_axe");
 
-                cobbleHoe = new CobbleHoe(COBBLE_UNSTABLE)
+        cobbleHoe = new CobbleHoe(COBBLE_UNSTABLE)
                 .setUnlocalizedName("cobblestone_hoe")
                 .setTextureName(NewBeta.MODID + ":cobblestone_hoe")
                 .setCreativeTab(CreativeTabs.tabTools);
         GameRegistry.registerItem(cobbleHoe, "cobblestone_hoe");
+
+        // Кремінь: як у каменю: рівень 1, 131 міцності, швидкість 4, шкода 1
+        FLINT = EnumHelper.addToolMaterial("FLINT", 1, 131, 4.0F, 1.0F, 5);
+        FLINT.setRepairItem(new ItemStack(Items.flint));
+
+        flintSword = new ItemSword(FLINT)
+                .setUnlocalizedName("flint_sword")
+                .setTextureName(NewBeta.MODID + ":flint_sword")
+                .setCreativeTab(CreativeTabs.tabCombat);
+        GameRegistry.registerItem(flintSword, "flint_sword");
+
+        flintPickaxe = new ItemPickaxe(FLINT) {}
+                .setUnlocalizedName("flint_pickaxe")
+                .setTextureName(NewBeta.MODID + ":flint_pickaxe")
+                .setCreativeTab(CreativeTabs.tabTools);
+        GameRegistry.registerItem(flintPickaxe, "flint_pickaxe");
+
+        flintAxe = new ItemAxe(FLINT) {}
+                .setUnlocalizedName("flint_axe")
+                .setTextureName(NewBeta.MODID + ":flint_axe")
+                .setCreativeTab(CreativeTabs.tabTools);
+        GameRegistry.registerItem(flintAxe, "flint_axe");
+
+        flintShovel = new ItemSpade(FLINT) {}
+                .setUnlocalizedName("flint_shovel")
+                .setTextureName(NewBeta.MODID + ":flint_shovel")
+                .setCreativeTab(CreativeTabs.tabTools);
+        GameRegistry.registerItem(flintShovel, "flint_shovel");
+
+        flintHoe = new ItemHoe(FLINT)
+                .setUnlocalizedName("flint_hoe")
+                .setTextureName(NewBeta.MODID + ":flint_hoe")
+                .setCreativeTab(CreativeTabs.tabTools);
+        GameRegistry.registerItem(flintHoe, "flint_hoe");
     }
 }

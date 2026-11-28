@@ -9,19 +9,25 @@ import net.minecraft.nbt.NBTTagList;
 public class FlintStats {
 
     // Скільки перших використань працює шовковий дотик і "алмазна" швидкість
-    public static final int SILK_USES = 15;
+    public static final int SILK_USES = 10;
 
     private static final String SILK_TAG = "NewBetaFlintSilk";
 
     // Швидкість копання залежно від пошкодження предмета
-    public static float speed(ItemStack stack) {
+        public static float speed(ItemStack stack) {
         int d = stack.getItemDamage();
-        if (d < SILK_USES) return 7.5F;               // майже алмазна
-        if (d <= 50) {
-            return 6.0F - (d - SILK_USES) * (2.0F / (50 - SILK_USES)); // залізна -> кам'яна
+        if (d < SILK_USES) return 7.5F;                       // майже алмазна + шовковий дотик
+
+        // t: від 0 до 1 від кінця "алмазної" фази до повного зносу
+        float t = (float) (d - SILK_USES) / (stack.getMaxDamage() - SILK_USES);
+        t = Math.max(0.0F, Math.min(1.0F, t));
+
+        if (t <= 0.25F) {
+            return 6.0F - (t / 0.25F) * 2.0F;                 // залізна -> кам'яна
         }
-        float s = 4.0F - (d - 50) * (2.0F / 81.0F);    // кам'яна -> дерев'яна
-        return Math.max(2.0F, s);
+        float s = 4.0F - ((t - 0.25F) / 0.5F) * 2.0F;         // кам'яна -> дерев'яна
+        return Math.max(2.0F, s);                              // з ~75% зносу вже як дерев'яна
+        }
     }
 
     // Бонус до шкоди меча відносно кам'яного (5): 6.75 -> 5 -> 4

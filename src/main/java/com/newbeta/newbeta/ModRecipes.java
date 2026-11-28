@@ -34,7 +34,14 @@ public class ModRecipes {
         addWithFiber(new ItemStack(Items.wooden_shovel),  "P", "S", "S");
         addWithFiber(new ItemStack(Items.wooden_hoe),     "PP", " S", " S");
 
-        // 4. Ремонт дерев'яних інструментів дошками
+        // 4. Кремінні інструменти (кремінь + палиці + Plant Fiber)
+        addWithFiber(new ItemStack(ModItems.flintSword),   "F", "F", "S");
+        addWithFiber(new ItemStack(ModItems.flintPickaxe), "FFF", " S ", " S ");
+        addWithFiber(new ItemStack(ModItems.flintAxe),     "FF", "FS", " S");
+        addWithFiber(new ItemStack(ModItems.flintShovel),  "F", "S", "S");
+        addWithFiber(new ItemStack(ModItems.flintHoe),     "FF", " S", " S");
+
+        // 5. Ремонт дерев'яних інструментів дошками
         GameRegistry.addRecipe(new WoodRepairRecipe());
     }
 
@@ -56,6 +63,7 @@ public class ModRecipes {
 
     private static ItemStack stackFor(char c) {
         if (c == 'C') return new ItemStack(Blocks.cobblestone);
+        if (c == 'F') return new ItemStack(Items.flint);
         if (c == 'P') return new ItemStack(Blocks.planks, 1, 32767); // будь-які дошки
         if (c == 'S') return new ItemStack(Items.stick);
         return null;

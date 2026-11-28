@@ -1,0 +1,15 @@
+[
+  {
+    "modid": "newbeta",
+    "name": "NewBeta",
+    "description": "NewBeta mod for Minecraft 1.7.10",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "authorList": [],
+    "credits": "",
+    "url": "",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]

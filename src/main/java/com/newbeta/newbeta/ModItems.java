@@ -27,6 +27,8 @@ public class ModItems {
     public static Item flintHoe;
     public static Item fiberBow;
     public static Item woodenArrow;
+    public static Item diggingStick;
+    public static Item.ToolMaterial DIGGING_STICK;
 
     public static Item.ToolMaterial FLINT;
 
@@ -112,5 +114,15 @@ public class ModItems {
                 .setTextureName(NewBeta.MODID + ":wooden_arrow")
                 .setCreativeTab(CreativeTabs.tabCombat);
         GameRegistry.registerItem(woodenArrow, "wooden_arrow");
+
+                // Рівень 0, 131 міцності, швидкість 1.4 (рука 1.0, дерев'яна лопата 2.0)
+        DIGGING_STICK = EnumHelper.addToolMaterial("DIGGING_STICK", 0, 131, 1.4F, 0.0F, 5);
+
+        diggingStick = new ItemSpade(DIGGING_STICK) {}
+                .setUnlocalizedName("digging_stick")
+                .setTextureName(NewBeta.MODID + ":digging_stick")
+                .setCreativeTab(CreativeTabs.tabTools)
+                .setFull3D();
+        GameRegistry.registerItem(diggingStick, "digging_stick");
     }
 }

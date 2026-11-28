@@ -55,6 +55,11 @@ public class ModRecipes {
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.diggingStick),
                 "L", "L", 'L', "logWood"));
 
+                // Bomb: TNT в центрі, булижник з боків і знизу, нитка зверху -> 8 бомб
+        GameRegistry.addShapedRecipe(new ItemStack(ModItems.bomb, 8),
+                " S ", "CTC", " C ",
+                'S', Items.string, 'T', Blocks.tnt, 'C', Blocks.cobblestone);
+
         // 6. Ремонт дерев'яних інструментів дошками
         GameRegistry.addRecipe(new WoodRepairRecipe());
     }

@@ -1,24 +1,57 @@
 package com.newbeta.newbeta;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import java.util.Random;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.event.world.BlockEvent;
 
 public class DropHandler {
 
-    // Насіння з tall grass: 1/8. Plant Fiber в 2 рази рідше: 1/16.
+    // Plant Fiber: у ванілі насіння з tall grass 1/8, fiber в 2 рази рідше
     private static final int FIBER_CHANCE = 16;
+
+    // Digging Stick: шанс за кожен зламаний блок (0.08 = 8%)
+    private static final float WHEAT_SEEDS = 0.08F;
+    private static final float PUMPKIN_SEEDS = 0.04F;
+    private static final float MELON_SEEDS = 0.04F;
+    private static final float COCOA_BEANS = 0.015F;
+    private static final float POTATO = 0.01F;
+    private static final float CARROT = 0.01F;
+    private static final float BONES = 0.04F; // тільки Dirt
 
     @SubscribeEvent
     public void onHarvest(BlockEvent.HarvestDropsEvent event) {
         if (event.world.isRemote) return;
-        if (event.block != Blocks.tallgrass) return;
-        if (event.blockMetadata != 1) return; // 1 = tall grass
         if (event.isSilkTouching) return;
 
-        if (event.world.rand.nextInt(FIBER_CHANCE) == 0) {
-            event.drops.add(new ItemStack(ModItems.plantFiber));
+        // Plant Fiber з tall grass (meta 1)
+        if (event.block == Blocks.tallgrass && event.blockMetadata == 1) {
+            if (event.world.rand.nextInt(FIBER_CHANCE) == 0) {
+                event.drops.add(new ItemStack(ModItems.plantFiber));
+            }
+            return;
+        }
+
+        // Лут з Grass і Dirt, тільки якщо копати Digging Stick
+        if (event.block == Blocks.grass || event.block == Blocks.dirt) {
+            EntityPlayer player = event.harvester;
+            if (player == null) return;
+            ItemStack held = player.getCurrentEquippedItem();
+            if (held == null || held.getItem() != ModItems.diggingStick) return;
+
+            Random r = event.world.rand;
+            if (r.nextFloat() < WHEAT_SEEDS) event.drops.add(new ItemStack(Items.wheat_seeds));
+            if (r.nextFloat() < PUMPKIN_SEEDS) event.drops.add(new ItemStack(Items.pumpkin_seeds));
+            if (r.nextFloat() < MELON_SEEDS) event.drops.add(new ItemStack(Items.melon_seeds));
+            if (r.nextFloat() < COCOA_BEANS) event.drops.add(new ItemStack(Items.dye, 1, 3));
+            if (r.nextFloat() < POTATO) event.drops.add(new ItemStack(Items.potato));
+            if (r.nextFloat() < CARROT) event.drops.add(new ItemStack(Items.carrot));
+            if (event.block == Blocks.dirt && r.nextFloat() < BONES) {
+                event.drops.add(new ItemStack(Items.bone));
+            }
         }
     }
-}
+                    }

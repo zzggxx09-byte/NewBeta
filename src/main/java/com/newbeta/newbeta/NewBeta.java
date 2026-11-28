@@ -27,6 +27,7 @@ public class NewBeta {
         @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         MinecraftForge.EVENT_BUS.register(new DropHandler());
+        MinecraftForge.EVENT_BUS.register(new ToolBoostHandler());
         ModRecipes.init();
     }
 }

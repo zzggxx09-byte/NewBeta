@@ -41,7 +41,16 @@ public class ModRecipes {
         addWithFiber(new ItemStack(ModItems.flintShovel),  "F", "S", "S");
         addWithFiber(new ItemStack(ModItems.flintHoe),     "FF", " S", " S");
 
-        // 5. Ремонт дерев'яних інструментів дошками
+        // 5. Fiber Bow і Wooden Arrow
+        // Лук: як ванільний, але замість нитки Plant Fiber
+        GameRegistry.addShapedRecipe(new ItemStack(ModItems.fiberBow),
+                " SF", "S F", " SF",
+                'S', Items.stick, 'F', ModItems.plantFiber);
+        // Стріла: палиця + пір'я (в будь-яких слотах) -> 4 стріли
+        GameRegistry.addShapelessRecipe(new ItemStack(ModItems.woodenArrow, 4),
+                Items.stick, Items.feather);
+
+        // 6. Ремонт дерев'яних інструментів дошками
         GameRegistry.addRecipe(new WoodRepairRecipe());
     }
 

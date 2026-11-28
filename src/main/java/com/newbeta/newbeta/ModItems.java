@@ -29,6 +29,7 @@ public class ModItems {
     public static Item woodenArrow;
     public static Item diggingStick;
     public static Item.ToolMaterial DIGGING_STICK;
+    public static Item bomb;
 
     public static Item.ToolMaterial FLINT;
 
@@ -124,5 +125,11 @@ public class ModItems {
                 .setCreativeTab(CreativeTabs.tabTools)
                 .setFull3D();
         GameRegistry.registerItem(diggingStick, "digging_stick");
+
+                bomb = new ItemBomb()
+                .setUnlocalizedName("bomb")
+                .setTextureName(NewBeta.MODID + ":bomb")
+                .setCreativeTab(CreativeTabs.tabCombat);
+        GameRegistry.registerItem(bomb, "bomb");
     }
 }

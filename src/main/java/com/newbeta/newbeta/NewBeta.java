@@ -4,6 +4,8 @@ import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import cpw.mods.fml.common.registry.EntityRegistry;
+import cpw.mods.fml.relauncher.Side;
 import net.minecraftforge.common.MinecraftForge;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -34,6 +36,12 @@ public class NewBeta {
         MinecraftForge.EVENT_BUS.register(flint);
         FMLCommonHandler.instance().bus().register(flint);
 
+        // Бомба: сутність і її відображення на клієнті
+        EntityRegistry.registerModEntity(EntityBomb.class, "Bomb", 0, this, 64, 10, true);
+        if (event.getSide() == Side.CLIENT) {
+            ClientProxy.init();
+        }
+
         ModRecipes.init();
     }
-}
+    }

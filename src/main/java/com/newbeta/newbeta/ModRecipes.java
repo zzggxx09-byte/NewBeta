@@ -10,6 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.CraftingManager;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.item.crafting.ShapedRecipes;
+import net.minecraftforge.oredict.ShapedOreRecipe;
 
 public class ModRecipes {
 
@@ -49,6 +50,10 @@ public class ModRecipes {
         // Стріла: палиця + пір'я (в будь-яких слотах) -> 4 стріли
         GameRegistry.addShapelessRecipe(new ItemStack(ModItems.woodenArrow, 4),
                 Items.stick, Items.feather);
+
+                // Digging Stick: дві колоди одна на одній (будь-які)
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.diggingStick),
+                "L", "L", 'L', "logWood"));
 
         // 6. Ремонт дерев'яних інструментів дошками
         GameRegistry.addRecipe(new WoodRepairRecipe());

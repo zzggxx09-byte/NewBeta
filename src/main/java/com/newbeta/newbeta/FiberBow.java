@@ -17,13 +17,15 @@ import net.minecraftforge.event.entity.player.ArrowNockEvent;
 
 public class FiberBow extends ItemBow {
 
-    private static final float DRAW_TICKS = 14.0F;          // у ванілі 20
-    private static final float ARROW_SPEED = 1.6F;          // у ванілі 2.0
-    private static final double WOODEN_ARROW_DAMAGE = 1.5D; // у ванілі 2.0
+    private static final float DRAW_TICKS = 14.0F;          // у ванілі 20 (швидший натяг)
+    private static final float ARROW_SPEED = 1.0F;          // у ванілі 2.0 (дальність і шкода)
+    private static final double WOODEN_ARROW_DAMAGE = 1.0D; // у ванілі 2.0
+    private static final float INACCURACY = 5.0F;           // у ванілі 1.0 (розкид)
+    private static final int DURABILITY = 60;               // у ванілі 385
 
     public FiberBow() {
         super();
-        this.setMaxDamage(150); // у ванілі 385
+        this.setMaxDamage(DURABILITY);
     }
 
     @Override
@@ -60,7 +62,10 @@ public class FiberBow extends ItemBow {
         if (f > 1.0F) f = 1.0F;
 
         EntityArrow arrow = new EntityArrow(world, player, f * ARROW_SPEED);
-        if (f == 1.0F) arrow.setIsCritical(true);
+        // Додатковий розкид стріли (критичних влучань у цього лука немає)
+        arrow.setThrowableHeading(arrow.motionX, arrow.motionY, arrow.motionZ,
+                f * ARROW_SPEED * 1.5F, INACCURACY);
+
         if (hasWooden) arrow.setDamage(WOODEN_ARROW_DAMAGE);
 
         int power = EnchantmentHelper.getEnchantmentLevel(Enchantment.power.effectId, stack);

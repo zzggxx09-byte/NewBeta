@@ -15,11 +15,12 @@ public class Unstable {
         if (extra > 0) stack.damageItem(extra, user);
     }
 
-    private static int roll() {
+        private static int roll() {
         int r = RAND.nextInt(100);
-        if (r < 50) return 0; // 50% нічого
-        if (r < 80) return 1; // 30% +1
-        if (r < 95) return 2; // 15% +2
-        return 4;             // 5%  різкий злам: +4
+        if (r < 35) return 0;  // 35% нічого
+        if (r < 65) return 1;  // 30% +1
+        if (r < 85) return 3;  // 20% +3
+        if (r < 95) return 6;  // 10% +6
+        return 12;             // 5%  раптовий злам: +12
     }
 }

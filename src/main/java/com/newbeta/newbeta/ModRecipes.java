@@ -13,6 +13,8 @@ public class ModRecipes {
         addWithFiber(new ItemStack(ModItems.cobblePickaxe), "CCC", " S ", " S ");
         addWithFiber(new ItemStack(ModItems.cobbleAxe),     "CC", "CS", " S");
         addWithFiber(new ItemStack(ModItems.cobbleHoe),     "CC", " S", " S");
+
+        GameRegistry.addRecipe(new WoodRepairRecipe());
     }
 
     private static ItemStack stackFor(char c) {

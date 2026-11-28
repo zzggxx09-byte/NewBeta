@@ -11,10 +11,15 @@ import net.minecraft.item.crafting.CraftingManager;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.item.crafting.ShapedRecipes;
 import net.minecraftforge.oredict.ShapedOreRecipe;
+import net.minecraftforge.oredict.ShapelessOreRecipe;
 
 public class ModRecipes {
 
     public static void init() {
+
+                ContentFilter.removeRecipes();
+        ContentFilter.hideFromCreative();
+        
         // 1. Спочатку видаляємо ванільні рецепти (порядок важливий!)
         removeRecipesFor(
                 Items.wooden_sword, Items.wooden_pickaxe, Items.wooden_axe,
@@ -106,6 +111,9 @@ public class ModRecipes {
                         ItemStack[] grid = base.clone();
                         grid[i] = new ItemStack(ModItems.plantFiber);
                         GameRegistry.addRecipe(new ShapedRecipes(3, 3, grid, result.copy()));
+
+                                // Будь-яка колода -> 4 Oak Planks (Wood Planks)
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(Blocks.planks, 4, 0), "logWood"));
                     }
                 }
             }

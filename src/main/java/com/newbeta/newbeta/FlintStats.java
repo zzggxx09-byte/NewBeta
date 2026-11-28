@@ -14,7 +14,7 @@ public class FlintStats {
     private static final String SILK_TAG = "NewBetaFlintSilk";
 
     // Швидкість копання залежно від пошкодження предмета
-        public static float speed(ItemStack stack) {
+    public static float speed(ItemStack stack) {
         int d = stack.getItemDamage();
         if (d < SILK_USES) return 7.5F;                       // майже алмазна + шовковий дотик
 
@@ -27,7 +27,6 @@ public class FlintStats {
         }
         float s = 4.0F - ((t - 0.25F) / 0.5F) * 2.0F;         // кам'яна -> дерев'яна
         return Math.max(2.0F, s);                              // з ~75% зносу вже як дерев'яна
-        }
     }
 
     // Бонус до шкоди меча відносно кам'яного (5): 6.75 -> 5 -> 4

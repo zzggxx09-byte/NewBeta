@@ -1,5 +1,6 @@
 package com.newbeta.newbeta;
 
+import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
@@ -24,10 +25,15 @@ public class NewBeta {
         ModItems.init();
     }
 
-        @Mod.EventHandler
+    @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         MinecraftForge.EVENT_BUS.register(new DropHandler());
         MinecraftForge.EVENT_BUS.register(new ToolBoostHandler());
+
+        FlintHandler flint = new FlintHandler();
+        MinecraftForge.EVENT_BUS.register(flint);
+        FMLCommonHandler.instance().bus().register(flint);
+
         ModRecipes.init();
     }
 }

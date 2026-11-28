@@ -38,7 +38,7 @@ public class ModItems {
         GameRegistry.registerItem(plantFiber, "plant_fiber");
 
         // Як у каменю: рівень 1, 131 міцності, швидкість 4, шкода 1, зачарування 5
-        COBBLE_UNSTABLE = EnumHelper.addToolMaterial("COBBLE_UNSTABLE", 1, 131, 4.0F, 1.0F, 5);
+        COBBLE_UNSTABLE = EnumHelper.addToolMaterial("COBBLE_UNSTABLE", 1,70, 4.0F, 1.0F, 5);
         COBBLE_UNSTABLE.setRepairItem(new ItemStack(Blocks.cobblestone));
 
         cobbleSword = new CobbleSword(COBBLE_UNSTABLE)

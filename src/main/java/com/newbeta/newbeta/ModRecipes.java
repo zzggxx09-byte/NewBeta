@@ -12,6 +12,7 @@ public class ModRecipes {
         addWithFiber(new ItemStack(ModItems.cobbleSword),   "C", "C", "S");
         addWithFiber(new ItemStack(ModItems.cobblePickaxe), "CCC", " S ", " S ");
         addWithFiber(new ItemStack(ModItems.cobbleAxe),     "CC", "CS", " S");
+        addWithFiber(new ItemStack(ModItems.cobbleHoe),     "CC", " S", " S");
     }
 
     private static ItemStack stackFor(char c) {

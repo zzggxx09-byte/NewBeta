@@ -7,6 +7,11 @@ import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.event.world.BlockEvent;
+import net.minecraft.entity.EntityList;
+import net.minecraft.entity.EntityLiving;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.item.EntityItem;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
 
 public class DropHandler {
 
@@ -60,6 +65,29 @@ public class DropHandler {
             if (r.nextFloat() < CARROT) event.drops.add(new ItemStack(Items.carrot));
             if (event.block == Blocks.dirt && r.nextFloat() < BONES) {
                 event.drops.add(new ItemStack(Items.bone));
+
+                // Моби, з яких НЕ випадає Heart (імена з EntityList). Дописуйте сюди винятки.
+    private static final String[] NO_HEART = { "Slime", "LavaSlime", "Bat" };
+
+        // Heart з мобів, убитих гравцем (100%, крім мобів зі списку винятків)
+    @SubscribeEvent
+    public void onLivingDrops(LivingDropsEvent event) {
+        EntityLivingBase mob = event.entityLiving;
+        if (mob.worldObj.isRemote) return;
+        if (!(mob instanceof EntityLiving)) return; // гравці не дають серця
+
+        // Тільки якщо вбив гравець (мечем, рукою, стрілою, що він випустив)
+        if (!(event.source.getEntity() instanceof EntityPlayer)) return;
+
+        String name = EntityList.getEntityString(mob);
+        if (name != null) {
+            for (String excluded : NO_HEART) {
+                if (excluded.equals(name)) return;
+            }
+        }
+
+        event.drops.add(new EntityItem(mob.worldObj, mob.posX, mob.posY, mob.posZ,
+                new ItemStack(ModItems.heart)));
             }
         }
     }

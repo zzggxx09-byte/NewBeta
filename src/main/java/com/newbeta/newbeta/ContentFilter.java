@@ -19,6 +19,7 @@ import net.minecraft.item.crafting.FurnaceRecipes;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.item.EntityXPOrb;
 
 public class ContentFilter {
 
@@ -168,7 +169,7 @@ public class ContentFilter {
         }
     }
 
-    // Приховати блоки й предмети з креативу (варіанти ховає CreativeFilter)
+        // Приховати блоки й предмети з креативу (варіанти ховає CreativeFilter)
     public static void hideFromCreative() {
         for (Block b : blocks()) {
             b.setCreativeTab(null);
@@ -180,9 +181,15 @@ public class ContentFilter {
         }
     }
 
-        // Моби і дропи: не дають їм з'явитися
+    // Моби, дропи і кулі досвіду: не дають їм з'явитися
     @SubscribeEvent
     public void onEntityJoin(EntityJoinWorldEvent event) {
+        // Кулі досвіду: прибрані повністю (разом зі звуком підбору)
+        if (event.entity instanceof EntityXPOrb) {
+            event.setCanceled(true);
+            return;
+        }
+
         // Дропи: предмети зі списку не з'являються на землі
         if (event.entity instanceof EntityItem) {
             ItemStack stack = ((EntityItem) event.entity).getEntityItem();

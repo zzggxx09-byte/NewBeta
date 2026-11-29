@@ -5,11 +5,11 @@ import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.registry.EntityRegistry;
+import cpw.mods.fml.common.registry.LanguageRegistry;
 import cpw.mods.fml.relauncher.Side;
 import net.minecraftforge.common.MinecraftForge;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import cpw.mods.fml.common.registry.LanguageRegistry;
 
 @Mod(modid = NewBeta.MODID, name = NewBeta.NAME, version = NewBeta.VERSION)
 public class NewBeta {
@@ -43,22 +43,19 @@ public class NewBeta {
         EntityRegistry.registerModEntity(EntityBomb.class, "Bomb", 0, this, 64, 10, true);
         if (event.getSide() == Side.CLIENT) {
             ClientProxy.init();
+            MinecraftForge.EVENT_BUS.register(new VanillaTextureOverride());
         }
 
         ModRecipes.init();
-        
+
         MinecraftForge.EVENT_BUS.register(new ContentFilter());
 
-                FlowerCleaner cleaner = new FlowerCleaner();
+        FlowerCleaner cleaner = new FlowerCleaner();
         MinecraftForge.EVENT_BUS.register(cleaner);
         MinecraftForge.TERRAIN_GEN_BUS.register(cleaner);
 
-                // Мак -> Rose
+        // Мак -> Rose
         LanguageRegistry.instance().addStringLocalization("tile.flower2.poppy.name", "en_US", "Rose");
         LOGGER.info("NewBeta: init завершено (версія з FlowerCleaner)");
-
-        if (event.getSide() == Side.CLIENT) {
-    ClientProxy.init();
-    MinecraftForge.EVENT_BUS.register(new VanillaTextureOverride());
     }
-    }
+}

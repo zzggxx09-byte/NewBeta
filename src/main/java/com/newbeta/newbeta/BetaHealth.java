@@ -2,11 +2,16 @@ package com.newbeta.newbeta;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
+import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.FoodStats;
 import net.minecraftforge.event.world.WorldEvent;
 
 public class BetaHealth {
+
+    // Максимальне здоров'я гравця: 8.0 = 4 серця (ванільне 20.0 = 10 сердець)
+    private static final double MAX_HEALTH = 8.0D;
 
     // Постійний "рівень їжі": менше 18 (немає регенерації), менше 7 (немає бігу), більше 0 (немає голоду)
     private static final int BASE_FOOD = 6;
@@ -23,6 +28,15 @@ public class BetaHealth {
         if (player.isSprinting()) player.setSprinting(false);
 
         if (player.worldObj.isRemote) return;
+
+        // Максимум здоров'я
+        IAttributeInstance maxHealth = player.getEntityAttribute(SharedMonsterAttributes.maxHealth);
+        if (maxHealth.getBaseValue() != MAX_HEALTH) {
+            maxHealth.setBaseValue(MAX_HEALTH);
+        }
+        if (player.getHealth() > MAX_HEALTH) {
+            player.setHealth((float) MAX_HEALTH);
+        }
 
         FoodStats stats = player.getFoodStats();
         int level = stats.getFoodLevel();

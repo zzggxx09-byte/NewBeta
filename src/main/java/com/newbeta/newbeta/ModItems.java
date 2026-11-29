@@ -13,6 +13,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
 import net.minecraftforge.common.util.EnumHelper;
 
+
 public class ModItems {
 
     public static Item plantFiber;
@@ -30,6 +31,8 @@ public class ModItems {
     public static Item diggingStick;
     public static Item.ToolMaterial DIGGING_STICK;
     public static Item bomb;
+    public static Item flintKnife;
+    public static Item.ToolMaterial FLINT_KNIFE;
 
     public static Item.ToolMaterial FLINT;
 
@@ -131,5 +134,15 @@ public class ModItems {
                 .setTextureName(NewBeta.MODID + ":bomb")
                 .setCreativeTab(CreativeTabs.tabCombat);
         GameRegistry.registerItem(bomb, "bomb");
+
+                // Ніж: урон 4 (як дерев'яний меч), міцність 35
+        FLINT_KNIFE = EnumHelper.addToolMaterial("FLINT_KNIFE", 0, 35, 2.0F, 0.0F, 5);
+        FLINT_KNIFE.setRepairItem(new ItemStack(Items.flint));
+
+        flintKnife = new ItemSword(FLINT_KNIFE)
+                .setUnlocalizedName("flint_knife")
+                .setTextureName(NewBeta.MODID + ":flint_knife")
+                .setCreativeTab(CreativeTabs.tabCombat);
+        GameRegistry.registerItem(flintKnife, "flint_knife");
     }
 }

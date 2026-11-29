@@ -10,8 +10,9 @@ import net.minecraftforge.event.world.BlockEvent;
 
 public class DropHandler {
 
-    // Plant Fiber: у ванілі насіння з tall grass 1/8, fiber в 2 рази рідше
-    private static final int FIBER_CHANCE = 16;
+    // Plant Fiber з tall grass: 1 з N
+    private static final int FIBER_CHANCE = 16;        // звичайно (насіння пшениці 1 з 8)
+    private static final int KNIFE_FIBER_CHANCE = 3;   // з Flint Knife
 
     // Digging Stick: шанс за кожен зламаний блок (0.08 = 8%)
     private static final float WHEAT_SEEDS = 0.08F;
@@ -29,7 +30,15 @@ public class DropHandler {
 
         // Plant Fiber з tall grass (meta 1)
         if (event.block == Blocks.tallgrass && event.blockMetadata == 1) {
-            if (event.world.rand.nextInt(FIBER_CHANCE) == 0) {
+            int chance = FIBER_CHANCE;
+            EntityPlayer harvester = event.harvester;
+            if (harvester != null) {
+                ItemStack held = harvester.getCurrentEquippedItem();
+                if (held != null && held.getItem() == ModItems.flintKnife) {
+                    chance = KNIFE_FIBER_CHANCE;
+                }
+            }
+            if (event.world.rand.nextInt(chance) == 0) {
                 event.drops.add(new ItemStack(ModItems.plantFiber));
             }
             return;
@@ -54,4 +63,4 @@ public class DropHandler {
             }
         }
     }
-                    }
+}

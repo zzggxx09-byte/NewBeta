@@ -25,6 +25,8 @@ public class NewBeta {
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         ModItems.init();
+        ModBiomes.init();
+        MinecraftForge.TERRAIN_GEN_BUS.register(new WorldGenHandler());
     }
 
     @Mod.EventHandler

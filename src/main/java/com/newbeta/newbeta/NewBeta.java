@@ -56,5 +56,9 @@ public class NewBeta {
                 // Мак -> Rose
         LanguageRegistry.instance().addStringLocalization("tile.flower2.poppy.name", "en_US", "Rose");
         LOGGER.info("NewBeta: init завершено (версія з FlowerCleaner)");
+
+        if (event.getSide() == Side.CLIENT) {
+    ClientProxy.init();
+    MinecraftForge.EVENT_BUS.register(new VanillaTextureOverride());
     }
     }

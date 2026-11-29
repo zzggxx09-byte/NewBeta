@@ -2,16 +2,16 @@ package com.newbeta.newbeta;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import java.util.Random;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
-import net.minecraft.init.Items;
-import net.minecraft.item.ItemStack;
-import net.minecraftforge.event.world.BlockEvent;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.item.ItemStack;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.event.world.BlockEvent;
 
 public class DropHandler {
 
@@ -27,6 +27,9 @@ public class DropHandler {
     private static final float POTATO = 0.01F;
     private static final float CARROT = 0.01F;
     private static final float BONES = 0.04F; // тільки Dirt
+
+    // Моби, з яких НЕ випадає Heart (імена з EntityList). Дописуйте сюди винятки.
+    private static final String[] NO_HEART = { "Slime", "LavaSlime", "Bat" };
 
     @SubscribeEvent
     public void onHarvest(BlockEvent.HarvestDropsEvent event) {
@@ -65,11 +68,11 @@ public class DropHandler {
             if (r.nextFloat() < CARROT) event.drops.add(new ItemStack(Items.carrot));
             if (event.block == Blocks.dirt && r.nextFloat() < BONES) {
                 event.drops.add(new ItemStack(Items.bone));
+            }
+        }
+    }
 
-                // Моби, з яких НЕ випадає Heart (імена з EntityList). Дописуйте сюди винятки.
-    private static final String[] NO_HEART = { "Slime", "LavaSlime", "Bat" };
-
-        // Heart з мобів, убитих гравцем (100%, крім мобів зі списку винятків)
+    // Heart з мобів, убитих гравцем (100%, крім мобів зі списку винятків)
     @SubscribeEvent
     public void onLivingDrops(LivingDropsEvent event) {
         EntityLivingBase mob = event.entityLiving;
@@ -88,7 +91,5 @@ public class DropHandler {
 
         event.drops.add(new EntityItem(mob.worldObj, mob.posX, mob.posY, mob.posZ,
                 new ItemStack(ModItems.heart)));
-            }
-        }
     }
 }

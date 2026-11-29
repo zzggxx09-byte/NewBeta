@@ -36,6 +36,8 @@ public class FlowerCleaner {
             for (int z = startZ; z < startZ + 16; z++) {
                 for (int y = 1; y < 255; y++) {
                     Block block = world.getBlock(x, y, z);
+                    // Прибираємо всі двоблокові рослини та червоні квіти, крім маку (meta 0).
+                    // Жовту кульбабу (yellow_flower) і мак (red_flower meta 0) не чіпаємо.
                     if (block == Blocks.double_plant
                             || (block == Blocks.red_flower && world.getBlockMetadata(x, y, z) != 0)) {
                         world.setBlock(x, y, z, Blocks.air, 0, 3);

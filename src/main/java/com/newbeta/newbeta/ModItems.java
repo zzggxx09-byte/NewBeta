@@ -139,7 +139,7 @@ public class ModItems {
         FLINT_KNIFE = EnumHelper.addToolMaterial("FLINT_KNIFE", 0, 35, 2.0F, 0.0F, 5);
         FLINT_KNIFE.setRepairItem(new ItemStack(Items.flint));
 
-        flintKnife = new ItemSword(FLINT_KNIFE)
+                flintKnife = new FlintKnife(FLINT_KNIFE)
                 .setUnlocalizedName("flint_knife")
                 .setTextureName(NewBeta.MODID + ":flint_knife")
                 .setCreativeTab(CreativeTabs.tabCombat);

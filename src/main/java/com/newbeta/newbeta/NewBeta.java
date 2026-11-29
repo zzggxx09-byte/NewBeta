@@ -55,8 +55,6 @@ public class NewBeta {
 
                 // Мак -> Rose
         LanguageRegistry.instance().addStringLocalization("tile.flower2.poppy.name", "en_US", "Rose");
-                "\u0422\u0440\u043e\u044f\u043d\u0434\u0430");
-
         LOGGER.info("NewBeta: init завершено (версія з FlowerCleaner)");
     }
     }

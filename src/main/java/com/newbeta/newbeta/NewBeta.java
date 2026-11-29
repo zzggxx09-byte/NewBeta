@@ -47,5 +47,9 @@ public class NewBeta {
         ModRecipes.init();
         
         MinecraftForge.EVENT_BUS.register(new ContentFilter());
+
+                FlowerCleaner cleaner = new FlowerCleaner();
+        MinecraftForge.EVENT_BUS.register(cleaner);
+        MinecraftForge.TERRAIN_GEN_BUS.register(cleaner);
     }
     }

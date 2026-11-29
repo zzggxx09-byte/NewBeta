@@ -33,6 +33,7 @@ public class ModItems {
     public static Item bomb;
     public static Item flintKnife;
     public static Item.ToolMaterial FLINT_KNIFE;
+    public static Item heart;
 
     public static Item.ToolMaterial FLINT;
 
@@ -144,5 +145,11 @@ public class ModItems {
                 .setTextureName(NewBeta.MODID + ":flint_knife")
                 .setCreativeTab(CreativeTabs.tabCombat);
         GameRegistry.registerItem(flintKnife, "flint_knife");
+
+                heart = new ItemHeart()
+                .setUnlocalizedName("heart")
+                .setTextureName(NewBeta.MODID + ":heart")
+                .setCreativeTab(CreativeTabs.tabMisc);
+        GameRegistry.registerItem(heart, "heart");
     }
 }

@@ -43,5 +43,7 @@ public class NewBeta {
         }
 
         ModRecipes.init();
+        
+        MinecraftForge.EVENT_BUS.register(new ContentFilter());
     }
     }

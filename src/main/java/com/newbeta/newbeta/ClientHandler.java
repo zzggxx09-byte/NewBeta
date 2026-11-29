@@ -17,10 +17,15 @@ public class ClientHandler {
             event.setCanceled(true);
         }
 
-        // Опускаємо сердечки (і броню над ними) до панелі швидкого доступу
-        // Ванільна висота 39, у Beta 32. Праву сторону теж, щоб бульбашки повітря були на рівні сердець
-        if (event.type == RenderGameOverlayEvent.ElementType.ARMOR) {
+        // Сердечки одразу над панеллю швидкого доступу (як у Beta)
+        if (event.type == RenderGameOverlayEvent.ElementType.HEALTH) {
             GuiIngameForge.left_height = 32;
+            GuiIngameForge.right_height = 32;
+        }
+
+        // Броня над сердечками
+        if (event.type == RenderGameOverlayEvent.ElementType.ARMOR) {
+            GuiIngameForge.left_height = 42;
             GuiIngameForge.right_height = 32;
         }
     }

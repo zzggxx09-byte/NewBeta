@@ -65,6 +65,9 @@ public class ModRecipes {
                 " S ", "CTC", " C ",
                 'S', Items.string, 'T', Blocks.tnt, 'C', Blocks.cobblestone);
 
+                // Flint Knife: кремінь над палицею + Plant Fiber в будь-який вільний слот
+        addWithFiber(new ItemStack(ModItems.flintKnife), "F", "S");
+
         // 6. Ремонт дерев'яних інструментів дошками
         GameRegistry.addRecipe(new WoodRepairRecipe());
     }

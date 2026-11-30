@@ -8,7 +8,7 @@ import net.minecraft.world.gen.feature.WorldGenerator;
 
 public class WorldGenSingleHugeMushroom extends WorldGenerator {
 
-    // 0 = червоний великий гриб (як на картинці), 1 = коричневий/сірий великий гриб
+    // 0 = червоний великий гриб, 1 = коричневий/сірий великий гриб
     private final int mushroomType;
 
     public WorldGenSingleHugeMushroom(int mushroomType) {
@@ -46,9 +46,10 @@ public class WorldGenSingleHugeMushroom extends WorldGenerator {
             }
         }
 
-        // Будуємо ніжку
+        // У 1.7.10 ніжка — це той самий блок гриба з метадатою 10
+        Block stemBlock = (this.mushroomType == 0) ? Blocks.red_mushroom_block : Blocks.brown_mushroom_block;
         for (int i = 0; i < stemHeight; i++) {
-            world.setBlock(x, y + i, z, Blocks.mushroom_stem, 10, 2);
+            world.setBlock(x, y + i, z, stemBlock, 10, 2);
         }
 
         int capY = y + stemHeight;
@@ -78,4 +79,4 @@ public class WorldGenSingleHugeMushroom extends WorldGenerator {
 
         return true;
     }
-}
+    }

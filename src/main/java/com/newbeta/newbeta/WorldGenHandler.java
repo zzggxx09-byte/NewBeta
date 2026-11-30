@@ -20,8 +20,9 @@ public class WorldGenHandler {
     private static final int RIVER_ZOOM = 5;      // відстань між річками
     private static final int OCEAN_RATIO = 4;     // 1 з 4 клітинок це океан (25%)
 
-    // 0 = червоний великий гриб (як на картинці)
+    // 0 = червоний великий гриб, 1 = коричневий/сірий великий гриб
     private final WorldGenSingleHugeMushroom redMushroomGen = new WorldGenSingleHugeMushroom(0);
+    private final WorldGenSingleHugeMushroom brownMushroomGen = new WorldGenSingleHugeMushroom(1);
 
     @SubscribeEvent
     public void onPopulateChunk(PopulateChunkEvent.Post event) {
@@ -43,12 +44,18 @@ public class WorldGenHandler {
             return;
         }
 
-        // Поодинокий спавн: 1 спроба на 12 чанків
-        if (rand.nextInt(12) == 0) {
+        // Поодинокий спавн частіше: 1 спроба на 4 чанки (~25% шансу в чанку)
+        if (rand.nextInt(4) == 0) {
             int x = chunkX * 16 + rand.nextInt(16);
             int z = chunkZ * 16 + rand.nextInt(16);
             int y = world.getTopSolidOrLiquidBlock(x, z);
-            redMushroomGen.generate(world, rand, x, y, z);
+
+            // ~75% червоні, ~25% коричневі/сірі
+            if (rand.nextInt(4) == 0) {
+                brownMushroomGen.generate(world, rand, x, y, z);
+            } else {
+                redMushroomGen.generate(world, rand, x, y, z);
+            }
         }
     }
 
@@ -167,4 +174,5 @@ public class WorldGenHandler {
             return out;
         }
     }
-}
+            }
+                        

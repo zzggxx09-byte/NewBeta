@@ -11,7 +11,7 @@ import net.minecraftforge.event.terraingen.WorldTypeEvent;
 public class WorldGenHandler {
 
     // Розмір плям: кожна +1 робить їх у 2 рази більшими
-    private static final int BIOME_ZOOM = 4;      // розмір біомів (4 = ~64-блокові клітинки)
+    private static final int BIOME_ZOOM = 3;      // трохи дрібніші плями біомів, щоб не зливались у великі масиви
     private static final int CONTINENT_ZOOM = 6;  // розмір океанів і суші
     private static final int RIVER_ZOOM = 5;      // відстань між річками
     private static final int OCEAN_RATIO = 4;     // 1 з 4 клітинок це океан (25%)
@@ -24,8 +24,9 @@ public class WorldGenHandler {
         GenLayer mask = new LayerRandom(1L, OCEAN_RATIO);
         mask = GenLayerZoom.magnify(2001L, mask, CONTINENT_ZOOM);
 
-        // Випадковий біом для кожної плями
+        // Випадковий біом для кожної плями з уникненням повторів між сусідами
         GenLayer biomes = new LayerRandom(2L, ModBiomes.LAND_IDS.length);
+        biomes = new LayerNoRepeat(2050L, biomes, ModBiomes.LAND_IDS.length);
         biomes = GenLayerZoom.magnify(2101L, biomes, BIOME_ZOOM);
         biomes = new GenLayerSmooth(2201L, biomes);
 
@@ -58,6 +59,44 @@ public class WorldGenHandler {
                 for (int i = 0; i < w; i++) {
                     this.initChunkSeed(x + i, z + j);
                     out[i + j * w] = this.nextInt(range);
+                }
+            }
+            return out;
+        }
+    }
+
+    // Зменшує повтори однакових індексів біомів між сусідніми клітинками
+    private static class LayerNoRepeat extends GenLayer {
+        private final int range;
+
+        LayerNoRepeat(long seed, GenLayer parent, int range) {
+            super(seed);
+            this.parent = parent;
+            this.range = range;
+        }
+
+        @Override
+        public int[] getInts(int x, int z, int w, int h) {
+            if (range <= 1) {
+                return this.parent.getInts(x, z, w, h);
+            }
+
+            int pw = w + 2;
+            int[] in = this.parent.getInts(x - 1, z - 1, pw, h + 2);
+            int[] out = IntCache.getIntCache(w * h);
+
+            for (int j = 0; j < h; j++) {
+                for (int i = 0; i < w; i++) {
+                    int idx = (i + 1) + (j + 1) * pw;
+                    int val = in[idx] % range;
+                    int left = in[idx - 1] % range;
+                    int up = in[idx - pw] % range;
+
+                    if (val == left || val == up) {
+                        this.initChunkSeed(x + i, z + j);
+                        val = (val + 1 + this.nextInt(range - 1)) % range;
+                    }
+                    out[i + j * w] = val;
                 }
             }
             return out;
@@ -131,4 +170,4 @@ public class WorldGenHandler {
             return out;
         }
     }
-}
+                }

@@ -1,8 +1,6 @@
 package com.newbeta.newbeta;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import java.util.ArrayList;
-import java.util.List;
 import net.minecraft.world.gen.layer.GenLayer;
 import net.minecraft.world.gen.layer.GenLayerSmooth;
 import net.minecraft.world.gen.layer.GenLayerVoronoiZoom;
@@ -13,7 +11,7 @@ import net.minecraftforge.event.terraingen.WorldTypeEvent;
 public class WorldGenHandler {
 
     // Розмір плям: кожна +1 робить їх у 2 рази більшими
-    private static final int BIOME_ZOOM = 3;      // розмір плям біомів
+    private static final int BIOME_ZOOM = 3;      // трохи дрібніші плями біомів, щоб не зливались у великі масиви
     private static final int CONTINENT_ZOOM = 6;  // розмір океанів і суші
     private static final int RIVER_ZOOM = 5;      // відстань між річками
     private static final int OCEAN_RATIO = 4;     // 1 з 4 клітинок це океан (25%)
@@ -26,9 +24,9 @@ public class WorldGenHandler {
         GenLayer mask = new LayerRandom(1L, OCEAN_RATIO);
         mask = GenLayerZoom.magnify(2001L, mask, CONTINENT_ZOOM);
 
-        // Випадковий біом для кожної плями + заборона сусідства плоских біомів та повторів
+        // Випадковий біом для кожної плями з уникненням повторів між сусідами
         GenLayer biomes = new LayerRandom(2L, ModBiomes.LAND_IDS.length);
-        biomes = new LayerSeparateBiomes(2050L, biomes);
+        biomes = new LayerNoRepeat(2050L, biomes, ModBiomes.LAND_IDS.length);
         biomes = GenLayerZoom.magnify(2101L, biomes, BIOME_ZOOM);
         biomes = new GenLayerSmooth(2201L, biomes);
 
@@ -43,13 +41,6 @@ public class WorldGenHandler {
         voronoi.initWorldGenSeed(seed);
 
         event.newBiomeGens = new GenLayer[] { world, voronoi, world };
-    }
-
-    // Чи є біом плоским (Desert = 2, Ice Plains = 12, Snow Desert)
-    private static boolean isFlatBiome(int biomeId) {
-        return biomeId == 2
-                || biomeId == 12
-                || (ModBiomes.snowDesert != null && biomeId == ModBiomes.snowDesert.biomeID);
     }
 
     // Випадкові числа 0..range-1 для кожної клітинки
@@ -74,19 +65,18 @@ public class WorldGenHandler {
         }
     }
 
-    // 1) Уникає повторів однакового біому з сусідами
-    // 2) Не дає торкатися плоским біомам (Desert, Ice Plains, Snow Desert) між собою
-    private static class LayerSeparateBiomes extends GenLayer {
+    // Зменшує повтори однакових індексів біомів між сусідніми клітинками
+    private static class LayerNoRepeat extends GenLayer {
+        private final int range;
 
-        LayerSeparateBiomes(long seed, GenLayer parent) {
+        LayerNoRepeat(long seed, GenLayer parent, int range) {
             super(seed);
             this.parent = parent;
+            this.range = range;
         }
 
         @Override
         public int[] getInts(int x, int z, int w, int h) {
-            int[] land = ModBiomes.LAND_IDS;
-            int range = land.length;
             if (range <= 1) {
                 return this.parent.getInts(x, z, w, h);
             }
@@ -97,49 +87,15 @@ public class WorldGenHandler {
 
             for (int j = 0; j < h; j++) {
                 for (int i = 0; i < w; i++) {
-                    int pIdx = (i + 1) + (j + 1) * pw;
-                    int val = Math.floorMod(in[pIdx], range);
+                    int idx = (i + 1) + (j + 1) * pw;
+                    int val = in[idx] % range;
+                    int left = in[idx - 1] % range;
+                    int up = in[idx - pw] % range;
 
-                    // Беремо вже оновлені значення сусідів усередині out (або з in на краях)
-                    int left = (i > 0) ? out[(i - 1) + j * w] : Math.floorMod(in[pIdx - 1], range);
-                    int up = (j > 0) ? out[i + (j - 1) * w] : Math.floorMod(in[pIdx - pw], range);
-
-                    int curBiome = land[val];
-                    int leftBiome = land[left];
-                    int upBiome = land[up];
-
-                    boolean sameAsNeighbor = (val == left || val == up);
-                    boolean flatTouchesFlat = isFlatBiome(curBiome) && (isFlatBiome(leftBiome) || isFlatBiome(upBiome));
-
-                    if (sameAsNeighbor || flatTouchesFlat) {
+                    if (val == left || val == up) {
                         this.initChunkSeed(x + i, z + j);
-                        List<Integer> candidates = new ArrayList<Integer>();
-
-                        for (int idx = 0; idx < range; idx++) {
-                            if (idx == left || idx == up) {
-                                continue;
-                            }
-                            int candidateBiome = land[idx];
-                            // Якщо сусід плоский — вибираємо тільки не-плоский біом
-                            if ((isFlatBiome(leftBiome) || isFlatBiome(upBiome)) && isFlatBiome(candidateBiome)) {
-                                continue;
-                            }
-                            candidates.add(idx);
-                        }
-
-                        if (!candidates.isEmpty()) {
-                            val = candidates.get(this.nextInt(candidates.size()));
-                        } else {
-                            // Резервний варіант, якщо підходящих кандидатів не знайшлося
-                            for (int idx = 0; idx < range; idx++) {
-                                if (!isFlatBiome(land[idx])) {
-                                    val = idx;
-                                    break;
-                                }
-                            }
-                        }
+                        val = (val + 1 + this.nextInt(range - 1)) % range;
                     }
-
                     out[i + j * w] = val;
                 }
             }
@@ -205,7 +161,7 @@ public class WorldGenHandler {
                     out[i] = 0; // океан
                     continue;
                 }
-                int biome = ModBiomes.LAND_IDS[Math.floorMod(b[i], ModBiomes.LAND_IDS.length)];
+                int biome = ModBiomes.LAND_IDS[b[i] % ModBiomes.LAND_IDS.length];
                 if (r[i] == 1) {
                     biome = ModBiomes.isCold(biome) ? 11 : 7; // 11 Frozen River, 7 River
                 }

@@ -4,12 +4,11 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.feature.WorldGenBigMushroom;
 import net.minecraft.world.gen.feature.WorldGenerator;
 
 public class WorldGenSingleHugeMushroom extends WorldGenerator {
 
-    // 0 = червоний гриб, 1 = коричневий/сірий гриб
+    // 0 = червоний великий гриб (як на картинці), 1 = коричневий/сірий великий гриб
     private final int mushroomType;
 
     public WorldGenSingleHugeMushroom(int mushroomType) {
@@ -23,7 +22,6 @@ public class WorldGenSingleHugeMushroom extends WorldGenerator {
             y = world.getTopSolidOrLiquidBlock(x, z);
         }
 
-        // Якщо y вказує на шар снігу або траву/квітку — піднімаємось або беремо блок під ним
         Block ground = world.getBlock(x, y - 1, z);
         if (ground == Blocks.snow_layer) {
             y = y - 1;
@@ -35,43 +33,49 @@ public class WorldGenSingleHugeMushroom extends WorldGenerator {
             return false;
         }
 
-        // Прибираємо сніговий шар на місці постановки, щоб не заважав
         if (world.getBlock(x, y, z) == Blocks.snow_layer) {
             world.setBlockToAir(x, y, z);
         }
 
-        // Тимчасово підкладаємо міцелій для стандартного генератора
-        world.setBlock(x, y - 1, z, Blocks.mycelium, 0, 2);
-        WorldGenBigMushroom bigMushroom = new WorldGenBigMushroom(this.mushroomType);
-        boolean placed = bigMushroom.generate(world, rand, x, y, z);
-        world.setBlock(x, y - 1, z, ground, 0, 2);
-
-        // Якщо стандартний генератор не зміг поставити червоний гриб через тісне місце — ставимо компактний варіант
-        if (!placed && this.mushroomType == 0) {
-            placeFallbackRedMushroom(world, x, y, z);
-            return true;
+        // Перевіряємо, чи вистачить висоти над грибом
+        int stemHeight = 3 + rand.nextInt(2); // 3 або 4 блоки ніжки
+        for (int dy = 1; dy <= stemHeight + 2; dy++) {
+            Block above = world.getBlock(x, y + dy, z);
+            if (!above.isAir(world, x, y + dy, z) && !above.isLeaves(world, x, y + dy, z) && above != Blocks.snow_layer) {
+                return false;
+            }
         }
 
-        return placed;
-    }
-
-    private void placeFallbackRedMushroom(World world, int x, int y, int z) {
-        int stemHeight = 3;
+        // Будуємо ніжку
         for (int i = 0; i < stemHeight; i++) {
             world.setBlock(x, y + i, z, Blocks.mushroom_stem, 10, 2);
         }
 
         int capY = y + stemHeight;
-        // Середній шар шапки 3x3 без кутів
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                if (Math.abs(dx) == 1 && Math.abs(dz) == 1) {
-                    continue;
+
+        if (this.mushroomType == 0) {
+            // Червоний гриб з об'ємною шапкою
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (Math.abs(dx) == 1 && Math.abs(dz) == 1) {
+                        continue;
+                    }
+                    world.setBlock(x + dx, capY, z + dz, Blocks.red_mushroom_block, 14, 2);
                 }
-                world.setBlock(x + dx, capY, z + dz, Blocks.red_mushroom_block, 14, 2);
+            }
+            world.setBlock(x, capY + 1, z, Blocks.red_mushroom_block, 14, 2);
+        } else {
+            // Коричневий/сірий гриб з ширшою пласкою шапкою
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    if (Math.abs(dx) == 2 && Math.abs(dz) == 2) {
+                        continue;
+                    }
+                    world.setBlock(x + dx, capY, z + dz, Blocks.brown_mushroom_block, 14, 2);
+                }
             }
         }
-        // Верхній шар шапки
-        world.setBlock(x, capY + 1, z, Blocks.red_mushroom_block, 14, 2);
+
+        return true;
     }
 }

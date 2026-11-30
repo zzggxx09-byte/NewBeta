@@ -1,15 +1,11 @@
 package com.newbeta.newbeta;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import java.util.Random;
-import net.minecraft.world.World;
-import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.gen.layer.GenLayer;
 import net.minecraft.world.gen.layer.GenLayerSmooth;
 import net.minecraft.world.gen.layer.GenLayerVoronoiZoom;
 import net.minecraft.world.gen.layer.GenLayerZoom;
 import net.minecraft.world.gen.layer.IntCache;
-import net.minecraftforge.event.terraingen.PopulateChunkEvent;
 import net.minecraftforge.event.terraingen.WorldTypeEvent;
 
 public class WorldGenHandler {
@@ -19,45 +15,6 @@ public class WorldGenHandler {
     private static final int CONTINENT_ZOOM = 6;  // розмір океанів і суші
     private static final int RIVER_ZOOM = 5;      // відстань між річками
     private static final int OCEAN_RATIO = 4;     // 1 з 4 клітинок це океан (25%)
-
-    // 0 = червоний великий гриб, 1 = коричневий/сірий великий гриб
-    private final WorldGenSingleHugeMushroom redMushroomGen = new WorldGenSingleHugeMushroom(0);
-    private final WorldGenSingleHugeMushroom brownMushroomGen = new WorldGenSingleHugeMushroom(1);
-
-    @SubscribeEvent
-    public void onPopulateChunk(PopulateChunkEvent.Post event) {
-        World world = event.world;
-        Random rand = event.rand;
-        int chunkX = event.chunkX;
-        int chunkZ = event.chunkZ;
-
-        int centerX = chunkX * 16 + 8;
-        int centerZ = chunkZ * 16 + 8;
-        BiomeGenBase biome = world.getBiomeGenForCoords(centerX, centerZ);
-
-        boolean isTargetBiome =
-                biome.biomeID == 4 || // Forest
-                biome.biomeID == 18 || // Forest Hills
-                (ModBiomes.snowForestHills != null && biome.biomeID == ModBiomes.snowForestHills.biomeID);
-
-        if (!isTargetBiome) {
-            return;
-        }
-
-        // Поодинокий спавн частіше: 1 спроба на 4 чанки (~25% шансу в чанку)
-        if (rand.nextInt(4) == 0) {
-            int x = chunkX * 16 + rand.nextInt(16);
-            int z = chunkZ * 16 + rand.nextInt(16);
-            int y = world.getTopSolidOrLiquidBlock(x, z);
-
-            // ~75% червоні, ~25% коричневі/сірі
-            if (rand.nextInt(4) == 0) {
-                brownMushroomGen.generate(world, rand, x, y, z);
-            } else {
-                redMushroomGen.generate(world, rand, x, y, z);
-            }
-        }
-    }
 
     @SubscribeEvent
     public void onInitBiomeGens(WorldTypeEvent.InitBiomeGens event) {
@@ -174,5 +131,4 @@ public class WorldGenHandler {
             return out;
         }
     }
-            }
-                        
+}

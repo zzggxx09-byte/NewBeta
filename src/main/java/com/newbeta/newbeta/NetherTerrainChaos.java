@@ -7,11 +7,15 @@ import net.minecraftforge.event.terraingen.ChunkProviderEvent;
 
 public class NetherTerrainChaos {
 
-    // Сила хаосу: наскільки блоків може підняти або зрізати поверхню незераку
-    private static final float AMPLITUDE = 8.0F;
+    // Висота, що ділить Незер: нижче ростуть підлоги вгору, вище звисають стелі вниз
+    private static final int SPLIT_Y = 64;
 
-    // Рівень лави в Аду (у ванільному Nether це 32)
-    private static final int LAVA_LEVEL = 32;
+    // Максимум блоків, на які може вирости горб підлоги / звиснути стеля
+    private static final int FLOOR_MAX = 12;
+    private static final int CEILING_MAX = 14;
+
+    // На скільки блоків углиб шукаємо вільне місце
+    private static final int MAX_SCAN = 40;
 
     @SubscribeEvent
     public void onReplaceBiomeBlocks(ChunkProviderEvent.ReplaceBiomeBlocks event) {
@@ -23,34 +27,56 @@ public class NetherTerrainChaos {
         int baseX = event.chunkX * 16;
         int baseZ = event.chunkZ * 16;
         int height = blocks.length / 256;
+        int topLimit = height - 8; // не зачіпаємо шар бедроку під стелею
 
         for (int lx = 0; lx < 16; lx++) {
             for (int lz = 0; lz < 16; lz++) {
-                int col = (lz * 16 + lx) * height;
+                int x = baseX + lx;
+                int z = baseZ + lz;
+                // Порядок індексу в масиві блоків: (x * 16 + z) * висота + y
+                int col = (lx * 16 + lz) * height;
 
-                // Шукаємо верхній блок незераку в стовпчику (нижче стелі бедроку Аду на ~120-127)
-                int top = -1;
-                for (int y = Math.min(height - 2, 118); y > 5; y--) {
-                    if (blocks[col + y] == Blocks.netherrack) {
-                        top = y;
-                        break;
+                // Нижня половина: підлоги ростуть угору
+                for (int y = 6; y < SPLIT_Y; y++) {
+                    if (blocks[col + y] != Blocks.netherrack || blocks[col + y + 1] != null) continue;
+
+                    int wanted = Math.round(NetherChaosNoise.floor(x + (y >> 3) * 37, z + (y >> 3) * 91) * FLOOR_MAX);
+                    if (wanted <= 0) continue;
+
+                    int free = 0;
+                    for (int k = 1; k <= MAX_SCAN && y + k < topLimit; k++) {
+                        if (blocks[col + y + k] != null) break;
+                        free++;
                     }
-                }
-                if (top < 8) {
-                    continue;
-                }
 
-                int offset = Math.round(NetherChaosNoise.get(baseX + lx, baseZ + lz) * AMPLITUDE);
+                    // Лишаємо щонайменше третину вільного місця, щоб прохід не закрився
+                    int grow = Math.min(wanted, free * 2 / 3);
+                    if (grow <= 0) continue;
 
-                if (offset > 0) {
-                    int maxY = Math.min(height - 10, top + offset);
-                    for (int y = top + 1; y <= maxY; y++) {
-                        blocks[col + y] = Blocks.netherrack;
+                    for (int k = 1; k <= grow; k++) {
+                        blocks[col + y + k] = Blocks.netherrack;
                     }
-                } else if (offset < 0) {
-                    int minY = Math.max(6, top + offset);
-                    for (int y = top; y > minY; y--) {
-                        blocks[col + y] = (y <= LAVA_LEVEL) ? Blocks.lava : null;
+                    y += grow; // новий верх не обробляємо вдруге
+                }
+
+                // Верхня половина: стелі звисають униз
+                for (int y = SPLIT_Y; y < topLimit; y++) {
+                    if (blocks[col + y] != Blocks.netherrack || blocks[col + y - 1] != null) continue;
+
+                    int wanted = Math.round(NetherChaosNoise.ceiling(x + (y >> 3) * 53, z + (y >> 3) * 17) * CEILING_MAX);
+                    if (wanted <= 0) continue;
+
+                    int free = 0;
+                    for (int k = 1; k <= MAX_SCAN && y - k > 6; k++) {
+                        if (blocks[col + y - k] != null) break;
+                        free++;
+                    }
+
+                    int grow = Math.min(wanted, free * 2 / 3);
+                    if (grow <= 0) continue;
+
+                    for (int k = 1; k <= grow; k++) {
+                        blocks[col + y - k] = Blocks.netherrack;
                     }
                 }
             }

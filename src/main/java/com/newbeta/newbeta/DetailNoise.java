@@ -34,9 +34,9 @@ public class DetailNoise {
         return top + (bottom - top) * tz;
     }
 
-    // Лише дрібні нерівності (період ~5 і ~2.5 блока). Результат приблизно від -1 до 1.
+    // Сума двох октав: період ~8 і ~4 блоки (високочастотні нерівності). Результат приблизно від -1 до 1.
     public static float get(int x, int z) {
-        return noise2D(x / 5.0F, z / 5.0F, 1L) * 0.6F
-             + noise2D(x / 2.5F, z / 2.5F, 2L) * 0.4F;
+        return noise2D(x / 8.0F, z / 8.0F, 1L) * 0.65F
+             + noise2D(x / 4.0F, z / 4.0F, 2L) * 0.35F;
     }
 }

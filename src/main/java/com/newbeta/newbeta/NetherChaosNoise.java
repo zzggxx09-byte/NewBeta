@@ -32,16 +32,28 @@ public class NetherChaosNoise {
         return top + (bottom - top) * tz;
     }
 
-    // Сильний хаотичний шум: кілька частот + різкіші перепади приблизно в межах [-1..1]
-    public static float get(int x, int z) {
-        float n1 = noise2D(x / 10.0F, z / 10.0F, 1L) * 0.45F;
-        float n2 = noise2D(x / 5.0F,  z / 5.0F,  2L) * 0.35F;
-        float n3 = noise2D(x / 2.5F,  z / 2.5F,  3L) * 0.20F;
+    // Три частоти: період 12, 6 і 3 блоки. Результат приблизно від -1 до 1.
+    private static float raw(int x, int z, long salt) {
+        return noise2D(x / 12.0F, z / 12.0F, salt) * 0.45F
+             + noise2D(x / 6.0F,  z / 6.0F,  salt + 100L) * 0.35F
+             + noise2D(x / 3.0F,  z / 3.0F,  salt + 200L) * 0.20F;
+    }
 
-        float raw = n1 + n2 + n3;
-        // Трохи "загострюємо" значення, щоб перепади були рванішими
-        float sign = raw >= 0.0F ? 1.0F : -1.0F;
-        float mag = (float) Math.pow(Math.min(1.0F, Math.abs(raw) * 1.25F), 0.75D);
-        return sign * mag;
+    // Від 0 до 1: приблизно половина стовпчиків пласкі (0), решта дають горби й піки різної висоти
+    private static float peaks(float raw) {
+        float t = (raw - 0.05F) / 0.7F;
+        if (t <= 0.0F) return 0.0F;
+        if (t > 1.0F) t = 1.0F;
+        return (float) Math.pow(t, 0.8D);
+    }
+
+    // Наскільки підлога росте вгору (0..1)
+    public static float floor(int x, int z) {
+        return peaks(raw(x, z, 1L));
+    }
+
+    // Наскільки стеля звисає вниз (0..1), окремий шум
+    public static float ceiling(int x, int z) {
+        return peaks(raw(x, z, 5000L));
     }
 }

@@ -67,5 +67,10 @@ MinecraftForge.EVENT_BUS.register(worldGenHandler);
         FMLCommonHandler.instance().bus().register(health);
 
                 MinecraftForge.EVENT_BUS.register(new SlimeForestHandler());
+
+                TerrainDetail detail = new TerrainDetail();
+        MinecraftForge.EVENT_BUS.register(detail);
+        MinecraftForge.TERRAIN_GEN_BUS.register(detail);
+        
     }
 }

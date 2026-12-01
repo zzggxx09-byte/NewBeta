@@ -8,14 +8,18 @@ public class ModBiomes {
 
     public static BiomeGenBase snowDesert;
     public static BiomeGenBase snowForestHills;
+    public static BiomeGenBase netherSurface;
 
-    // Біоми суші: desert, desert hills, forest hills,
-    // ice plains, cold taiga, snow desert, snow forest hills
+    // Базові біоми суші (формують основний ландшафт)
     public static int[] LAND_IDS;
+
+    // Рідкісні поодинокі біоми ("лутові" / знахідки)
+    public static int[] RARE_IDS;
 
     public static void init() {
         snowDesert = new BiomeGenSnowDesert(60);
         snowForestHills = new BiomeGenSnowForestHills(61);
+        netherSurface = new BiomeGenNetherSurface(62);
 
         LAND_IDS = new int[] {
             2, 17, 18,
@@ -24,8 +28,13 @@ public class ModBiomes {
             snowForestHills.biomeID
         };
 
+        RARE_IDS = new int[] {
+            netherSurface.biomeID
+        };
+
         BiomeDictionary.registerBiomeType(snowDesert, BiomeDictionary.Type.SANDY, BiomeDictionary.Type.COLD, BiomeDictionary.Type.DRY);
         BiomeDictionary.registerBiomeType(snowForestHills, BiomeDictionary.Type.FOREST, BiomeDictionary.Type.HILLS, BiomeDictionary.Type.SNOWY, BiomeDictionary.Type.COLD);
+        BiomeDictionary.registerBiomeType(netherSurface, BiomeDictionary.Type.NETHER, BiomeDictionary.Type.HOT, BiomeDictionary.Type.DRY);
 
         BiomeManager.addBiome(BiomeManager.BiomeType.ICY, new BiomeManager.BiomeEntry(snowForestHills, 10));
     }

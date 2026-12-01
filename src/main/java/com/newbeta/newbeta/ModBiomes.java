@@ -9,6 +9,7 @@ public class ModBiomes {
     public static BiomeGenBase snowDesert;
     public static BiomeGenBase snowForestHills;
     public static BiomeGenBase netherSurface;
+    public static BiomeGenBase slimeForest;
 
     // Базові біоми суші (формують основний ландшафт)
     public static int[] LAND_IDS;
@@ -20,6 +21,7 @@ public class ModBiomes {
         snowDesert = new BiomeGenSnowDesert(60);
         snowForestHills = new BiomeGenSnowForestHills(61);
         netherSurface = new BiomeGenNetherSurface(62);
+        slimeForest = new BiomeGenSlimeForest(63);
 
         LAND_IDS = new int[] {
             2, 17, 18,
@@ -29,12 +31,14 @@ public class ModBiomes {
         };
 
         RARE_IDS = new int[] {
-            netherSurface.biomeID
+            netherSurface.biomeID,
+            slimeForest.biomeID
         };
 
         BiomeDictionary.registerBiomeType(snowDesert, BiomeDictionary.Type.SANDY, BiomeDictionary.Type.COLD, BiomeDictionary.Type.DRY);
         BiomeDictionary.registerBiomeType(snowForestHills, BiomeDictionary.Type.FOREST, BiomeDictionary.Type.HILLS, BiomeDictionary.Type.SNOWY, BiomeDictionary.Type.COLD);
         BiomeDictionary.registerBiomeType(netherSurface, BiomeDictionary.Type.NETHER, BiomeDictionary.Type.HOT, BiomeDictionary.Type.DRY);
+        BiomeDictionary.registerBiomeType(slimeForest, BiomeDictionary.Type.FOREST, BiomeDictionary.Type.MAGICAL, BiomeDictionary.Type.LUSH);
 
         BiomeManager.addBiome(BiomeManager.BiomeType.ICY, new BiomeManager.BiomeEntry(snowForestHills, 10));
     }

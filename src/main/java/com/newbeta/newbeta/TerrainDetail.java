@@ -8,7 +8,7 @@ import net.minecraftforge.event.terraingen.ChunkProviderEvent;
 public class TerrainDetail {
 
     // Наскільки блоків рельєф може піднятись або опуститись (3.0 = до ±3 блоків)
-    private static final float AMPLITUDE = 3.0F;
+    private static final float AMPLITUDE = 1.2F;
 
     private static final int SEA_LEVEL = 63;
 

@@ -21,7 +21,7 @@ public class TerrainDetail {
 
         for (int lx = 0; lx < 16; lx++) {
             for (int lz = 0; lz < 16; lz++) {
-                int col = (lz * 16 + lx) * height;
+                    int col = (lx * 16 + lz) * height;
 
                 // Верхній блок каменю в стовпчику
                 int top = -1;

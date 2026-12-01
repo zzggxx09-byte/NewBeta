@@ -22,15 +22,15 @@ public class WorldGenHandler {
         long seed = event.seed;
 
         // 0 = океан, інше = суша
-        GenLayer mask = new LayerRandom(1L, OCEAN_RATIO);
-        mask = GenLayerZoom.magnify(2001L, mask, CONTINENT_ZOOM);
+        GenLayer baseMask = new LayerRandom(1L, OCEAN_RATIO);
+        GenLayer mask = GenLayerZoom.magnify(2001L, baseMask, CONTINENT_ZOOM);
 
         // Базові біоми з уникненням повторів між сусідами
         GenLayer biomes = new LayerRandom(2L, ModBiomes.LAND_IDS.length);
         biomes = new LayerNoRepeat(2050L, biomes, ModBiomes.LAND_IDS.length);
 
-        // Підмішуємо рідкісні біоми ДО magnify, щоб вони формували цілісну ділянку, а не дрібні плями
-        biomes = new LayerInjectRare(2075L, biomes, RARE_CHANCE);
+        // Підмішуємо рідкісні біоми ДО magnify, але подалі від океану/берега
+        biomes = new LayerInjectRare(2075L, biomes, baseMask, RARE_CHANCE);
 
         biomes = GenLayerZoom.magnify(2101L, biomes, BIOME_ZOOM);
         biomes = new GenLayerSmooth(2201L, biomes);
@@ -51,6 +51,18 @@ public class WorldGenHandler {
     private static int mod(int value, int divisor) {
         int r = value % divisor;
         return r < 0 ? r + divisor : r;
+    }
+
+    private static boolean isRareBiome(int biomeId) {
+        if (ModBiomes.RARE_IDS == null) {
+            return false;
+        }
+        for (int id : ModBiomes.RARE_IDS) {
+            if (id == biomeId) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // Випадкові числа 0..range-1 для кожної клітинки
@@ -113,19 +125,31 @@ public class WorldGenHandler {
         }
     }
 
-    // Точково підставляє ID рідкісного біому з ModBiomes.RARE_IDS до масштабування
+    // Точково підставляє ID рідкісного біому лише вглибині суші (не біля океану)
     private static class LayerInjectRare extends GenLayer {
+        private final GenLayer maskLayer;
         private final int chance;
 
-        LayerInjectRare(long seed, GenLayer parent, int chance) {
+        LayerInjectRare(long seed, GenLayer parent, GenLayer maskLayer, int chance) {
             super(seed);
             this.parent = parent;
+            this.maskLayer = maskLayer;
             this.chance = chance;
+        }
+
+        @Override
+        public void initWorldGenSeed(long seed) {
+            super.initWorldGenSeed(seed);
+            if (this.maskLayer != null) {
+                this.maskLayer.initWorldGenSeed(seed);
+            }
         }
 
         @Override
         public int[] getInts(int x, int z, int w, int h) {
             int[] in = this.parent.getInts(x, z, w, h);
+            int pw = w + 2;
+            int[] m = (this.maskLayer != null) ? this.maskLayer.getInts(x - 1, z - 1, pw, h + 2) : null;
             int[] out = IntCache.getIntCache(w * h);
 
             for (int j = 0; j < h; j++) {
@@ -133,7 +157,17 @@ public class WorldGenHandler {
                     int idx = i + j * w;
                     int baseBiomeId = ModBiomes.LAND_IDS[mod(in[idx], ModBiomes.LAND_IDS.length)];
 
-                    if (ModBiomes.RARE_IDS != null && ModBiomes.RARE_IDS.length > 0 && this.chance > 0) {
+                    boolean safeFromOcean = true;
+                    if (m != null) {
+                        int mIdx = (i + 1) + (j + 1) * pw;
+                        safeFromOcean = (m[mIdx] != 0)
+                                && (m[mIdx - 1] != 0)
+                                && (m[mIdx + 1] != 0)
+                                && (m[mIdx - pw] != 0)
+                                && (m[mIdx + pw] != 0);
+                    }
+
+                    if (safeFromOcean && ModBiomes.RARE_IDS != null && ModBiomes.RARE_IDS.length > 0 && this.chance > 0) {
                         this.initChunkSeed(x + i, z + j);
                         if (this.nextInt(this.chance) == 0) {
                             baseBiomeId = ModBiomes.RARE_IDS[this.nextInt(ModBiomes.RARE_IDS.length)];
@@ -206,7 +240,8 @@ public class WorldGenHandler {
                     continue;
                 }
                 int biome = b[i];
-                if (r[i] == 1) {
+                // Не перекриваємо рідкісний біом річкою, щоб не різати його водою
+                if (r[i] == 1 && !isRareBiome(biome)) {
                     biome = ModBiomes.isCold(biome) ? 11 : 7; // 11 Frozen River, 7 River
                 }
                 out[i] = biome;
@@ -214,4 +249,4 @@ public class WorldGenHandler {
             return out;
         }
     }
-}
+                }

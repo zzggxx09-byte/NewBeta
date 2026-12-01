@@ -15,6 +15,7 @@ public class WorldGenHandler {
     private static final int CONTINENT_ZOOM = 6;  // розмір океанів і суші
     private static final int RIVER_ZOOM = 5;      // відстань між річками
     private static final int OCEAN_RATIO = 4;     // 1 з 4 клітинок це океан (25%)
+    private static final int RARE_CHANCE = 20;    // рідкісність рідкісних біомів: 1 з 20
 
     @SubscribeEvent
     public void onInitBiomeGens(WorldTypeEvent.InitBiomeGens event) {
@@ -162,6 +163,17 @@ public class WorldGenHandler {
                     continue;
                 }
                 int biome = ModBiomes.LAND_IDS[b[i] % ModBiomes.LAND_IDS.length];
+
+                // Рідкісні поодинокі біоми (1 з 20)
+                if (ModBiomes.RARE_IDS != null && ModBiomes.RARE_IDS.length > 0 && RARE_CHANCE > 0) {
+                    int gx = x + (i % w);
+                    int gz = z + (i / w);
+                    this.initChunkSeed(gx, gz);
+                    if (this.nextInt(RARE_CHANCE) == 0) {
+                        biome = ModBiomes.RARE_IDS[this.nextInt(ModBiomes.RARE_IDS.length)];
+                    }
+                }
+
                 if (r[i] == 1) {
                     biome = ModBiomes.isCold(biome) ? 11 : 7; // 11 Frozen River, 7 River
                 }

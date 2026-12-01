@@ -71,6 +71,8 @@ MinecraftForge.EVENT_BUS.register(worldGenHandler);
                 TerrainDetail detail = new TerrainDetail();
         MinecraftForge.EVENT_BUS.register(detail);
         MinecraftForge.TERRAIN_GEN_BUS.register(detail);
+
+        MinecraftForge.TERRAIN_GEN_BUS.register(new NetherTerrainChaos());
         
     }
 }

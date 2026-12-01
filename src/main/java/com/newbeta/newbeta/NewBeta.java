@@ -65,5 +65,7 @@ MinecraftForge.EVENT_BUS.register(worldGenHandler);
                 BetaHealth health = new BetaHealth();
         MinecraftForge.EVENT_BUS.register(health);
         FMLCommonHandler.instance().bus().register(health);
+
+                MinecraftForge.EVENT_BUS.register(new SlimeForestHandler());
     }
 }

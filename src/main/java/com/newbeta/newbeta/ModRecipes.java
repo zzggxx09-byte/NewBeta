@@ -56,9 +56,10 @@ public class ModRecipes {
         GameRegistry.addShapelessRecipe(new ItemStack(ModItems.woodenArrow, 4),
                 Items.stick, Items.feather);
 
-                // Digging Stick: дві колоди одна на одній (будь-які)
-        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.diggingStick),
-                "L", "L", 'L', "logWood"));
+                        // Digging Stick: дві колоди одна на одній (будь-які)
+        if (ModConfig.foodEnabled) {
+            GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.diggingStick),
+                    "L", "L", 'L', "logWood"));
 
                 // Bomb: TNT в центрі, булижник з боків і знизу, нитка зверху -> 8 бомб
         GameRegistry.addShapedRecipe(new ItemStack(ModItems.bomb, 8),

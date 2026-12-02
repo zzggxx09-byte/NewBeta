@@ -25,6 +25,7 @@ public class NewBeta {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
+        ModConfig.init(event.getSuggestedConfigurationFile());
         ModItems.init();
         ModBiomes.init();
 

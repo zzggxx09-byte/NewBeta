@@ -52,13 +52,11 @@ public class DropHandler {
             return;
         }
 
-        // Лут з Grass і Dirt, тільки якщо копати Digging Stick
+                // Лут з Grass і Dirt, тільки якщо копати Digging Stick
         if (event.block == Blocks.grass || event.block == Blocks.dirt) {
+            if (!ModConfig.foodEnabled) return;
             EntityPlayer player = event.harvester;
-            if (player == null) return;
-            ItemStack held = player.getCurrentEquippedItem();
-            if (held == null || held.getItem() != ModItems.diggingStick) return;
-
+            
             Random r = event.world.rand;
             if (r.nextFloat() < WHEAT_SEEDS) event.drops.add(new ItemStack(Items.wheat_seeds));
             if (r.nextFloat() < PUMPKIN_SEEDS) event.drops.add(new ItemStack(Items.pumpkin_seeds));

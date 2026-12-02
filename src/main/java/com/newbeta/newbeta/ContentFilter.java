@@ -10,16 +10,19 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.entity.EntityList;
+import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.item.EntityXPOrb;
+import net.minecraft.entity.projectile.EntityFishHook;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemFood;
+import net.minecraft.item.ItemSeeds;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.CraftingManager;
 import net.minecraft.item.crafting.FurnaceRecipes;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
-import net.minecraft.entity.item.EntityItem;
-import net.minecraft.entity.item.EntityXPOrb;
 
 public class ContentFilter {
 
@@ -87,6 +90,23 @@ public class ContentFilter {
         return new Item[] { Item.getItemFromBlock(Blocks.planks) }; // потім додамо власний крафт
     }
 
+    // 6. Їжа: діє, тільки якщо в конфігу food=0
+    private static void addFoodItems() {
+        Iterator it = Item.itemRegistry.iterator();
+        while (it.hasNext()) {
+            Object o = it.next();
+            if (o instanceof ItemFood || (o instanceof ItemSeeds && o != Items.nether_wart)) {
+                wholeItems.add((Item) o);
+            }
+        }
+        wholeItems.add(Items.cake);
+        wholeItems.add(Items.fishing_rod);
+        wholeItems.add(Items.carrot_on_a_stick);
+        if (ModItems.diggingStick != null) {
+            wholeItems.add(ModItems.diggingStick);
+        }
+    }
+
     // ===================== ЛОГІКА =====================
 
     private static boolean built = false;
@@ -114,9 +134,12 @@ public class ContentFilter {
             if (i != null) wholeItems.add(i);
         }
         variants();
+        if (!ModConfig.foodEnabled) {
+            addFoodItems();
+        }
     }
 
-    // Чи треба цей предмет прибрати (креатив, крафт, випалювання)
+    // Чи треба цей предмет прибрати (креатив, крафт, випалювання, дропи)
     public static boolean isHiddenInCreative(ItemStack stack) {
         if (stack == null) return false;
         Item item = stack.getItem();
@@ -169,8 +192,9 @@ public class ContentFilter {
         }
     }
 
-        // Приховати блоки й предмети з креативу (варіанти ховає CreativeFilter)
+    // Приховати блоки й предмети з креативу (варіанти ховає CreativeFilter)
     public static void hideFromCreative() {
+        build();
         for (Block b : blocks()) {
             b.setCreativeTab(null);
             Item item = Item.getItemFromBlock(b);
@@ -179,13 +203,23 @@ public class ContentFilter {
         for (Item i : items()) {
             if (i != null) i.setCreativeTab(null);
         }
+        // Усе, що в списку (зокрема їжа, коли food=0)
+        for (Item i : wholeItems) {
+            i.setCreativeTab(null);
+        }
     }
 
-    // Моби, дропи і кулі досвіду: не дають їм з'явитися
+    // Моби, дропи, кулі досвіду і гачки: не дають їм з'явитися
     @SubscribeEvent
     public void onEntityJoin(EntityJoinWorldEvent event) {
         // Кулі досвіду: прибрані повністю (разом зі звуком підбору)
         if (event.entity instanceof EntityXPOrb) {
+            event.setCanceled(true);
+            return;
+        }
+
+        // Риболовля вимкнена разом з їжею
+        if (!ModConfig.foodEnabled && event.entity instanceof EntityFishHook) {
             event.setCanceled(true);
             return;
         }
@@ -209,4 +243,4 @@ public class ContentFilter {
             }
         }
     }
-}
+                 }

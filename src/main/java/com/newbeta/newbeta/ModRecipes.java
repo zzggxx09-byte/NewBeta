@@ -16,10 +16,10 @@ import net.minecraftforge.oredict.ShapelessOreRecipe;
 public class ModRecipes {
 
     public static void init() {
-
-                ContentFilter.removeRecipes();
+        // 0. Видалення рецептів зі списку і приховування з креативу
+        ContentFilter.removeRecipes();
         ContentFilter.hideFromCreative();
-        
+
         // 1. Спочатку видаляємо ванільні рецепти (порядок важливий!)
         removeRecipesFor(
                 Items.wooden_sword, Items.wooden_pickaxe, Items.wooden_axe,
@@ -56,20 +56,24 @@ public class ModRecipes {
         GameRegistry.addShapelessRecipe(new ItemStack(ModItems.woodenArrow, 4),
                 Items.stick, Items.feather);
 
-                        // Digging Stick: дві колоди одна на одній (будь-які)
+        // 6. Digging Stick: дві колоди одна на одній (будь-які), тільки якщо їжа ввімкнена
         if (ModConfig.foodEnabled) {
             GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.diggingStick),
                     "L", "L", 'L', "logWood"));
+        }
 
-                // Bomb: TNT в центрі, булижник з боків і знизу, нитка зверху -> 8 бомб
+        // 7. Bomb: TNT в центрі, булижник з боків і знизу, нитка зверху -> 8 бомб
         GameRegistry.addShapedRecipe(new ItemStack(ModItems.bomb, 8),
                 " S ", "CTC", " C ",
                 'S', Items.string, 'T', Blocks.tnt, 'C', Blocks.cobblestone);
 
-                // Flint Knife: кремінь над палицею + Plant Fiber в будь-який вільний слот
+        // 8. Flint Knife: кремінь над палицею + Plant Fiber в будь-який вільний слот
         addWithFiber(new ItemStack(ModItems.flintKnife), "F", "S");
 
-        // 6. Ремонт дерев'яних інструментів дошками
+        // 9. Будь-яка колода -> 4 Oak Planks (Wood Planks)
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(Blocks.planks, 4, 0), "logWood"));
+
+        // 10. Ремонт дерев'яних інструментів дошками
         GameRegistry.addRecipe(new WoodRepairRecipe());
     }
 
@@ -115,9 +119,6 @@ public class ModRecipes {
                         ItemStack[] grid = base.clone();
                         grid[i] = new ItemStack(ModItems.plantFiber);
                         GameRegistry.addRecipe(new ShapedRecipes(3, 3, grid, result.copy()));
-
-                                // Будь-яка колода -> 4 Oak Planks (Wood Planks)
-        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(Blocks.planks, 4, 0), "logWood"));
                     }
                 }
             }

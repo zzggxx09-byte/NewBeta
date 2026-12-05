@@ -8,7 +8,7 @@ import net.minecraft.world.World;
 public class ItemHeart extends Item {
 
     // Скільки здоров'я відновлює (2.0 = одне серце)
-    private static final float HEAL_AMOUNT = 2.0F;
+    public static final float HEAL_AMOUNT = 2.0F;
 
     public ItemHeart() {
         super();

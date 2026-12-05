@@ -34,6 +34,7 @@ public class ModItems {
     public static Item flintKnife;
     public static Item.ToolMaterial FLINT_KNIFE;
     public static Item heart;
+    public static Item healBag;
 
     public static Item.ToolMaterial FLINT;
 
@@ -151,5 +152,11 @@ public class ModItems {
                 .setTextureName(NewBeta.MODID + ":heart")
                 .setCreativeTab(CreativeTabs.tabMisc);
         GameRegistry.registerItem(heart, "heart");
+
+                healBag = new ItemHealBag()
+                .setUnlocalizedName("heal_bag")
+                .setTextureName(NewBeta.MODID + ":heal_bag")
+                .setCreativeTab(CreativeTabs.tabMisc);
+        GameRegistry.registerItem(healBag, "heal_bag");
     }
 }

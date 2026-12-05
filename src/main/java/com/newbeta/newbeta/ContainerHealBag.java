@@ -13,7 +13,7 @@ public class ContainerHealBag extends Container {
     private final int bagSlotId;
 
     public ContainerHealBag(EntityPlayer player, ItemStack bagStack) {
-        this.bagInv = new InventoryHealBag(bagStack);
+        this.bagInv = new InventoryHealBag(player);
         this.hotbarIndex = player.inventory.currentItem;
         this.bagSlotId = 36 + hotbarIndex; // слот мішечка в списку слотів вікна
 

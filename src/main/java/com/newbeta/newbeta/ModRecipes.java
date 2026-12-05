@@ -73,6 +73,11 @@ public class ModRecipes {
         // 9. Будь-яка колода -> 4 Oak Planks (Wood Planks)
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(Blocks.planks, 4, 0), "logWood"));
 
+                // Heal Bag: Heart в центрі, нитка зверху, решта шкіра
+        GameRegistry.addShapedRecipe(new ItemStack(ModItems.healBag),
+                "LSL", "LHL", "LLL",
+                'L', Items.leather, 'S', Items.string, 'H', ModItems.heart);
+
         // 10. Ремонт дерев'яних інструментів дошками
         GameRegistry.addRecipe(new WoodRepairRecipe());
     }

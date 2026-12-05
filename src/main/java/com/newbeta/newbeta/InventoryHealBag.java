@@ -10,12 +10,40 @@ public class InventoryHealBag implements IInventory {
 
     public static final int SIZE = 9;
 
-    private final ItemStack bag;
+    // Для вікна: щоразу беремо актуальний мішечок із інвентаря гравця
+    private final EntityPlayer player;
+    private final int playerSlot;
+    // Для підказки і ПКМ-використання: сам предмет
+    private final ItemStack fixedBag;
+
     private final ItemStack[] slots = new ItemStack[SIZE];
 
+    // Режим вікна
+    public InventoryHealBag(EntityPlayer player) {
+        this.player = player;
+        this.playerSlot = player.inventory.currentItem;
+        this.fixedBag = null;
+        load(getBag());
+    }
+
+    // Режим предмета
     public InventoryHealBag(ItemStack bag) {
-        this.bag = bag;
-        if (bag.hasTagCompound()) {
+        this.player = null;
+        this.playerSlot = -1;
+        this.fixedBag = bag;
+        load(bag);
+    }
+
+    private ItemStack getBag() {
+        if (player != null) {
+            ItemStack s = player.inventory.getStackInSlot(playerSlot);
+            return (s != null && s.getItem() == ModItems.healBag) ? s : null;
+        }
+        return fixedBag;
+    }
+
+    private void load(ItemStack bag) {
+        if (bag != null && bag.hasTagCompound()) {
             NBTTagList list = bag.getTagCompound().getTagList("Hearts", 10);
             for (int i = 0; i < list.tagCount(); i++) {
                 NBTTagCompound tag = list.getCompoundTagAt(i);
@@ -35,8 +63,11 @@ public class InventoryHealBag implements IInventory {
         return count;
     }
 
-    // Записуємо вміст у NBT самого мішечка
+    // Записуємо вміст у NBT актуального мішечка
     private void save() {
+        ItemStack bag = getBag();
+        if (bag == null) return;
+
         NBTTagList list = new NBTTagList();
         for (int i = 0; i < SIZE; i++) {
             if (slots[i] != null) {
@@ -128,4 +159,4 @@ public class InventoryHealBag implements IInventory {
     public boolean isItemValidForSlot(int slot, ItemStack stack) {
         return stack != null && stack.getItem() == ModItems.heart;
     }
-            }
+}

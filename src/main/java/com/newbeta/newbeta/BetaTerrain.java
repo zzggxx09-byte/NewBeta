@@ -92,7 +92,7 @@ public class BetaTerrain {
                 BiomeGenBase center = biomes[(lz + R) * size + (lx + R)];
 
                 // 2. Власний шум: пагорби, шорсткість, широкі хвилі
-                double hills = fbm2(hillNoise, x / 96.0, z / 96.0, 5);
+                double hills = fbm2(hillNoise, x / 46.0, z / 46.0, 5);
                 double rough = 0.6 + 0.8 * (fbm2(roughNoise, x / 220.0, z / 220.0, 3) * 0.5 + 0.5);
                 double broad = fbm2(broadNoise, x / 384.0, z / 384.0, 2) * BROAD_AMPLITUDE;
                 if (root < 0.0) broad *= 0.4; // океан рівніший

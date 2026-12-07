@@ -70,9 +70,9 @@ MinecraftForge.EVENT_BUS.register(worldGenHandler);
 
                 MinecraftForge.EVENT_BUS.register(new SlimeForestHandler());
 
-                TerrainDetail detail = new TerrainDetail();
-        MinecraftForge.EVENT_BUS.register(detail);
-        MinecraftForge.TERRAIN_GEN_BUS.register(detail);
+                        BetaTerrain terrain = new BetaTerrain();
+        MinecraftForge.EVENT_BUS.register(terrain);
+        MinecraftForge.TERRAIN_GEN_BUS.register(terrain);
 
                 NetherTerrainChaos nether = new NetherTerrainChaos();
         MinecraftForge.EVENT_BUS.register(nether);

@@ -5,6 +5,7 @@ import cpw.mods.fml.common.gameevent.TickEvent;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.FoodStats;
 import net.minecraftforge.event.world.WorldEvent;
 
@@ -18,6 +19,8 @@ public class BetaHealth {
 
     // Скільки ХП повертає кожна одиниця їжі (1.0 = стейк лікує 8 ХП)
     private static final float HEAL_PER_FOOD = 1.0F;
+
+    private static final String SLEPT_TAG = "NewBetaSlept";
 
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
@@ -36,6 +39,19 @@ public class BetaHealth {
         }
         if (player.getHealth() > MAX_HEALTH) {
             player.setHealth((float) MAX_HEALTH);
+        }
+
+        // Сон: якщо повністю заснули і прокинулись уже вранці, здоров'я відновлюється повністю
+        NBTTagCompound data = player.getEntityData();
+        if (player.isPlayerSleeping()) {
+            if (player.isPlayerFullyAsleep()) {
+                data.setBoolean(SLEPT_TAG, true);
+            }
+        } else if (data.getBoolean(SLEPT_TAG)) {
+            data.setBoolean(SLEPT_TAG, false);
+            if (player.worldObj.getWorldTime() % 24000L < 12000L) {
+                player.setHealth(player.getMaxHealth());
+            }
         }
 
         FoodStats stats = player.getFoodStats();

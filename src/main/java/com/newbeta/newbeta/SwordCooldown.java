@@ -12,7 +12,7 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 
 public class SwordCooldown {
 
-    private static final int COOLDOWN_TICKS = 15; // 0.5 секунди
+    private static final int COOLDOWN_TICKS = 20; // 0.5 секунди
     private static final String TAG = "NewBetaSwordHit";
 
     private static boolean holdsSword(EntityPlayer player) {

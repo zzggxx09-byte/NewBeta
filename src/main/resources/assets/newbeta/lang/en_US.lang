@@ -17,3 +17,4 @@ tile.flower2.poppy.name=Rose
 item.flint_knife.name=Flint Knife
 item.heart.name=Heart
 item.heal_bag.name=Heal Bag
+options.difficulty.normal=Standard

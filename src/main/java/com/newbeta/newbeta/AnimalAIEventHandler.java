@@ -1,4 +1,4 @@
-package com.yourmod.events;
+package com.newbeta.newbeta.events;
 
 import com.yourmod.ai.CustomCalmPanicAI;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;

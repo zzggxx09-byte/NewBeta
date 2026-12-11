@@ -22,13 +22,19 @@ public class SwordAnim {
         return startMs >= 0L && Minecraft.getSystemTime() - startMs < DURATION_MS;
     }
 
+    public static float progress() {
+        if (!isActive()) return 0.0F;
+        float t = (Minecraft.getSystemTime() - startMs) / (float) DURATION_MS;
+        return Math.min(1.0F, Math.max(0.0F, t));
+    }
+
     private static float smooth(float t) {
         return t * t * (3.0F - 2.0F * t);
     }
 
     public static float angle() {
         if (!isActive()) return 0.0F;
-        float t = (Minecraft.getSystemTime() - startMs) / (float) DURATION_MS;
+        float t = progress();
 
         switch (SHAPE) {
             case 0:

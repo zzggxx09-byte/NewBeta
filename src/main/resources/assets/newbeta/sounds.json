@@ -1,0 +1,6 @@
+{
+  "sword_slash": {
+    "category": "player",
+    "sounds": ["sword_slash"]
+  }
+}

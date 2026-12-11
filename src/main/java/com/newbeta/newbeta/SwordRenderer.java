@@ -35,15 +35,14 @@ public class SwordRenderer implements IItemRenderer {
 
         if (type == ItemRenderType.EQUIPPED_FIRST_PERSON && SwordAnim.isActive()) {
             float p = SwordAnim.progress();
-            // Довша фаза горизонтального різу (0.70) і плавне повернення (0.30)
-            float t = p < 0.70F ? smooth(p / 0.70F) : (1.0F - smooth((p - 0.70F) / 0.30F));
+            float t = p < 0.6F ? smooth(p / 0.6F) : (1.0F - smooth((p - 0.6F) / 0.4F));
 
-            // Максимальний горизонтальний зсув по X, легкий винос уперед по Z та майже нульова вертикаль по Y
-            GL11.glTranslatef(-1.15F * t, -0.04F * t, -0.22F * t);
+            // М'який зсув у кадрі без уколу вгору за екран
+            GL11.glTranslatef(-0.18F * t, -0.06F * t, 0.05F * t);
 
-            // Широкий горизонтальний розворот по Y і помірний нахил по Z для ріжучої лінії
-            GL11.glRotatef(115.0F * t, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(-20.0F * t, 0.0F, 0.0F, 1.0F);
+            // Від'ємний Z опускає/горизонталізує замість удару в небо, Y веде вбік
+            GL11.glRotatef(-35.0F * t, 0.0F, 0.0F, 1.0F);
+            GL11.glRotatef(30.0F * t, 0.0F, 1.0F, 0.0F);
         }
 
         ItemRenderer.renderItemIn2D(

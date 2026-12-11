@@ -1,4 +1,4 @@
-package com.newbeta.newbeta.ai; // Перевір, щоб збігався з твоїм пакетом
+package com.newbeta.newbeta.ai;
 
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLivingBase;
@@ -13,6 +13,7 @@ public class CustomCalmPanicAI extends EntityAIBase {
     private double randPosY;
     private double randPosZ;
     private int panicTimer;
+    private int searchCooldown;
 
     public CustomCalmPanicAI(EntityCreature creature, double walkSpeed) {
         this.creature = creature;
@@ -22,6 +23,11 @@ public class CustomCalmPanicAI extends EntityAIBase {
 
     @Override
     public boolean shouldExecute() {
+        if (this.searchCooldown > 0) {
+            this.searchCooldown--;
+            return false;
+        }
+
         EntityLivingBase attacker = this.creature.getAITarget();
 
         if (attacker == null && !this.creature.isBurning()) {
@@ -31,30 +37,29 @@ public class CustomCalmPanicAI extends EntityAIBase {
         Vec3 target = null;
 
         if (attacker != null) {
-            // Створюємо вектор позиції нападника (гравця)
             Vec3 attackerPos = Vec3.createVectorHelper(attacker.posX, attacker.posY, attacker.posZ);
-            // Шукаємо точку на 14 блоків у протилежний бік від нападника
             target = RandomPositionGenerator.findRandomTargetBlockAwayFrom(this.creature, 14, 4, attackerPos);
         }
 
-        // Якщо тварина горить (нападника немає) або шлях строго назад заблоковано стіною — беремо звичайну точку подалі
         if (target == null) {
             target = RandomPositionGenerator.findRandomTarget(this.creature, 14, 4);
         }
 
         if (target == null) {
+            this.searchCooldown = 20;
             return false;
         }
 
         this.randPosX = target.xCoord;
         this.randPosY = target.yCoord;
         this.randPosZ = target.zCoord;
+        this.searchCooldown = 20;
         return true;
     }
 
     @Override
     public void startExecuting() {
-        this.panicTimer = 80; // 4 секунди
+        this.panicTimer = 160;
         this.creature.getNavigator().tryMoveToXYZ(this.randPosX, this.randPosY, this.randPosZ, this.walkSpeed);
     }
 
@@ -64,6 +69,18 @@ public class CustomCalmPanicAI extends EntityAIBase {
             return false;
         }
         this.panicTimer--;
-        return !this.creature.getNavigator().noPath();
+
+        // Даємо навігатору перші 10 тіків на старт шляху, щоб задача не обривалася завчасно
+        if (this.panicTimer < 70 && this.creature.getNavigator().noPath()) {
+            return false;
+        }
+
+        return true;
+    }
+
+    @Override
+    public void resetTask() {
+        this.panicTimer = 0;
+        this.creature.getNavigator().clearPathEntity();
     }
 }

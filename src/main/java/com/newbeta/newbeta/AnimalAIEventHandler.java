@@ -1,6 +1,5 @@
 package com.newbeta.newbeta;
 
-import com.yourmod.ai.CustomCalmPanicAI;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import net.minecraft.entity.ai.EntityAIPanic;
 import net.minecraft.entity.ai.EntityAITasks;

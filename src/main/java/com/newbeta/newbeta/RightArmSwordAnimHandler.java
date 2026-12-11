@@ -22,14 +22,10 @@ public class RightArmSwordAnimHandler {
     private static final float F3_Y = (float) Math.toRadians(17.7385);
     private static final float F3_Z = (float) Math.toRadians(76.3326);
 
-    // Налаштування 1-ї особи: глибша точка «плеча» та ширший замах
-    private static final float FP_SCALE_Y = 1.25F;
-    private static final float FP_SCALE_Z = 1.25F;
-    private static final float FP_SCALE_X = 0.35F;
-
-    private static final float PIVOT_X = 0.55F;
-    private static final float PIVOT_Y = -0.35F;
-    private static final float PIVOT_Z = -0.85F;
+    // Сила розмаху від 1-ї особи (підлаштуй, якщо треба більше або менше)
+    private static final float SWEEP_LEFT_X = -0.55F;
+    private static final float SWEEP_UP_Y = 0.14F;
+    private static final float SWEEP_DEPTH_Z = -0.18F;
 
     @SubscribeEvent
     public void onRenderPlayerSpecialsPre(RenderPlayerEvent.Specials.Pre event) {
@@ -64,15 +60,32 @@ public class RightArmSwordAnimHandler {
         float p = SwordAnim.progress();
         float[] angles = evalAngles(p);
 
-        float degX = (float) Math.toDegrees(angles[0]) * FP_SCALE_X;
-        float degY = (float) Math.toDegrees(angles[1]) * FP_SCALE_Y;
-        float degZ = -(float) Math.toDegrees(angles[2]) * FP_SCALE_Z;
+        // Формуємо хвилю удару (0.0 -> 1.0 -> 0.0), щоб меч пролетів уліво і повернувся
+        float swingWave = getSwingWave(p);
 
-        GL11.glTranslatef(PIVOT_X, PIVOT_Y, PIVOT_Z);
-        GL11.glRotatef(degX, 1.0F, 0.0F, 0.0F);
-        GL11.glRotatef(degY, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(degZ, 0.0F, 0.0F, 1.0F);
-        GL11.glTranslatef(-PIVOT_X, -PIVOT_Y, -PIVOT_Z);
+        float degX = (float) Math.toDegrees(angles[0]) * 0.45F;
+        float degY = -(float) Math.toDegrees(angles[1]) * 1.35F;
+        float degZ = (float) Math.toDegrees(angles[2]) * 0.90F;
+
+        // Спочатку ведемо руку/меч уліво та трохи вгору/вглиб, потім розвертаємо клинок
+        GL11.glTranslatef(
+                SWEEP_LEFT_X * swingWave,
+                SWEEP_UP_Y * swingWave,
+                SWEEP_DEPTH_Z * swingWave
+        );
+        GL11.glRotatef(degX * swingWave, 1.0F, 0.0F, 0.0F);
+        GL11.glRotatef(degY * swingWave, 0.0F, 1.0F, 0.0F);
+        GL11.glRotatef(degZ * swingWave, 0.0F, 0.0F, 1.0F);
+    }
+
+    private static float getSwingWave(float p) {
+        // 0.0..0.45: розгін удару вліво (0 -> 1)
+        // 0.45..1.0: плавне повернення у вихідну позицію (1 -> 0)
+        if (p < 0.45F) {
+            return smooth(p / 0.45F);
+        } else {
+            return 1.0F - smooth((p - 0.45F) / 0.55F);
+        }
     }
 
     private static float[] evalAngles(float p) {

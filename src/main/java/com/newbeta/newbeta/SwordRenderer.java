@@ -3,44 +3,70 @@ package com.newbeta.newbeta;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ItemRenderer;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.IIcon;
+import net.minecraftforge.client.IItemRenderer;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL12;
 
 @SideOnly(Side.CLIENT)
-public class SwordAnim {
+public class SwordRenderer implements IItemRenderer {
 
-    private static final long DURATION_MS = 500L;
+    // Тип обертання (у вас підійшов 1): 0 = навколо клинка, 1 = в площині меча,
+    // 2 = перекидання вперед-назад, 3 = навколо вертикалі
+    private static final int MODE = 1;
 
-    // Як рухається меч:
-    // 0 = півоберт 180° і різке повернення (як було)
-    // 1 = півоберт туди й назад (ручка не лишається вгорі)
-    // 2 = повний оберт 360° (закінчується в звичайній позі)
-    private static final int SHAPE = 2;
-
-    private static long startMs = -1L;
-
-    public static void start() {
-        startMs = Minecraft.getSystemTime();
+    @Override
+    public boolean handleRenderType(ItemStack item, ItemRenderType type) {
+        return SwordAnim.isActive()
+                && (type == ItemRenderType.EQUIPPED || type == ItemRenderType.EQUIPPED_FIRST_PERSON);
     }
 
-    public static boolean isActive() {
-        return startMs >= 0L && Minecraft.getSystemTime() - startMs < DURATION_MS;
+    @Override
+    public boolean shouldUseRenderHelper(ItemRenderType type, ItemStack item, ItemRendererHelper helper) {
+        return false;
     }
 
-    private static float smooth(float t) {
-        return t * t * (3.0F - 2.0F * t);
-    }
+    @Override
+    public void renderItem(ItemRenderType type, ItemStack stack, Object... data) {
+        EntityLivingBase entity = (EntityLivingBase) data[1];
+        float angle = (entity == Minecraft.getMinecraft().thePlayer) ? SwordAnim.angle() : 0.0F;
 
-    public static float angle() {
-        if (!isActive()) return 0.0F;
-        float t = (Minecraft.getSystemTime() - startMs) / (float) DURATION_MS;
+        IIcon icon = stack.getIconIndex();
 
-        switch (SHAPE) {
+        float ax = 0.0F;
+        float ay = 0.0F;
+        float az = 0.0F;
+        switch (MODE) {
             case 0:
-                return 180.0F * smooth(t);
+                ax = 1.0F;
+                ay = 1.0F;
+                break;
             case 1:
-                float u = t < 0.5F ? t * 2.0F : (1.0F - t) * 2.0F;
-                return 180.0F * smooth(u);
+                az = 1.0F;
+                break;
+            case 2:
+                ax = 1.0F;
+                break;
             default:
-                return 360.0F * smooth(t);
+                ay = 1.0F;
+                break;
         }
+
+        GL11.glEnable(GL12.GL_RESCALE_NORMAL);
+
+        // Позицію в руці вже виставив Forge, тут тільки обертання навколо центру меча
+        GL11.glTranslatef(0.5F, 0.5F, -0.03125F);
+        GL11.glRotatef(angle, ax, ay, az);
+        GL11.glTranslatef(-0.5F, -0.5F, 0.03125F);
+
+        ItemRenderer.renderItemIn2D(Tessellator.instance,
+                icon.getMaxU(), icon.getMinV(), icon.getMinU(), icon.getMaxV(),
+                icon.getIconWidth(), icon.getIconHeight(), 0.0625F);
+
+        GL11.glDisable(GL12.GL_RESCALE_NORMAL);
     }
 }

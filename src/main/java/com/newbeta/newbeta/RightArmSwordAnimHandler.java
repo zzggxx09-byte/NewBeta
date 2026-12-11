@@ -22,8 +22,14 @@ public class RightArmSwordAnimHandler {
     private static final float F3_Y = (float) Math.toRadians(17.7385);
     private static final float F3_Z = (float) Math.toRadians(76.3326);
 
-    // Помножник сили повороту від 1-ї особи (підлаштуй, якщо треба плавніше/різкіше)
-    private static final float FIRST_PERSON_SCALE = 0.65F;
+    // Налаштування 1-ї особи: глибша точка «плеча» та ширший замах
+    private static final float FP_SCALE_Y = 1.25F;
+    private static final float FP_SCALE_Z = 1.25F;
+    private static final float FP_SCALE_X = 0.35F;
+
+    private static final float PIVOT_X = 0.55F;
+    private static final float PIVOT_Y = -0.35F;
+    private static final float PIVOT_Z = -0.85F;
 
     @SubscribeEvent
     public void onRenderPlayerSpecialsPre(RenderPlayerEvent.Specials.Pre event) {
@@ -37,35 +43,11 @@ public class RightArmSwordAnimHandler {
         }
 
         float p = SwordAnim.progress();
-        float rx;
-        float ry;
-        float rz;
+        float[] angles = evalAngles(p);
 
-        if (p < 0.25F) {
-            float t = p / 0.25F;
-            rx = lerp(0.0F, F2_X, t);
-            ry = lerp(0.0F, F2_Y, t);
-            rz = lerp(0.0F, F2_Z, t);
-        } else if (p < 0.50F) {
-            float t = (p - 0.25F) / 0.25F;
-            rx = lerp(F2_X, F3_X, t);
-            ry = lerp(F2_Y, F3_Y, t);
-            rz = lerp(F2_Z, F3_Z, t);
-        } else if (p < 0.75F) {
-            float t = (p - 0.50F) / 0.25F;
-            rx = lerp(F3_X, F2_X, t);
-            ry = lerp(F3_Y, F2_Y, t);
-            rz = lerp(F3_Z, F2_Z, t);
-        } else {
-            float t = (p - 0.75F) / 0.25F;
-            rx = lerp(F2_X, 0.0F, t);
-            ry = lerp(F2_Y, 0.0F, t);
-            rz = lerp(F2_Z, 0.0F, t);
-        }
-
-        event.renderer.modelBipedMain.bipedRightArm.rotateAngleX = rx;
-        event.renderer.modelBipedMain.bipedRightArm.rotateAngleY = ry;
-        event.renderer.modelBipedMain.bipedRightArm.rotateAngleZ = rz;
+        event.renderer.modelBipedMain.bipedRightArm.rotateAngleX = angles[0];
+        event.renderer.modelBipedMain.bipedRightArm.rotateAngleY = angles[1];
+        event.renderer.modelBipedMain.bipedRightArm.rotateAngleZ = angles[2];
     }
 
     @SubscribeEvent
@@ -80,41 +62,50 @@ public class RightArmSwordAnimHandler {
         }
 
         float p = SwordAnim.progress();
-        float rx;
-        float ry;
-        float rz;
+        float[] angles = evalAngles(p);
+
+        float degX = (float) Math.toDegrees(angles[0]) * FP_SCALE_X;
+        float degY = (float) Math.toDegrees(angles[1]) * FP_SCALE_Y;
+        float degZ = -(float) Math.toDegrees(angles[2]) * FP_SCALE_Z;
+
+        GL11.glTranslatef(PIVOT_X, PIVOT_Y, PIVOT_Z);
+        GL11.glRotatef(degX, 1.0F, 0.0F, 0.0F);
+        GL11.glRotatef(degY, 0.0F, 1.0F, 0.0F);
+        GL11.glRotatef(degZ, 0.0F, 0.0F, 1.0F);
+        GL11.glTranslatef(-PIVOT_X, -PIVOT_Y, -PIVOT_Z);
+    }
+
+    private static float[] evalAngles(float p) {
+        float rx, ry, rz;
 
         if (p < 0.25F) {
-            float t = p / 0.25F;
+            float t = smooth(p / 0.25F);
             rx = lerp(0.0F, F2_X, t);
             ry = lerp(0.0F, F2_Y, t);
             rz = lerp(0.0F, F2_Z, t);
         } else if (p < 0.50F) {
-            float t = (p - 0.25F) / 0.25F;
+            float t = smooth((p - 0.25F) / 0.25F);
             rx = lerp(F2_X, F3_X, t);
             ry = lerp(F2_Y, F3_Y, t);
             rz = lerp(F2_Z, F3_Z, t);
         } else if (p < 0.75F) {
-            float t = (p - 0.50F) / 0.25F;
+            float t = smooth((p - 0.50F) / 0.25F);
             rx = lerp(F3_X, F2_X, t);
             ry = lerp(F3_Y, F2_Y, t);
             rz = lerp(F3_Z, F2_Z, t);
         } else {
-            float t = (p - 0.75F) / 0.25F;
+            float t = smooth((p - 0.75F) / 0.25F);
             rx = lerp(F2_X, 0.0F, t);
             ry = lerp(F2_Y, 0.0F, t);
             rz = lerp(F2_Z, 0.0F, t);
         }
 
-        float degX = (float) Math.toDegrees(rx) * FIRST_PERSON_SCALE;
-        float degY = (float) Math.toDegrees(ry) * FIRST_PERSON_SCALE;
-        float degZ = (float) Math.toDegrees(rz) * FIRST_PERSON_SCALE;
+        return new float[]{rx, ry, rz};
+    }
 
-        GL11.glTranslatef(0.35F, -0.25F, -0.4F);
-        GL11.glRotatef(degX, 1.0F, 0.0F, 0.0F);
-        GL11.glRotatef(degY, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(degZ, 0.0F, 0.0F, 1.0F);
-        GL11.glTranslatef(-0.35F, 0.25F, 0.4F);
+    private static float smooth(float t) {
+        t = Math.min(1.0F, Math.max(0.0F, t));
+        return t * t * (3.0F - 2.0F * t);
     }
 
     private static float lerp(float a, float b, float t) {

@@ -1,3 +1,4 @@
+
 package com.newbeta.newbeta;
 
 import cpw.mods.fml.relauncher.Side;
@@ -15,17 +16,26 @@ public class SwordRenderer implements IItemRenderer {
 
     @Override
     public boolean handleRenderType(ItemStack item, ItemRenderType type) {
-        return type == ItemRenderType.EQUIPPED || type == ItemRenderType.EQUIPPED_FIRST_PERSON;
+        return type == ItemRenderType.EQUIPPED
+                || type == ItemRenderType.EQUIPPED_FIRST_PERSON;
     }
 
     @Override
-    public boolean shouldUseRenderHelper(ItemRenderType type, ItemStack item, ItemRendererHelper helper) {
+    public boolean shouldUseRenderHelper(
+            ItemRenderType type,
+            ItemStack item,
+            ItemRendererHelper helper) {
         return false;
     }
 
     @Override
-    public void renderItem(ItemRenderType type, ItemStack stack, Object... data) {
+    public void renderItem(
+            ItemRenderType type,
+            ItemStack stack,
+            Object... data) {
+
         IIcon icon = stack.getIconIndex();
+
         if (icon == null) {
             return;
         }
@@ -33,16 +43,62 @@ public class SwordRenderer implements IItemRenderer {
         GL11.glPushMatrix();
         GL11.glEnable(GL12.GL_RESCALE_NORMAL);
 
-        if (type == ItemRenderType.EQUIPPED_FIRST_PERSON && SwordAnim.isActive()) {
-            float p = SwordAnim.progress();
-            float t = p < 0.6F ? smooth(p / 0.6F) : (1.0F - smooth((p - 0.6F) / 0.4F));
+        if (type == ItemRenderType.EQUIPPED_FIRST_PERSON
+                && SwordAnim.isFirstPersonActive()) {
 
-            // М'який зсув у кадрі без уколу вгору за екран
-            GL11.glTranslatef(-0.18F * t, -0.06F * t, 0.05F * t);
+            float p = SwordAnim.firstPersonProgress();
 
-            // Від'ємний Z опускає/горизонталізує замість удару в небо, Y веде вбік
-            GL11.glRotatef(-35.0F * t, 0.0F, 0.0F, 1.0F);
-            GL11.glRotatef(30.0F * t, 0.0F, 1.0F, 0.0F);
+            float yaw;
+            float roll;
+            float x;
+            float y;
+
+            // ФАЗА 1: ПІДГОТОВКА
+            if (p < 0.22F) {
+
+                float t = smooth(p / 0.22F);
+
+                yaw = lerp(0.0F, -50.0F, t);
+                roll = lerp(0.0F, 9.0F, t);
+
+                x = lerp(0.0F, 0.12F, t);
+                y = lerp(0.0F, -0.015F, t);
+
+            }
+
+            // ФАЗА 2: ШИРОКИЙ ГОРИЗОНТАЛЬНИЙ УДАР
+            else if (p < 0.72F) {
+
+                float t = smooth((p - 0.22F) / 0.50F);
+
+                yaw = lerp(-50.0F, 65.0F, t);
+                roll = lerp(9.0F, -5.0F, t);
+
+                x = lerp(0.12F, -0.10F, t);
+                y = lerp(-0.015F, 0.025F, t);
+
+            }
+
+            // ФАЗА 3: ПОВЕРНЕННЯ
+            else {
+
+                float t = smooth((p - 0.72F) / 0.28F);
+
+                yaw = lerp(65.0F, 0.0F, t);
+                roll = lerp(-5.0F, 0.0F, t);
+
+                x = lerp(-0.10F, 0.0F, t);
+                y = lerp(0.025F, 0.0F, t);
+            }
+
+            // Застосування руху
+            GL11.glTranslatef(x, y, 0.0F);
+
+            // Основний горизонтальний поворот
+            GL11.glRotatef(yaw, 0.0F, 1.0F, 0.0F);
+
+            // Невеликий нахил меча
+            GL11.glRotatef(roll, 0.0F, 0.0F, 1.0F);
         }
 
         ItemRenderer.renderItemIn2D(
@@ -63,5 +119,9 @@ public class SwordRenderer implements IItemRenderer {
     private static float smooth(float t) {
         t = Math.min(1.0F, Math.max(0.0F, t));
         return t * t * (3.0F - 2.0F * t);
+    }
+
+    private static float lerp(float a, float b, float t) {
+        return a + (b - a) * t;
     }
 }

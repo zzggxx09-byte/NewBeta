@@ -22,11 +22,6 @@ public class RightArmSwordAnimHandler {
     private static final float F3_Y = (float) Math.toRadians(17.7385);
     private static final float F3_Z = (float) Math.toRadians(76.3326);
 
-    // Параметри протяжного горизонтального удару від 1-ї особи
-    private static final float SLASH_WIDTH_X = -0.72F;   // довжина горизонтального проходу вліво
-    private static final float SLASH_HEIGHT_Y = 0.03F;   // мінімальний зсув по вертикалі, щоб не було вертикального «рубання»
-    private static final float SLASH_FORWARD_Z = -0.22F; // винос уперед під час розрізу
-
     @SubscribeEvent
     public void onRenderPlayerSpecialsPre(RenderPlayerEvent.Specials.Pre event) {
         if (!SwordAnim.isActive()) {
@@ -58,34 +53,15 @@ public class RightArmSwordAnimHandler {
         }
 
         float p = SwordAnim.progress();
-        float[] angles = evalAngles(p);
+        // Плавний горизонтальний прохід туди і назад без різких ривків
+        float cut = smooth(p < 0.65F ? (p / 0.65F) : (1.0F - (p - 0.65F) / 0.35F));
 
-        // Протяжна крива: довша фаза самого розрізу і плавне повернення
-        float slashWave = getSlashWave(p);
+        // 1. Ведемо чітко по горизонталі (X — вліво, Y — 0 щоб не було вертикального удару, Z — трохи ближче/вперед)
+        GL11.glTranslatef(-0.55F * cut, 0.0F, -0.15F * cut);
 
-        // Горизонтальний розворот по Y, легкий нахил леза та приглушений X, щоб удар не «пірнав» вертикально
-        float degX = (float) Math.toDegrees(angles[0]) * 0.15F;
-        float degY = -(float) Math.toDegrees(angles[1]) * 1.85F - 38.0F * slashWave;
-        float degZ = 22.0F * slashWave;
-
-        GL11.glTranslatef(
-                SLASH_WIDTH_X * slashWave,
-                SLASH_HEIGHT_Y * slashWave,
-                SLASH_FORWARD_Z * slashWave
-        );
-        GL11.glRotatef(degX * slashWave, 1.0F, 0.0F, 0.0F);
-        GL11.glRotatef(degY * slashWave, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(degZ * slashWave, 0.0F, 0.0F, 1.0F);
-    }
-
-    private static float getSlashWave(float p) {
-        // 0.0..0.60: протяжний ріжучий рух (0 -> 1)
-        // 0.60..1.0: плавне повернення назад (1 -> 0)
-        if (p < 0.60F) {
-            return smooth(p / 0.60F);
-        } else {
-            return 1.0F - smooth((p - 0.60F) / 0.40F);
-        }
+        // 2. Кладемо меч горизонтальніше (як на референсі) і ведемо розріз по горизонталі
+        GL11.glRotatef(65.0F * cut, 0.0F, 0.0F, 1.0F);
+        GL11.glRotatef(-45.0F * cut, 0.0F, 1.0F, 0.0F);
     }
 
     private static float[] evalAngles(float p) {

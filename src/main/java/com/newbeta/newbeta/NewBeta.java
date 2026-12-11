@@ -88,6 +88,9 @@ MinecraftForge.EVENT_BUS.register(worldGenHandler);
                 MinecraftForge.EVENT_BUS.register(new SwordCooldown());
 
         MinecraftForge.EVENT_BUS.register(new AnimalAIEventHandler());
+
+        MinecraftForge.EVENT_BUS.register(new HeartLootHandler());
+        
         
         
     }

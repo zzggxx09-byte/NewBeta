@@ -16,7 +16,7 @@ import org.lwjgl.opengl.GL12;
 public class SwordRenderer implements IItemRenderer {
 
     // Тип півобороту (змінюйте це число):
-    // 0 = навколо клинка (як було, меч "встає" перед обличчям)
+    // 0 = навколо клинка
     // 1 = в площині меча (як стрілка годинника)
     // 2 = перекидання вперед-назад
     // 3 = поворот навколо вертикалі
@@ -41,15 +41,6 @@ public class SwordRenderer implements IItemRenderer {
 
         IIcon icon = stack.getIconIndex();
 
-        // Така сама поза, як у ванільного меча
-        GL11.glEnable(GL12.GL_RESCALE_NORMAL);
-        GL11.glTranslatef(0.0F, -0.3F, 0.0F);
-        GL11.glScalef(1.5F, 1.5F, 1.5F);
-        GL11.glRotatef(50.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(335.0F, 0.0F, 0.0F, 1.0F);
-        GL11.glTranslatef(-0.9375F, -0.0625F, 0.0F);
-
-        // Півоберт навколо центру меча
         float ax = 0.0F;
         float ay = 0.0F;
         float az = 0.0F;
@@ -69,6 +60,9 @@ public class SwordRenderer implements IItemRenderer {
                 break;
         }
 
+        GL11.glEnable(GL12.GL_RESCALE_NORMAL);
+
+        // Позицію в руці вже виставив Forge, тут тільки півоберт навколо центру меча
         GL11.glTranslatef(0.5F, 0.5F, -0.03125F);
         GL11.glRotatef(angle, ax, ay, az);
         GL11.glTranslatef(-0.5F, -0.5F, 0.03125F);

@@ -11,6 +11,8 @@ import net.minecraftforge.common.MinecraftForge;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import cpw.mods.fml.common.network.NetworkRegistry;
+import com.newbeta.newbeta.events.AnimalAIEventHandler;
+
 
 @Mod(modid = NewBeta.MODID, name = NewBeta.NAME, version = NewBeta.VERSION)
 public class NewBeta {

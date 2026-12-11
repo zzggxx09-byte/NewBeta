@@ -95,6 +95,11 @@ MinecraftForge.EVENT_BUS.register(worldGenHandler);
         MinecraftForge.EVENT_BUS.register(new HeartLootHandler());
 
         MinecraftForge.EVENT_BUS.register(new ToolDamageNerfHandler());
+
+                MinecraftForge.EVENT_BUS.register(new DifficultyHandler());
+
+        // Normal називається Standard
+        LanguageRegistry.instance().addStringLocalization("options.difficulty.normal", "en_US", "Standard");
         
         
     }

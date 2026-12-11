@@ -11,7 +11,7 @@ import net.minecraftforge.event.entity.player.AttackEntityEvent;
 public class SwordCooldown {
 
     // Кулдаун після удару мечем: 10 тіків = 0.5 секунди
-    private static final int COOLDOWN_TICKS = 10;
+    private static final int COOLDOWN_TICKS = 25;
 
     private static final String TAG = "NewBetaSwordHit";
 

@@ -26,8 +26,9 @@ public class ClientProxy {
         MinecraftForge.EVENT_BUS.register(new ClientHandler());
 
         MinecraftForge.EVENT_BUS.register(new RightArmSwordAnimHandler());
-        
 
+        MinecraftForge.EVENT_BUS.register(new DifficultyClient());
+        
         // Мечі: анімація півобороту після удару і без ванільного замаху
         IItemRenderer swordRenderer = new SwordRenderer();
         Iterator it = Item.itemRegistry.iterator();

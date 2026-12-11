@@ -79,6 +79,8 @@ MinecraftForge.EVENT_BUS.register(worldGenHandler);
         MinecraftForge.TERRAIN_GEN_BUS.register(nether);
 
                 NetworkRegistry.INSTANCE.registerGuiHandler(this, new GuiHandler());
+
+                MinecraftForge.EVENT_BUS.register(new ZombieHandler());
         
     }
 }

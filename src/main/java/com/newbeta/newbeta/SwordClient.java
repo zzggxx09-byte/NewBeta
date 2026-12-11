@@ -12,38 +12,19 @@ import net.minecraft.item.ItemSword;
 @SideOnly(Side.CLIENT)
 public class SwordClient {
 
-    private boolean wasSwinging = false;
-
     @SubscribeEvent
     public void onRenderTick(TickEvent.RenderTickEvent event) {
         if (event.phase != TickEvent.Phase.START) return;
 
-        Minecraft mc = Minecraft.getMinecraft();
-        EntityPlayer player = mc.thePlayer;
-        if (player == null) {
-            wasSwinging = false;
-            return;
-        }
+        EntityPlayer player = Minecraft.getMinecraft().thePlayer;
+        if (player == null) return;
 
         ItemStack held = player.getCurrentEquippedItem();
-        boolean holdingSword = held != null && held.getItem() instanceof ItemSword;
-
-        if (holdingSword) {
-            // Ловимо початок змаху до того, як обнулимо поля нижче
-            if (player.isSwingInProgress && !wasSwinging) {
-                float pitch = 0.95F + player.worldObj.rand.nextFloat() * 0.10F;
-                player.playSound("newbeta:sword_slash", 1.0F, pitch);
-                wasSwinging = true;
-            } else if (!player.isSwingInProgress) {
-                wasSwinging = false;
-            }
-
+        if (held != null && held.getItem() instanceof ItemSword) {
             player.isSwingInProgress = false;
             player.swingProgressInt = 0;
             player.swingProgress = 0.0F;
             player.prevSwingProgress = 0.0F;
-        } else {
-            wasSwinging = false;
         }
     }
 }

@@ -15,8 +15,7 @@ public class SwordRenderer implements IItemRenderer {
 
     @Override
     public boolean handleRenderType(ItemStack item, ItemRenderType type) {
-        return SwordAnim.isActive()
-                && (type == ItemRenderType.EQUIPPED || type == ItemRenderType.EQUIPPED_FIRST_PERSON);
+        return type == ItemRenderType.EQUIPPED || type == ItemRenderType.EQUIPPED_FIRST_PERSON;
     }
 
     @Override
@@ -31,7 +30,17 @@ public class SwordRenderer implements IItemRenderer {
             return;
         }
 
+        GL11.glPushMatrix();
         GL11.glEnable(GL12.GL_RESCALE_NORMAL);
+
+        if (type == ItemRenderType.EQUIPPED_FIRST_PERSON && SwordAnim.isActive()) {
+            float p = SwordAnim.progress();
+            float t = p < 0.6F ? smooth(p / 0.6F) : (1.0F - smooth((p - 0.6F) / 0.4F));
+
+            GL11.glTranslatef(0.35F - 0.85F * t, -0.35F, -0.55F - 0.25F * t);
+            GL11.glRotatef(25.0F + 45.0F * t, 0.0F, 0.0F, 1.0F);
+            GL11.glRotatef(-20.0F - 55.0F * t, 0.0F, 1.0F, 0.0F);
+        }
 
         ItemRenderer.renderItemIn2D(
                 Tessellator.instance,
@@ -45,5 +54,11 @@ public class SwordRenderer implements IItemRenderer {
         );
 
         GL11.glDisable(GL12.GL_RESCALE_NORMAL);
+        GL11.glPopMatrix();
+    }
+
+    private static float smooth(float t) {
+        t = Math.min(1.0F, Math.max(0.0F, t));
+        return t * t * (3.0F - 2.0F * t);
     }
 }

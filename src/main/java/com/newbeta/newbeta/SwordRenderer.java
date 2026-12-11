@@ -1,4 +1,4 @@
-Package com.newbeta.newbeta;
+package com.newbeta.newbeta;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;

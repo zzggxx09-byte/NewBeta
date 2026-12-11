@@ -46,7 +46,7 @@ public class SwordRenderer implements IItemRenderer {
                 ay = 1.0F;
                 break;
             case 1:
-                az = 1.0F;
+                az = -1.0F;
                 break;
             case 2:
                 ax = 1.0F;

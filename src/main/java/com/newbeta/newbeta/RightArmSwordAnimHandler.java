@@ -9,18 +9,18 @@ import net.minecraftforge.client.event.RenderPlayerEvent;
 @SideOnly(Side.CLIENT)
 public class RightArmSwordAnimHandler {
 
-    // 2-й кадр (градуси -> радіани)[span_2](start_span)[span_2](end_span)
+    // 2-й кадр (градуси -> радіани)
     private static final float F2_X = (float) Math.toRadians(-7.1071);
     private static final float F2_Y = (float) Math.toRadians(7.053);
     private static final float F2_Z = (float) Math.toRadians(44.5615);
 
-    // 3-й кадр (градуси -> радіани)[span_3](start_span)[span_3](end_span)
+    // 3-й кадр (градуси -> радіани)
     private static final float F3_X = (float) Math.toRadians(93.6935);
     private static final float F3_Y = (float) Math.toRadians(17.7385);
     private static final float F3_Z = (float) Math.toRadians(76.3326);
 
     @SubscribeEvent
-    public void onSetRotationAnglesPost(RenderPlayerEvent.SetRotationAngles.Post event) {
+    public void onRenderPlayerSpecialsPre(RenderPlayerEvent.Specials.Pre event) {
         if (!SwordAnim.isActive()) {
             return;
         }

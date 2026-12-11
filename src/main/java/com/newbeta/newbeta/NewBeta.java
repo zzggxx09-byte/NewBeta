@@ -81,6 +81,8 @@ MinecraftForge.EVENT_BUS.register(worldGenHandler);
                 NetworkRegistry.INSTANCE.registerGuiHandler(this, new GuiHandler());
 
                 MinecraftForge.EVENT_BUS.register(new ZombieHandler());
+
+                MinecraftForge.EVENT_BUS.register(new SkeletonHandler());
         
     }
 }

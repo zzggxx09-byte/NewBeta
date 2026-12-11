@@ -12,7 +12,7 @@ public class ItemHeart extends Item {
 
     public ItemHeart() {
         super();
-        this.setMaxStackSize(1);
+        this.setMaxStackSize(4);
     }
 
     @Override

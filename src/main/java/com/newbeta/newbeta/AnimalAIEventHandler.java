@@ -5,6 +5,8 @@ import net.minecraft.entity.ai.EntityAIPanic;
 import net.minecraft.entity.ai.EntityAITasks;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
+import com.newbeta.newbeta.ai.CustomCalmPanicAI;
+
 
 import java.util.Iterator;
 

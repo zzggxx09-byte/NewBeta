@@ -1,4 +1,3 @@
-
 package com.newbeta.newbeta;
 
 import cpw.mods.fml.relauncher.Side;
@@ -18,6 +17,14 @@ public class SwordAnim {
 
     public static void start() {
         startMs = Minecraft.getSystemTime();
+
+        // Звук удару мечем
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer != null && mc.theWorld != null) {
+            float pitch = 0.95F + mc.theWorld.rand.nextFloat() * 0.10F;
+            mc.theWorld.playSound(mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ,
+                    "newbeta:sword_slash", 1.0F, pitch, false);
+        }
     }
 
     // Третя особа — без змін

@@ -1,17 +1,13 @@
 package com.newbeta.newbeta;
 
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.ReflectionHelper;
-import net.minecraft.client.gui.GuiButton;
-import net.minecraft.client.gui.inventory.GuiContainerCreative;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.client.event.GuiScreenEvent;
-
-import java.util.List;
 
 public class CreativeTabCustomizer {
 
@@ -19,13 +15,13 @@ public class CreativeTabCustomizer {
         // Блоки -> блок трави (Grass Block)
         replaceTabKeepItems(CreativeTabs.tabBlock, new ItemStack(Blocks.grass));
 
-        // Замість жовтої квітки — наприклад, картина або висока квітка
+        // Декорації -> картина
         replaceTabKeepItems(CreativeTabs.tabDecorations, new ItemStack(Items.painting));
-        
+
         // Транспорт -> вагонетка (Minecart)
         replaceTabKeepItems(CreativeTabs.tabTransport, new ItemStack(Items.minecart));
 
-        // Вкладка з відром лави (де моби / яйця призову) -> яйце призову кріпера (meta 50)
+        // Різне -> яйце призову кріпера (meta 50)
         replaceTabKeepItems(CreativeTabs.tabMisc, new ItemStack(Items.spawn_egg, 1, 50));
 
         // Матеріали -> алмаз (Diamond)
@@ -34,8 +30,11 @@ public class CreativeTabCustomizer {
         // Інструменти -> алмазна кирка (Diamond Pickaxe)
         replaceTabKeepItems(CreativeTabs.tabTools, new ItemStack(Items.diamond_pickaxe));
 
-        // Вкладка з мечами -> компас (Compass)
+        // Бій -> компас (Compass)
         replaceTabKeepItems(CreativeTabs.tabCombat, new ItemStack(Items.compass));
+
+        // Повністю прибираємо вкладки Food і Brewing (робити ПІСЛЯ заміни іконок)
+        removeTabs(CreativeTabs.tabFood, CreativeTabs.tabBrewing);
     }
 
     private static void replaceTabKeepItems(final CreativeTabs original, final ItemStack customIcon) {
@@ -67,52 +66,33 @@ public class CreativeTabCustomizer {
         CreativeTabs.creativeTabArray[index] = replacement;
     }
 
+    // Прибирає вкладки зі списку гри і зсуває нумерацію решти
+    private static void removeTabs(CreativeTabs... toRemove) {
+        List<CreativeTabs> kept = new ArrayList<CreativeTabs>();
+        for (CreativeTabs tab : CreativeTabs.creativeTabArray) {
+            if (tab == null) continue;
+            boolean remove = false;
+            for (CreativeTabs r : toRemove) {
+                if (tab == r) remove = true;
+            }
+            if (!remove) kept.add(tab);
+        }
+
+        CreativeTabs[] newArray = new CreativeTabs[kept.size()];
+        for (int i = 0; i < kept.size(); i++) {
+            CreativeTabs tab = kept.get(i);
+            // Номер вкладки зберігається в приватному полі, виставляємо новий
+            ReflectionHelper.setPrivateValue(CreativeTabs.class, tab, i, "tabIndex", "field_78033_n");
+            newArray[i] = tab;
+        }
+        CreativeTabs.creativeTabArray = newArray;
+    }
+
     private static String getTabLabelSafe(CreativeTabs tab) {
         try {
             return ReflectionHelper.getPrivateValue(CreativeTabs.class, tab, "tabLabel", "field_78034_o");
         } catch (Exception e) {
             return "tab_" + tab.getTabIndex();
-        }
-    }
-
-    private boolean isHiddenTab(CreativeTabs tab) {
-        return tab == CreativeTabs.tabFood || tab == CreativeTabs.tabBrewing;
-    }
-
-    @SubscribeEvent
-    @SuppressWarnings("unchecked")
-    public void onGuiInit(GuiScreenEvent.InitGuiEvent.Post event) {
-        if (!(event.gui instanceof GuiContainerCreative)) {
-            return;
-        }
-
-        for (Object obj : event.buttonList) {
-            if (!(obj instanceof GuiButton)) {
-                continue;
-            }
-            GuiButton button = (GuiButton) obj;
-            if (button.id >= 0 && button.id < CreativeTabs.creativeTabArray.length) {
-                CreativeTabs tab = CreativeTabs.creativeTabArray[button.id];
-                if (isHiddenTab(tab)) {
-                    button.visible = false;
-                    button.enabled = false;
-                }
-            }
-        }
-    }
-
-    @SubscribeEvent
-    public void onActionPerformed(GuiScreenEvent.ActionPerformedEvent.Pre event) {
-        if (!(event.gui instanceof GuiContainerCreative) || event.button == null) {
-            return;
-        }
-
-        int id = event.button.id;
-        if (id >= 0 && id < CreativeTabs.creativeTabArray.length) {
-            CreativeTabs tab = CreativeTabs.creativeTabArray[id];
-            if (isHiddenTab(tab)) {
-                event.setCanceled(true);
-            }
         }
     }
 }

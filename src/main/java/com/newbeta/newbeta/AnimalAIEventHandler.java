@@ -32,7 +32,7 @@ public class AnimalAIEventHandler {
 
             // Якщо у тварини була паніка, ставимо нашу замість неї з тим самим пріоритетом
             if (panicPriority != -1) {
-                animal.tasks.addTask(panicPriority, new CustomCalmPanicAI(animal, 0.9D));
+                animal.tasks.addTask(panicPriority, new CustomCalmPanicAI(animal, 1.35D));
             }
         }
     }

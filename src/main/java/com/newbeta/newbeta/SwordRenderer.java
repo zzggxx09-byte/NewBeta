@@ -35,11 +35,15 @@ public class SwordRenderer implements IItemRenderer {
 
         if (type == ItemRenderType.EQUIPPED_FIRST_PERSON && SwordAnim.isActive()) {
             float p = SwordAnim.progress();
-            float t = p < 0.6F ? smooth(p / 0.6F) : (1.0F - smooth((p - 0.6F) / 0.4F));
+            // Плавний хід туди й назад у межах тривалості анімації
+            float t = p < 0.55F ? smooth(p / 0.55F) : (1.0F - smooth((p - 0.55F) / 0.45F));
 
-            GL11.glTranslatef(0.35F - 0.85F * t, -0.35F, -0.55F - 0.25F * t);
-            GL11.glRotatef(25.0F + 45.0F * t, 0.0F, 0.0F, 1.0F);
-            GL11.glRotatef(-20.0F - 55.0F * t, 0.0F, 1.0F, 0.0F);
+            // Помірний зсув, щоб меч не вилітав за межі екрана
+            GL11.glTranslatef(-0.35F * t, 0.08F * t, -0.15F * t);
+
+            // Горизонтальніший розворот леза і прохід впоперек кадру
+            GL11.glRotatef(45.0F * t, 0.0F, 0.0F, 1.0F);
+            GL11.glRotatef(-35.0F * t, 0.0F, 1.0F, 0.0F);
         }
 
         ItemRenderer.renderItemIn2D(

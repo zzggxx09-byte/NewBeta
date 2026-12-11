@@ -13,8 +13,8 @@ import net.minecraft.world.World;
 public class EntityBomb extends EntityThrowable {
 
     // Налаштування
-    private static final float THROW_SPEED = 0.1F;       // множник початкової швидкості (сніжок = 1.0)
-    private static final float EXTRA_GRAVITY = 0.03F;    // додаткова гравітація ("важкість")
+    private static final float THROW_SPEED = 0.7F;       // множник початкової швидкості (сніжок = 1.0)
+    private static final float EXTRA_GRAVITY = 0.5F;    // додаткова гравітація ("важкість")
     private static final int FUSE_TICKS = 40;            // затримка після падіння (20 тіків = 1 сек)
     private static final float EXPLOSION_POWER = 2.0F;   // у TNT 4.0
     private static final double DAMAGE_RADIUS = 6.0D;    // радіус додаткового урону

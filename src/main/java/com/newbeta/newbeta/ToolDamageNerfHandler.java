@@ -11,6 +11,8 @@ import net.minecraft.item.ItemTool;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 
+import java.util.Iterator;
+
 public class ToolDamageNerfHandler {
 
     @SubscribeEvent
@@ -52,6 +54,13 @@ public class ToolDamageNerfHandler {
         }
 
         if (item instanceof ItemTool || item instanceof ItemHoe || item instanceof ItemShears) {
+            Iterator<String> it = event.toolTip.iterator();
+            while (it.hasNext()) {
+                String line = it.next();
+                if (line != null && (line.contains("Attack Damage") || line.contains("атаки"))) {
+                    it.remove();
+                }
+            }
             event.toolTip.add("\u00A79+2 Attack Damage");
         }
     }

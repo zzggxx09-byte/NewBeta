@@ -15,6 +15,13 @@ import org.lwjgl.opengl.GL12;
 @SideOnly(Side.CLIENT)
 public class SwordRenderer implements IItemRenderer {
 
+    // Тип півобороту (змінюйте це число):
+    // 0 = навколо клинка (як було, меч "встає" перед обличчям)
+    // 1 = в площині меча (як стрілка годинника)
+    // 2 = перекидання вперед-назад
+    // 3 = поворот навколо вертикалі
+    private static final int MODE = 1;
+
     @Override
     public boolean handleRenderType(ItemStack item, ItemRenderType type) {
         // Підміняємо відображення тільки поки триває анімація удару
@@ -42,9 +49,28 @@ public class SwordRenderer implements IItemRenderer {
         GL11.glRotatef(335.0F, 0.0F, 0.0F, 1.0F);
         GL11.glTranslatef(-0.9375F, -0.0625F, 0.0F);
 
-        // Півоберт навколо осі меча (від руків'я до кінчика)
+        // Півоберт навколо центру меча
+        float ax = 0.0F;
+        float ay = 0.0F;
+        float az = 0.0F;
+        switch (MODE) {
+            case 0:
+                ax = 1.0F;
+                ay = 1.0F;
+                break;
+            case 1:
+                az = 1.0F;
+                break;
+            case 2:
+                ax = 1.0F;
+                break;
+            default:
+                ay = 1.0F;
+                break;
+        }
+
         GL11.glTranslatef(0.5F, 0.5F, -0.03125F);
-        GL11.glRotatef(angle, 1.0F, 1.0F, 0.0F);
+        GL11.glRotatef(angle, ax, ay, az);
         GL11.glTranslatef(-0.5F, -0.5F, 0.03125F);
 
         ItemRenderer.renderItemIn2D(Tessellator.instance,

@@ -90,7 +90,8 @@ MinecraftForge.EVENT_BUS.register(worldGenHandler);
         MinecraftForge.EVENT_BUS.register(new AnimalAIEventHandler());
 
         MinecraftForge.EVENT_BUS.register(new HeartLootHandler());
-        
+
+        MinecraftForge.EVENT_BUS.register(new ToolDamageNerfHandler());
         
         
     }

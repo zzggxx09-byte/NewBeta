@@ -22,10 +22,10 @@ public class RightArmSwordAnimHandler {
     private static final float F3_Y = (float) Math.toRadians(17.7385);
     private static final float F3_Z = (float) Math.toRadians(76.3326);
 
-    // Сила розмаху від 1-ї особи (підлаштуй, якщо треба більше або менше)
-    private static final float SWEEP_LEFT_X = -0.55F;
-    private static final float SWEEP_UP_Y = 0.14F;
-    private static final float SWEEP_DEPTH_Z = -0.18F;
+    // Параметри протяжного горизонтального удару від 1-ї особи
+    private static final float SLASH_WIDTH_X = -0.72F;   // довжина горизонтального проходу вліво
+    private static final float SLASH_HEIGHT_Y = 0.03F;   // мінімальний зсув по вертикалі, щоб не було вертикального «рубання»
+    private static final float SLASH_FORWARD_Z = -0.22F; // винос уперед під час розрізу
 
     @SubscribeEvent
     public void onRenderPlayerSpecialsPre(RenderPlayerEvent.Specials.Pre event) {
@@ -60,31 +60,31 @@ public class RightArmSwordAnimHandler {
         float p = SwordAnim.progress();
         float[] angles = evalAngles(p);
 
-        // Формуємо хвилю удару (0.0 -> 1.0 -> 0.0), щоб меч пролетів уліво і повернувся
-        float swingWave = getSwingWave(p);
+        // Протяжна крива: довша фаза самого розрізу і плавне повернення
+        float slashWave = getSlashWave(p);
 
-        float degX = (float) Math.toDegrees(angles[0]) * 0.45F;
-        float degY = -(float) Math.toDegrees(angles[1]) * 1.35F;
-        float degZ = (float) Math.toDegrees(angles[2]) * 0.90F;
+        // Горизонтальний розворот по Y, легкий нахил леза та приглушений X, щоб удар не «пірнав» вертикально
+        float degX = (float) Math.toDegrees(angles[0]) * 0.15F;
+        float degY = -(float) Math.toDegrees(angles[1]) * 1.85F - 38.0F * slashWave;
+        float degZ = 22.0F * slashWave;
 
-        // Спочатку ведемо руку/меч уліво та трохи вгору/вглиб, потім розвертаємо клинок
         GL11.glTranslatef(
-                SWEEP_LEFT_X * swingWave,
-                SWEEP_UP_Y * swingWave,
-                SWEEP_DEPTH_Z * swingWave
+                SLASH_WIDTH_X * slashWave,
+                SLASH_HEIGHT_Y * slashWave,
+                SLASH_FORWARD_Z * slashWave
         );
-        GL11.glRotatef(degX * swingWave, 1.0F, 0.0F, 0.0F);
-        GL11.glRotatef(degY * swingWave, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(degZ * swingWave, 0.0F, 0.0F, 1.0F);
+        GL11.glRotatef(degX * slashWave, 1.0F, 0.0F, 0.0F);
+        GL11.glRotatef(degY * slashWave, 0.0F, 1.0F, 0.0F);
+        GL11.glRotatef(degZ * slashWave, 0.0F, 0.0F, 1.0F);
     }
 
-    private static float getSwingWave(float p) {
-        // 0.0..0.45: розгін удару вліво (0 -> 1)
-        // 0.45..1.0: плавне повернення у вихідну позицію (1 -> 0)
-        if (p < 0.45F) {
-            return smooth(p / 0.45F);
+    private static float getSlashWave(float p) {
+        // 0.0..0.60: протяжний ріжучий рух (0 -> 1)
+        // 0.60..1.0: плавне повернення назад (1 -> 0)
+        if (p < 0.60F) {
+            return smooth(p / 0.60F);
         } else {
-            return 1.0F - smooth((p - 0.45F) / 0.55F);
+            return 1.0F - smooth((p - 0.60F) / 0.40F);
         }
     }
 

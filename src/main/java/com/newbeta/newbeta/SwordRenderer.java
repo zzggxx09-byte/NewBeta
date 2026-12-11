@@ -15,10 +15,6 @@ import org.lwjgl.opengl.GL12;
 @SideOnly(Side.CLIENT)
 public class SwordRenderer implements IItemRenderer {
 
-    // Тип обертання (у вас підійшов 1): 0 = навколо клинка, 1 = в площині меча,
-    // 2 = перекидання вперед-назад, 3 = навколо вертикалі
-    private static final int MODE = 1;
-
     @Override
     public boolean handleRenderType(ItemStack item, ItemRenderType type) {
         return SwordAnim.isActive()
@@ -32,36 +28,27 @@ public class SwordRenderer implements IItemRenderer {
 
     @Override
     public void renderItem(ItemRenderType type, ItemStack stack, Object... data) {
-        EntityLivingBase entity = (EntityLivingBase) data[1];
-        float angle = (entity == Minecraft.getMinecraft().thePlayer) ? SwordAnim.angle() : 0.0F;
+        EntityLivingBase entity = (data != null && data.length > 1 && data[1] instanceof EntityLivingBase)
+                ? (EntityLivingBase) data[1] : null;
+
+        float rawAngle = (entity == Minecraft.getMinecraft().thePlayer) ? SwordAnim.angle() : 0.0F;
+
+        // Перетворюємо кут у плавний рух: 0 -> 1 -> 0 (меч змахує і повертається назад)
+        float t = Math.max(0.0F, Math.min(1.0F, Math.abs(rawAngle) / 90.0F));
+        float swing = (float) Math.sin(t * Math.PI);
 
         IIcon icon = stack.getIconIndex();
 
-        float ax = 0.0F;
-        float ay = 0.0F;
-        float az = 0.0F;
-        switch (MODE) {
-            case 0:
-                ax = 1.0F;
-                ay = 1.0F;
-                break;
-            case 1:
-                az = -1.0F;
-                break;
-            case 2:
-                ax = 1.0F;
-                break;
-            default:
-                ay = 1.0F;
-                break;
-        }
-
         GL11.glEnable(GL12.GL_RESCALE_NORMAL);
 
-        // Позицію в руці вже виставив Forge, тут тільки обертання навколо центру меча
-        GL11.glTranslatef(0.5F, 0.5F, -0.03125F);
-        GL11.glRotatef(angle, ax, ay, az);
-        GL11.glTranslatef(-0.5F, -0.5F, 0.03125F);
+        // Зсув під час удару (можна підкрутити ці числа під себе)
+        GL11.glTranslatef(0.18F * swing, -0.14F * swing, 0.08F * swing);
+
+        // Поворот навколо точки ближче до руків'я, щоб не крутився як спінер
+        GL11.glTranslatef(0.15F, 0.15F, 0.0F);
+        GL11.glRotatef(swing * 75.0F, 0.0F, 0.0F, 1.0F);
+        GL11.glRotatef(-swing * 35.0F, 1.0F, 0.0F, 0.0F);
+        GL11.glTranslatef(-0.15F, -0.15F, 0.0F);
 
         ItemRenderer.renderItemIn2D(Tessellator.instance,
                 icon.getMaxU(), icon.getMinV(), icon.getMinU(), icon.getMaxV(),

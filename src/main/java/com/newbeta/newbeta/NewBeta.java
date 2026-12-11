@@ -46,12 +46,15 @@ MinecraftForge.EVENT_BUS.register(worldGenHandler);
         MinecraftForge.EVENT_BUS.register(flint);
         FMLCommonHandler.instance().bus().register(flint);
 
-        // Бомба: сутність і її відображення на клієнті
+                // Бомба: сутність і її відображення на клієнті
         EntityRegistry.registerModEntity(EntityBomb.class, "Bomb", 0, this, 64, 10, true);
         if (event.getSide() == Side.CLIENT) {
             ClientProxy.init();
             MinecraftForge.EVENT_BUS.register(new VanillaTextureOverride());
+            CreativeTabCustomizer.applyIconChanges();
+            MinecraftForge.EVENT_BUS.register(new CreativeTabCustomizer());
         }
+        
 
         ModRecipes.init();
 

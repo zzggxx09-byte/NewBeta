@@ -25,6 +25,9 @@ public class ClientProxy {
         // HUD (смужки голоду й досвіду, висота сердець)
         MinecraftForge.EVENT_BUS.register(new ClientHandler());
 
+        MinecraftForge.EVENT_BUS.register(new RightArmSwordAnimHandler());
+        
+
         // Мечі: анімація півобороту після удару і без ванільного замаху
         IItemRenderer swordRenderer = new SwordRenderer();
         Iterator it = Item.itemRegistry.iterator();

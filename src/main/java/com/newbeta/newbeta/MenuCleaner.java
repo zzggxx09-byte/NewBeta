@@ -71,47 +71,59 @@ public class MenuCleaner {
     // MAIN MENU
     // ==========================================
 
-    private void setupMainMenu(
-            List<GuiButton> buttons,
-            GuiScreen gui) {
+    
+private void setupMainMenu(
+        List<GuiButton> buttons,
+        GuiScreen gui) {
 
-        removeButtons(
-                buttons,
-                new int[]{6, 14},
-                new String[]{
-                        "mods",
-                        "minecraft realms",
-                        "realms"
-                }
-        );
-
-        int centerX = gui.width / 2;
-
-        int startY = gui.height / 4 + 48;
-
-        int rowStep = 24;
-
-        int index = 0;
-
-        // Singleplayer, Multiplayer, Options, Quit Game
-
-        int[] mainIds = {1, 2, 0, 4};
-
-        for (int id : mainIds) {
-
-            GuiButton button = findButton(buttons, id);
-
-            if (button != null) {
-
-                button.xPosition = centerX - button.width / 2;
-
-                button.yPosition = startY + index * rowStep;
-
-                index++;
+    // Remove Quit Game and Language button
+    removeButtons(
+            buttons,
+            new int[]{4, 5},
+            new String[]{
+                    "quit game",
+                    "language"
             }
-        }
+    );
+
+    int centerX = gui.width / 2;
+    int startY = gui.height / 4 + 48;
+
+    // Three wide buttons
+    int buttonWidth = 200;
+    int buttonHeight = 20;
+    int rowStep = 24;
+
+    // Singleplayer
+    GuiButton singleplayer = findButton(buttons, 1);
+
+    if (singleplayer != null) {
+        singleplayer.width = buttonWidth;
+        singleplayer.height = buttonHeight;
+        singleplayer.xPosition = centerX - buttonWidth / 2;
+        singleplayer.yPosition = startY;
     }
 
+    // Multiplayer
+    GuiButton multiplayer = findButton(buttons, 2);
+
+    if (multiplayer != null) {
+        multiplayer.width = buttonWidth;
+        multiplayer.height = buttonHeight;
+        multiplayer.xPosition = centerX - buttonWidth / 2;
+        multiplayer.yPosition = startY + rowStep;
+    }
+
+    // Options
+    GuiButton options = findButton(buttons, 0);
+
+    if (options != null) {
+        options.width = buttonWidth;
+        options.height = buttonHeight;
+        options.xPosition = centerX - buttonWidth / 2;
+        options.yPosition = startY + rowStep * 2;
+    }
+}
     // ==========================================
     // OPTIONS
     // ==========================================

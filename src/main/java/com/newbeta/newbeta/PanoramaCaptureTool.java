@@ -27,6 +27,7 @@ public class PanoramaCaptureTool {
     private boolean active = false;
     private int step = 0;
     private int waitTicks = 0;
+    private long captureStartMs = 0L;
 
     private float savedFov;
     private boolean savedHideGui;
@@ -50,21 +51,20 @@ public class PanoramaCaptureTool {
 
         EntityClientPlayerMP player = mc.thePlayer;
 
-        // Зберігаємо поточний стан гравця і налаштувань
         savedFov = mc.gameSettings.fovSetting;
         savedHideGui = mc.gameSettings.hideGUI;
         savedYaw = player.rotationYaw;
         savedPitch = player.rotationPitch;
         savedThirdPersonView = mc.gameSettings.thirdPersonView;
 
-        // Готуємо камеру до зйомки панорами
         mc.gameSettings.fovSetting = 90.0F;
         mc.gameSettings.hideGUI = true;
-        mc.gameSettings.thirdPersonView = 0; // Вид від першої особи
+        mc.gameSettings.thirdPersonView = 0;
 
         active = true;
         step = 0;
-        waitTicks = 2; // Даємо 2 тіки, щоб FOV і HUD оновилися
+        waitTicks = 2;
+        captureStartMs = System.currentTimeMillis() - 1000L;
 
         player.addChatMessage(new ChatComponentText("§e[NewBeta] §fПочинаю зйомку панорами (FOV 90)... Не рухай мишкою."));
     }
@@ -81,7 +81,6 @@ public class PanoramaCaptureTool {
             return;
         }
 
-        // Утримуємо стабільний кут на поточному кроці
         applyAngleForStep(player, step);
         mc.gameSettings.fovSetting = 90.0F;
         mc.gameSettings.hideGUI = true;
@@ -91,17 +90,12 @@ public class PanoramaCaptureTool {
             return;
         }
 
-        // Робимо скріншот поточного напрямку
-        File screenshotDir = new File(mc.mcDataDir, "screenshots");
-        File captured = ScreenShotHelper.saveScreenshot(
-                mc.mcDataDir,
-                null,
-                mc.displayWidth,
-                mc.displayHeight,
-                mc.getFramebuffer()
-        );
+        ScreenShotHelper.saveScreenshot(mc.mcDataDir, mc.displayWidth, mc.displayHeight, mc.getFramebuffer());
 
+        File screenshotDir = new File(mc.mcDataDir, "screenshots");
         File target = new File(screenshotDir, "panorama_" + step + ".png");
+        File captured = findLatestScreenshot(screenshotDir, target, captureStartMs);
+
         if (captured != null && captured.exists()) {
             copyAndClean(captured, target);
         }
@@ -110,10 +104,31 @@ public class PanoramaCaptureTool {
         if (step >= 6) {
             finishCapture(mc, player);
         } else {
-            // Ставимо наступний кут одразу і чекаємо пару тіків на рендер
             applyAngleForStep(player, step);
             waitTicks = 2;
         }
+    }
+
+    private File findLatestScreenshot(File dir, File targetFile, long minLastModified) {
+        File[] files = dir.listFiles();
+        if (files == null) return null;
+
+        File best = null;
+        long bestTime = minLastModified;
+
+        for (File f : files) {
+            if (!f.isFile()) continue;
+            String name = f.getName().toLowerCase();
+            if (!name.endsWith(".png")) continue;
+            if (f.equals(targetFile)) continue;
+
+            long lm = f.lastModified();
+            if (lm >= bestTime) {
+                bestTime = lm;
+                best = f;
+            }
+        }
+        return best;
     }
 
     private void applyAngleForStep(EntityClientPlayerMP player, int idx) {
@@ -159,7 +174,6 @@ public class PanoramaCaptureTool {
                 destination.getParentFile().mkdirs();
             }
             Files.copy(source.toPath(), destination.toPath(), StandardCopyOption.REPLACE_EXISTING);
-            // Видаляємо тимчасовий стандартний скріншот, щоб не засмічувати папку
             source.delete();
         } catch (IOException e) {
             NewBeta.LOGGER.error("Не вдалося зберегти кадр панорами: " + destination.getName(), e);
@@ -183,4 +197,4 @@ public class PanoramaCaptureTool {
             player.addChatMessage(new ChatComponentText("§a[NewBeta] §fГотово! Файли panorama_0.png ... panorama_5.png збережено в /screenshots/."));
         }
     }
-          }
+}

@@ -30,7 +30,6 @@ public class NewBeta {
         ModConfig.init(event.getSuggestedConfigurationFile());
         ModItems.init();
         ModBiomes.init();
-        MobStats.init(event.getSuggestedConfigurationFile());
 
         WorldGenHandler worldGenHandler = new WorldGenHandler();
 MinecraftForge.TERRAIN_GEN_BUS.register(worldGenHandler);

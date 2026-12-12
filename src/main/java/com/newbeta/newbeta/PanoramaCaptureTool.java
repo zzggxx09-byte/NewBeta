@@ -11,12 +11,17 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ScreenShotHelper;
 import org.lwjgl.input.Keyboard;
 
+import javax.imageio.ImageIO;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 
 public class PanoramaCaptureTool {
+
+    // Бажаний розмір готової грані панорами (наприклад, 512 або 256)
+    private static final int TARGET_SIZE = 512;
 
     public static final KeyBinding CAPTURE_KEY = new KeyBinding(
             "key.newbeta.capture_panorama",
@@ -66,7 +71,7 @@ public class PanoramaCaptureTool {
         waitTicks = 2;
         captureStartMs = System.currentTimeMillis() - 1000L;
 
-        player.addChatMessage(new ChatComponentText("§e[NewBeta] §fПочинаю зйомку панорами (FOV 90)... Не рухай мишкою."));
+        player.addChatMessage(new ChatComponentText("§e[NewBeta] §fЗнімаю панораму (" + TARGET_SIZE + "x" + TARGET_SIZE + ", FOV 90)..."));
     }
 
     @SubscribeEvent
@@ -97,7 +102,7 @@ public class PanoramaCaptureTool {
         File captured = findLatestScreenshot(screenshotDir, target, captureStartMs);
 
         if (captured != null && captured.exists()) {
-            copyAndClean(captured, target);
+            cropCenterSquareAndSave(captured, target, TARGET_SIZE);
         }
 
         step++;
@@ -106,6 +111,36 @@ public class PanoramaCaptureTool {
         } else {
             applyAngleForStep(player, step);
             waitTicks = 2;
+        }
+    }
+
+    private void cropCenterSquareAndSave(File source, File destination, int targetSize) {
+        try {
+            BufferedImage src = ImageIO.read(source);
+            if (src == null) return;
+
+            int w = src.getWidth();
+            int h = src.getHeight();
+            int side = Math.min(w, h);
+            int x = (w - side) / 2;
+            int y = (h - side) / 2;
+
+            BufferedImage square = src.getSubimage(x, y, side, side);
+
+            BufferedImage resized = new BufferedImage(targetSize, targetSize, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g2 = resized.createGraphics();
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g2.drawImage(square, 0, 0, targetSize, targetSize, null);
+            g2.dispose();
+
+            if (!destination.getParentFile().exists()) {
+                destination.getParentFile().mkdirs();
+            }
+            ImageIO.write(resized, "png", destination);
+
+            source.delete();
+        } catch (IOException e) {
+            NewBeta.LOGGER.error("Помилка обробки кадру панорами: " + destination.getName(), e);
         }
     }
 
@@ -168,18 +203,6 @@ public class PanoramaCaptureTool {
         player.prevRotationPitch = pitch;
     }
 
-    private void copyAndClean(File source, File destination) {
-        try {
-            if (!destination.getParentFile().exists()) {
-                destination.getParentFile().mkdirs();
-            }
-            Files.copy(source.toPath(), destination.toPath(), StandardCopyOption.REPLACE_EXISTING);
-            source.delete();
-        } catch (IOException e) {
-            NewBeta.LOGGER.error("Не вдалося зберегти кадр панорами: " + destination.getName(), e);
-        }
-    }
-
     private void finishCapture(Minecraft mc, EntityClientPlayerMP player) {
         active = false;
         step = 0;
@@ -194,7 +217,7 @@ public class PanoramaCaptureTool {
             player.prevRotationYaw = savedYaw;
             player.rotationPitch = savedPitch;
             player.prevRotationPitch = savedPitch;
-            player.addChatMessage(new ChatComponentText("§a[NewBeta] §fГотово! Файли panorama_0.png ... panorama_5.png збережено в /screenshots/."));
+            player.addChatMessage(new ChatComponentText("§a[NewBeta] §fГотово! Файли panorama_0.png ... panorama_5.png збережено (" + TARGET_SIZE + "x" + TARGET_SIZE + ")."));
         }
     }
 }

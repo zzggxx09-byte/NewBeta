@@ -165,7 +165,7 @@ public class ContentFilter {
                 Items.chest_minecart,
 
                 // Hopper
-                Items.hopper,
+                Item.getItemFromBlock(Blocks.hopper),
 
                 // All skull variants
                 Items.skull,

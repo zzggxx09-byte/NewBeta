@@ -25,6 +25,7 @@ public class ClientProxy {
         MinecraftForge.EVENT_BUS.register(new DifficultyClient());
         MinecraftForge.EVENT_BUS.register(new SwordCrosshair());
         MinecraftForge.EVENT_BUS.register(new ZombieArmsClient());
+        MinecraftForge.EVENT_BUS.register(new StunParticles());
 
         IItemRenderer swordRenderer = new SwordRenderer();
         Iterator it = Item.itemRegistry.iterator();

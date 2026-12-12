@@ -6,6 +6,7 @@ import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -19,7 +20,7 @@ public class DropHandler {
     private static final int FIBER_CHANCE = 16;        // звичайно (насіння пшениці 1 з 8)
     private static final int KNIFE_FIBER_CHANCE = 3;   // з Flint Knife
 
-    // Digging Stick: шанс за кожен зламаний блок (0.08 = 8%)
+    // Шанс за кожен зламаний блок (0.08 = 8%)
     private static final float WHEAT_SEEDS = 0.08F;
     private static final float PUMPKIN_SEEDS = 0.04F;
     private static final float MELON_SEEDS = 0.04F;
@@ -28,7 +29,11 @@ public class DropHandler {
     private static final float CARROT = 0.01F;
     private static final float BONES = 0.04F; // тільки Dirt
 
-    // Моби, з яких НЕ випадає Heart (імена з EntityList). Дописуйте сюди винятки.
+    // Шанс Heart
+    private static final float HOSTILE_HEART = 1.0F;   // ворожі
+    private static final float PASSIVE_HEART = 0.25F;  // мирні
+
+    // Моби, з яких НЕ випадає Heart (імена з EntityList)
     private static final String[] NO_HEART = { "Slime", "LavaSlime", "Bat" };
 
     @SubscribeEvent
@@ -52,11 +57,10 @@ public class DropHandler {
             return;
         }
 
-                // Лут з Grass і Dirt, тільки якщо копати Digging Stick
+        // Лут з Grass і Dirt
         if (event.block == Blocks.grass || event.block == Blocks.dirt) {
             if (!ModConfig.foodEnabled) return;
-            EntityPlayer player = event.harvester;
-            
+
             Random r = event.world.rand;
             if (r.nextFloat() < WHEAT_SEEDS) event.drops.add(new ItemStack(Items.wheat_seeds));
             if (r.nextFloat() < PUMPKIN_SEEDS) event.drops.add(new ItemStack(Items.pumpkin_seeds));
@@ -70,14 +74,12 @@ public class DropHandler {
         }
     }
 
-    // Heart з мобів, убитих гравцем (100%, крім мобів зі списку винятків)
+    // Heart з мобів, убитих гравцем
     @SubscribeEvent
     public void onLivingDrops(LivingDropsEvent event) {
         EntityLivingBase mob = event.entityLiving;
         if (mob.worldObj.isRemote) return;
         if (!(mob instanceof EntityLiving)) return; // гравці не дають серця
-
-        // Тільки якщо вбив гравець (мечем, рукою, стрілою, що він випустив)
         if (!(event.source.getEntity() instanceof EntityPlayer)) return;
 
         String name = EntityList.getEntityString(mob);
@@ -86,6 +88,9 @@ public class DropHandler {
                 if (excluded.equals(name)) return;
             }
         }
+
+        float chance = mob instanceof IMob ? HOSTILE_HEART : PASSIVE_HEART;
+        if (mob.worldObj.rand.nextFloat() >= chance) return;
 
         event.drops.add(new EntityItem(mob.worldObj, mob.posX, mob.posY, mob.posZ,
                 new ItemStack(ModItems.heart)));

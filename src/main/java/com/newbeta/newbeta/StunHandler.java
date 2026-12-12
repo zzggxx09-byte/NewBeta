@@ -41,6 +41,17 @@ public class StunHandler {
                 && e.getDataWatcher().getWatchableObjectByte(STUN_WATCHER) == 1;
     }
 
+    // Оглушити моба (боси мають імунітет)
+    public static void stun(EntityLiving mob) {
+        if (mob instanceof IBossDisplayData || isStunned(mob)) return;
+
+        mob.getEntityData().setInteger(HITS, 0);
+        mob.getEntityData().setLong(END, mob.worldObj.getTotalWorldTime() + STUN_TICKS);
+        mob.getDataWatcher().updateObject(STUN_WATCHER, Byte.valueOf((byte) 1));
+        mob.getNavigator().clearPathEntity();
+        if (mob instanceof EntityCreeper) ((EntityCreeper) mob).setCreeperState(-1);
+    }
+
     private static boolean isWeapon(ItemStack stack) {
         if (stack == null) return false;
         Item item = stack.getItem();
@@ -55,10 +66,9 @@ public class StunHandler {
         EntityPlayer player = (EntityPlayer) event.source.getEntity();
         if (isWeapon(player.getCurrentEquippedItem())) return;
 
-        event.ammount = 0.0F; // відкидання лишається
+        event.ammount = 0.0F;
 
         if (!(event.entityLiving instanceof EntityLiving)) return;
-        if (event.entityLiving instanceof IBossDisplayData) return;
         EntityLiving mob = (EntityLiving) event.entityLiving;
         if (isStunned(mob)) return;
 
@@ -71,11 +81,7 @@ public class StunHandler {
 
         float chance = CHANCE[Math.min(hits, CHANCE.length) - 1];
         if (mob.getRNG().nextFloat() < chance) {
-            data.setInteger(HITS, 0);
-            data.setLong(END, now + STUN_TICKS);
-            mob.getDataWatcher().updateObject(STUN_WATCHER, Byte.valueOf((byte) 1));
-            mob.getNavigator().clearPathEntity();
-            if (mob instanceof EntityCreeper) ((EntityCreeper) mob).setCreeperState(-1);
+            stun(mob);
         }
     }
 
@@ -90,7 +96,7 @@ public class StunHandler {
             return;
         }
 
-        // Даємо впасти на землю після відкидання
+        // Даємо відлетіти й впасти на землю
         if (!mob.onGround && left > STUN_TICKS - 10) return;
 
         event.setCanceled(true);
@@ -99,7 +105,6 @@ public class StunHandler {
         if (mob.hurtTime > 0) mob.hurtTime--;
     }
 
-    // Оглушений моб не може атакувати
     @SubscribeEvent
     public void onAttack(LivingAttackEvent event) {
         if (isStunned(event.source.getSourceOfDamage())) event.setCanceled(true);

@@ -11,8 +11,7 @@ import net.minecraftforge.client.event.RenderLivingEvent;
 @SideOnly(Side.CLIENT)
 public class ZombieArmsClient {
 
-    private static final float RAISED = 0.8F;     // поза піднятих рук
-    private static final float MOVE_MS = 150.0F;  // час підйому
+    private static final float RAISED = 0.8F; // поза піднятих рук
 
     @SubscribeEvent
     public void onRender(RenderLivingEvent.Pre event) {
@@ -25,11 +24,14 @@ public class ZombieArmsClient {
         data.setLong("NewBetaArmsTime", now);
 
         float arms = data.getFloat("NewBetaArms");
-        boolean up = zombie.getDataWatcher()
-                .getWatchableObjectByte(ZombieHandler.ARMS_WATCHER) == 1;
+        byte state = zombie.getDataWatcher()
+                .getWatchableObjectByte(ZombieHandler.ARMS_WATCHER);
+        boolean up = state == 1;
         if (!up && arms <= 0.0F) return;
 
-        float step = RAISED * Math.min(dt, 50L) / MOVE_MS;
+        // підйом 150 мс, удар 60 мс, спокійне опускання 300 мс
+        float moveMs = up ? 150.0F : (state == 2 ? 60.0F : 300.0F);
+        float step = RAISED * Math.min(dt, 50L) / moveMs;
         arms = up ? Math.min(RAISED, arms + step) : Math.max(0.0F, arms - step);
         data.setFloat("NewBetaArms", arms);
 

@@ -30,6 +30,7 @@ public class NewBeta {
         ModConfig.init(event.getSuggestedConfigurationFile());
         ModItems.init();
         ModBiomes.init();
+        MobStats.init(event.getSuggestedConfigurationFile());
 
         WorldGenHandler worldGenHandler = new WorldGenHandler();
 MinecraftForge.TERRAIN_GEN_BUS.register(worldGenHandler);
@@ -111,6 +112,8 @@ MinecraftForge.EVENT_BUS.register(worldGenHandler);
         MinecraftForge.EVENT_BUS.register(new DifficultyHandler());
 
         MinecraftForge.EVENT_BUS.register(new MenuCleaner());
+
+        MinecraftForge.EVENT_BUS.register(new MobStats());
         
 
         // Normal називається Standard

@@ -23,6 +23,49 @@ import java.util.Locale;
 @SideOnly(Side.CLIENT)
 public class MenuCleaner {
 
+    private static boolean panoramaApplied = false;
+
+    public MenuCleaner() {
+        applyCustomPanorama();
+    }
+
+    private void applyCustomPanorama() {
+        if (panoramaApplied) {
+            return;
+        }
+
+        net.minecraft.util.ResourceLocation[] customPanorama = new net.minecraft.util.ResourceLocation[] {
+                new net.minecraft.util.ResourceLocation(NewBeta.MODID, "textures/gui/title/background/panorama_0.png"),
+                new net.minecraft.util.ResourceLocation(NewBeta.MODID, "textures/gui/title/background/panorama_1.png"),
+                new net.minecraft.util.ResourceLocation(NewBeta.MODID, "textures/gui/title/background/panorama_2.png"),
+                new net.minecraft.util.ResourceLocation(NewBeta.MODID, "textures/gui/title/background/panorama_3.png"),
+                new net.minecraft.util.ResourceLocation(NewBeta.MODID, "textures/gui/title/background/panorama_4.png"),
+                new net.minecraft.util.ResourceLocation(NewBeta.MODID, "textures/gui/title/background/panorama_5.png")
+        };
+
+        try {
+            java.lang.reflect.Field field = cpw.mods.fml.relauncher.ReflectionHelper.findField(
+                    GuiMainMenu.class,
+                    "titlePanoramaPaths",
+                    "field_73978_o"
+            );
+            field.setAccessible(true);
+
+            java.lang.reflect.Field modifiersField = java.lang.reflect.Field.class.getDeclaredField("modifiers");
+            modifiersField.setAccessible(true);
+            modifiersField.setInt(field, field.getModifiers() & ~java.lang.reflect.Modifier.FINAL);
+
+            field.set(null, customPanorama);
+            panoramaApplied = true;
+            NewBeta.LOGGER.info("NewBeta: кастомну панораму застосовано в MenuCleaner.");
+        } catch (Exception e) {
+            NewBeta.LOGGER.error("NewBeta: не вдалося застосувати кастомну панораму в MenuCleaner.", e);
+        }
+    }
+
+    // ==========================================
+    // GUI OPEN
+    // ==========================================
     // ==========================================
     // GUI OPEN
     // ==========================================

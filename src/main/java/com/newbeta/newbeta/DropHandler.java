@@ -31,7 +31,7 @@ public class DropHandler {
 
     // Шанс Heart
     private static final float HOSTILE_HEART = 1.0F;   // ворожі
-    private static final float PASSIVE_HEART = 0.25F;  // мирні
+    private static final float PASSIVE_HEART = 0.0F;  // мирні
 
     // Моби, з яких НЕ випадає Heart (імена з EntityList)
     private static final String[] NO_HEART = { "Slime", "LavaSlime", "Bat" };

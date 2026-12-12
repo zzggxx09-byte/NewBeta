@@ -20,7 +20,8 @@ public class SwordClient {
         if (player == null) return;
 
         ItemStack held = player.getCurrentEquippedItem();
-        if (held != null && held.getItem() instanceof ItemSword) {
+        if (held != null && held.getItem() instanceof ItemSword
+                && (SwordCooldown.onCooldown(player) || SwordAnim.isFirstPersonActive())) {
             player.isSwingInProgress = false;
             player.swingProgressInt = 0;
             player.swingProgress = 0.0F;

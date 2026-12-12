@@ -41,7 +41,6 @@ public class StunHandler {
                 && e.getDataWatcher().getWatchableObjectByte(STUN_WATCHER) == 1;
     }
 
-    // Оглушити моба (боси мають імунітет)
     public static void stun(EntityLiving mob) {
         if (mob instanceof IBossDisplayData || isStunned(mob)) return;
 
@@ -96,13 +95,10 @@ public class StunHandler {
             return;
         }
 
-        // Даємо відлетіти й впасти на землю
-        if (!mob.onGround && left > STUN_TICKS - 10) return;
-
+        // Вимикаємо "мозок", але лишаємо фізику
         event.setCanceled(true);
-        mob.motionX = mob.motionY = mob.motionZ = 0.0D;
-        if (mob.hurtResistantTime > 0) mob.hurtResistantTime--;
-        if (mob.hurtTime > 0) mob.hurtTime--;
+        mob.onEntityUpdate();                  // вогонь, вода, таймери шкоди
+        mob.moveEntityWithHeading(0.0F, 0.0F); // відкидання, гравітація, тертя
     }
 
     @SubscribeEvent

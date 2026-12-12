@@ -474,29 +474,42 @@ private void setupMainMenu(
 
         // Draw NewBeta Mod
 
-        @Override
-        public void drawScreen(
-                int mouseX,
-                int mouseY,
-                float partialTicks) {
+        
+@Override
+public void drawScreen(
+        int mouseX,
+        int mouseY,
+        float partialTicks) {
 
-            super.drawScreen(mouseX, mouseY, partialTicks);
+    super.drawScreen(mouseX, mouseY, partialTicks);
 
-            String brand = "NewBeta Mod";
+    String brand = "NewBeta 0.0.1a";
 
-            int x = this.width
-                    - this.fontRendererObj.getStringWidth(brand)
-                    - 6;
+    // Cover original Minecraft version text
+    drawRect(
+            0,
+            this.height - 12,
+            120,
+            this.height,
+            0x90000000
+    );
 
-            int y = this.height - 22;
+    // Cover original Mojang copyright text
+    drawRect(
+            this.width - 195,
+            this.height - 12,
+            this.width,
+            this.height,
+            0x90000000
+    );
 
-            this.drawString(
-                    this.fontRendererObj,
-                    brand,
-                    x,
-                    y,
-                    0xFFFFFF
-            );
-        }
-    }
+    // New branding on bottom left
+    this.drawString(
+            this.fontRendererObj,
+            brand,
+            2,
+            this.height - 10,
+            0xFFFFFF
+    );
+  }
 }

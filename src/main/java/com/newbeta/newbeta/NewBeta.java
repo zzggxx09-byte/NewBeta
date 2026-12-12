@@ -96,6 +96,8 @@ MinecraftForge.EVENT_BUS.register(worldGenHandler);
 
                 MinecraftForge.EVENT_BUS.register(new ZombieHandler());
 
+                MinecraftForge.EVENT_BUS.register(new StunHandler());
+
                 MinecraftForge.EVENT_BUS.register(new SkeletonHandler());
 
                 MinecraftForge.EVENT_BUS.register(new SwordCooldown());

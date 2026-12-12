@@ -1,158 +1,387 @@
 package com.newbeta.newbeta;
 
 import cpw.mods.fml.common.ObfuscationReflectionHelper;
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.gui.GuiOptionSlider;
 import net.minecraft.client.gui.GuiOptions;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiVideoSettings;
+import net.minecraft.client.gui.FontRenderer;
+
 import net.minecraftforge.client.event.GuiOpenEvent;
 import net.minecraftforge.client.event.GuiScreenEvent;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 
 @SideOnly(Side.CLIENT)
 public class MenuCleaner {
 
+    // ==========================================
+    // GUI OPEN
+    // ==========================================
+
     @SubscribeEvent
     public void onGuiOpen(GuiOpenEvent event) {
-        if (event.gui != null && event.gui.getClass() == GuiMainMenu.class) {
+
+        if (event.gui != null &&
+                event.gui.getClass() == GuiMainMenu.class) {
+
             event.gui = new CleanMainMenu();
         }
     }
 
+    // ==========================================
+    // GUI INIT
+    // ==========================================
+
     @SubscribeEvent
     public void onInitGui(GuiScreenEvent.InitGuiEvent.Post event) {
-        List<GuiButton> buttonList = getButtonList(event.gui);
-        if (buttonList == null) {
+
+        GuiScreen gui = event.gui;
+
+        List<GuiButton> buttons = getButtonList(gui);
+
+        if (buttons == null) {
             return;
         }
 
-        if (event.gui instanceof GuiMainMenu) {
-            // Прибираємо Minecraft Realms (14) і Mods (6)
-            removeButtons(buttonList, new int[]{14, 6}, new String[]{"Realms", "Mods"}, false);
-            compactButtons(buttonList, event.gui.height);
-        } else if (event.gui instanceof GuiOptions) {
-            // Прибираємо Super Secret Settings (8675309), Broadcast (107), Snooper (104)
-            removeButtons(
-                    buttonList,
-                    new int[]{8675309, 107, 104},
-                    new String[]{"Super Secret", "Broadcast", "Snooper"},
-                    false
-            );
-            compactButtons(buttonList, event.gui.height);
-        } else if (event.gui instanceof GuiVideoSettings) {
-            // Видаляємо 3D Anaglyph, Fullscreen, Use VSync, Mipmap Levels, Anisotropic Filtering (і повзунки)
-            removeButtons(
-                    buttonList,
-                    new int[]{5, 17, 18, 23, 24},
-                    new String[]{"Anaglyph", "Fullscreen", "VSync", "Mipmap", "Anisotropic"},
-                    true
-            );
-            compactButtons(buttonList, event.gui.height);
+        if (gui instanceof CleanMainMenu) {
+
+            setupMainMenu(buttons, gui);
+
+        } else if (gui instanceof GuiOptions) {
+
+            setupOptions(buttons, gui);
+
+        } else if (gui instanceof GuiVideoSettings) {
+
+            setupVideoSettings(buttons, gui);
         }
     }
 
-    // Зсуваємо кнопки ближче та прибираємо порожні "діри"
-    private void compactButtons(List<GuiButton> buttonList, int screenHeight) {
-        List<GuiButton> normalButtons = new ArrayList<GuiButton>();
-        GuiButton doneOrQuit = null;
+    // ==========================================
+    // MAIN MENU
+    // ==========================================
 
-        for (GuiButton btn : buttonList) {
-            if (btn == null) continue;
-            if (btn.id == 200 || btn.id == 2 || "Done".equalsIgnoreCase(btn.displayString) || "Quit Game".equalsIgnoreCase(btn.displayString)) {
-                doneOrQuit = btn;
-            } else {
-                normalButtons.add(btn);
-            }
-        }
+    private void setupMainMenu(
+            List<GuiButton> buttons,
+            GuiScreen gui) {
 
-        Collections.sort(normalButtons, new Comparator<GuiButton>() {
-            @Override
-            public int compare(GuiButton a, GuiButton b) {
-                if (a.yPosition != b.yPosition) {
-                    return Integer.compare(a.yPosition, b.yPosition);
+        removeButtons(
+                buttons,
+                new int[]{6, 14},
+                new String[]{
+                        "mods",
+                        "minecraft realms",
+                        "realms"
                 }
-                return Integer.compare(a.xPosition, b.xPosition);
-            }
-        });
+        );
 
-        int startY = screenHeight / 6 + 24;
+        int centerX = gui.width / 2;
+
+        int startY = gui.height / 4 + 48;
+
         int rowStep = 24;
+
         int index = 0;
 
-        for (GuiButton btn : normalButtons) {
-            int row = index / 2;
-            int col = index % 2;
-            btn.yPosition = startY + row * rowStep;
-            // Зберігаємо ліву/праву колонку, якщо кнопок 2 в ряд
-            if (col == 0) {
-                btn.xPosition = btn.width < 160 ? (btn.xPosition) : btn.xPosition;
+        // Singleplayer, Multiplayer, Options, Quit Game
+
+        int[] mainIds = {1, 2, 0, 4};
+
+        for (int id : mainIds) {
+
+            GuiButton button = findButton(buttons, id);
+
+            if (button != null) {
+
+                button.xPosition = centerX - button.width / 2;
+
+                button.yPosition = startY + index * rowStep;
+
+                index++;
             }
-            index++;
-        }
-
-        if (doneOrQuit != null) {
-            int rowsUsed = (index + 1) / 2;
-            doneOrQuit.yPosition = Math.min(screenHeight - 36, startY + rowsUsed * rowStep + 8);
         }
     }
 
-    @SuppressWarnings("unchecked")
-    private List<GuiButton> getButtonList(GuiScreen gui) {
-        if (gui == null) {
-            return null;
+    // ==========================================
+    // OPTIONS
+    // ==========================================
+
+    private void setupOptions(
+            List<GuiButton> buttons,
+            GuiScreen gui) {
+
+        // Remove unwanted buttons
+
+        removeButtons(
+                buttons,
+                new int[]{},
+                new String[]{
+                        "snooper",
+                        "super secret",
+                        "broadcast"
+                }
+        );
+
+        int leftX = gui.width / 2 - 155;
+
+        int rightX = gui.width / 2 + 5;
+
+        // Vanilla-style top row
+
+        int topY = gui.height / 6;
+
+        GuiButton fov = findButtonByText(buttons, "fov");
+
+        GuiButton difficulty =
+                findButtonByText(buttons, "difficulty");
+
+        if (fov != null) {
+
+            fov.xPosition = leftX;
+            fov.yPosition = topY;
         }
-        try {
-            return (List<GuiButton>) ObfuscationReflectionHelper.getPrivateValue(
-                    GuiScreen.class,
-                    gui,
-                    "buttonList",
-                    "field_146292_n"
-            );
-        } catch (Exception e) {
-            return null;
+
+        if (difficulty != null) {
+
+            difficulty.xPosition = rightX;
+            difficulty.yPosition = topY;
+        }
+
+        // Vanilla-style spacing below FOV
+
+        int startY = topY + 64;
+
+        int rowStep = 24;
+
+        // LEFT COLUMN
+        // 1. Music & Sounds
+        // 2. Video Settings
+        // 3. Controls
+
+        placeButton(
+                buttons,
+                "music",
+                leftX,
+                startY
+        );
+
+        placeButton(
+                buttons,
+                "video",
+                leftX,
+                startY + rowStep
+        );
+
+        placeButton(
+                buttons,
+                "controls",
+                leftX,
+                startY + rowStep * 2
+        );
+
+        // RIGHT COLUMN
+        // 1. Language
+        // 2. Resource Packs
+        // 3. Multiplayer Settings
+
+        placeButton(
+                buttons,
+                "language",
+                rightX,
+                startY
+        );
+
+        placeButton(
+                buttons,
+                "resource pack",
+                rightX,
+                startY + rowStep
+        );
+
+        placeButton(
+                buttons,
+                "multiplayer",
+                rightX,
+                startY + rowStep * 2
+        );
+
+        // Done button at bottom center
+
+        GuiButton done = findDoneButton(buttons);
+
+        if (done != null) {
+
+            done.xPosition = gui.width / 2 - done.width / 2;
+
+            done.yPosition = gui.height - 28;
         }
     }
 
-    private void removeButtons(List<GuiButton> buttonList, int[] ids, String[] textMatches, boolean removeMatchingSliders) {
-        Iterator<GuiButton> it = buttonList.iterator();
-        while (it.hasNext()) {
-            GuiButton btn = it.next();
-            if (btn == null) {
+    // ==========================================
+    // VIDEO SETTINGS
+    // ==========================================
+
+    private void setupVideoSettings(
+            List<GuiButton> buttons,
+            GuiScreen gui) {
+
+        // Remove unwanted settings and sliders
+
+        removeButtons(
+                buttons,
+                new int[]{},
+                new String[]{
+                        "mipmap",
+                        "anisotropic",
+                        "anaglyph",
+                        "fullscreen",
+                        "vsync",
+                        "v-sync"
+                }
+        );
+
+        // Keep Done at the bottom center
+
+        GuiButton done = findDoneButton(buttons);
+
+        if (done != null) {
+
+            done.xPosition = gui.width / 2 - done.width / 2;
+
+            done.yPosition = gui.height - 28;
+        }
+    }
+
+    // ==========================================
+    // PLACE BUTTON
+    // ==========================================
+
+    private void placeButton(
+            List<GuiButton> buttons,
+            String text,
+            int x,
+            int y) {
+
+        GuiButton button = findButtonByText(buttons, text);
+
+        if (button != null) {
+
+            button.xPosition = x;
+
+            button.yPosition = y;
+        }
+    }
+
+    // ==========================================
+    // FIND BUTTONS
+    // ==========================================
+
+    private GuiButton findButton(
+            List<GuiButton> buttons,
+            int id) {
+
+        for (GuiButton button : buttons) {
+
+            if (button != null && button.id == id) {
+                return button;
+            }
+        }
+
+        return null;
+    }
+
+    private GuiButton findButtonByText(
+            List<GuiButton> buttons,
+            String text) {
+
+        for (GuiButton button : buttons) {
+
+            if (button == null || button.displayString == null) {
                 continue;
             }
+
+            String value = button.displayString.toLowerCase(Locale.ROOT);
+
+            if (value.contains(text.toLowerCase(Locale.ROOT))) {
+                return button;
+            }
+        }
+
+        return null;
+    }
+
+    private GuiButton findDoneButton(
+            List<GuiButton> buttons) {
+
+        for (GuiButton button : buttons) {
+
+            if (button == null) {
+                continue;
+            }
+
+            if (button.id == 200) {
+                return button;
+            }
+
+            if (button.displayString != null &&
+                    button.displayString.equalsIgnoreCase("Done")) {
+
+                return button;
+            }
+        }
+
+        return null;
+    }
+
+    // ==========================================
+    // REMOVE BUTTONS
+    // ==========================================
+
+    private void removeButtons(
+            List<GuiButton> buttons,
+            int[] ids,
+            String[] textMatches) {
+
+        Iterator<GuiButton> iterator = buttons.iterator();
+
+        while (iterator.hasNext()) {
+
+            GuiButton button = iterator.next();
+
+            if (button == null) {
+                continue;
+            }
+
             boolean remove = false;
 
             for (int id : ids) {
-                if (btn.id == id) {
+
+                if (button.id == id) {
+
                     remove = true;
                     break;
                 }
             }
 
-            if (!remove && btn.displayString != null) {
-                String lower = btn.displayString.toLowerCase();
-                for (String match : textMatches) {
-                    if (lower.contains(match.toLowerCase())) {
-                        remove = true;
-                        break;
-                    }
-                }
-            }
+            if (!remove && button.displayString != null) {
 
-            if (!remove && removeMatchingSliders && btn instanceof GuiOptionSlider && btn.displayString != null) {
-                String lower = btn.displayString.toLowerCase();
+                String text =
+                        button.displayString.toLowerCase(Locale.ROOT);
+
                 for (String match : textMatches) {
-                    if (lower.contains(match.toLowerCase())) {
+
+                    if (text.contains(match.toLowerCase(Locale.ROOT))) {
+
                         remove = true;
                         break;
                     }
@@ -160,24 +389,100 @@ public class MenuCleaner {
             }
 
             if (remove) {
-                it.remove();
+                iterator.remove();
             }
         }
     }
 
+    // ==========================================
+    // BUTTON LIST REFLECTION
+    // ==========================================
+
+    @SuppressWarnings("unchecked")
+    private List<GuiButton> getButtonList(GuiScreen gui) {
+
+        if (gui == null) {
+            return null;
+        }
+
+        try {
+
+            return (List<GuiButton>)
+                    ObfuscationReflectionHelper.getPrivateValue(
+                            GuiScreen.class,
+                            gui,
+                            "buttonList",
+                            "field_146292_n"
+                    );
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            return null;
+        }
+    }
+
+    // ==========================================
+    // CUSTOM MAIN MENU
+    // ==========================================
+
     @SideOnly(Side.CLIENT)
     public static class CleanMainMenu extends GuiMainMenu {
+
+        // Hide unwanted edge text
+
         @Override
-        public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        public void drawString(
+                FontRenderer renderer,
+                String text,
+                int x,
+                int y,
+                int color) {
+
+            if (text != null) {
+
+                String lower = text.toLowerCase(Locale.ROOT);
+
+                if (lower.contains("minecraft 1.7")
+                        || lower.contains("mcp")
+                        || lower.contains("fml")
+                        || lower.contains("forge")
+                        || lower.contains("mods loaded")
+                        || lower.contains("copyright")
+                        || lower.contains("mojang")
+                        || lower.contains("do not distribute")) {
+
+                    return;
+                }
+            }
+
+            super.drawString(renderer, text, x, y, color);
+        }
+
+        // Draw NewBeta Mod
+
+        @Override
+        public void drawScreen(
+                int mouseX,
+                int mouseY,
+                float partialTicks) {
+
             super.drawScreen(mouseX, mouseY, partialTicks);
 
-            // Малюємо напис "NewBeta Mod" у правому нижньому куті трохи вище нижнього краю, щоб не накладався на копірайт
             String brand = "NewBeta Mod";
+
+            int x = this.width
+                    - this.fontRendererObj.getStringWidth(brand)
+                    - 6;
+
+            int y = this.height - 22;
+
             this.drawString(
                     this.fontRendererObj,
                     brand,
-                    this.width - this.fontRendererObj.getStringWidth(brand) - 6,
-                    this.height - 22,
+                    x,
+                    y,
                     0xFFFFFF
             );
         }

@@ -8,6 +8,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.EntityInteractEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -15,9 +16,15 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 
 public class SwordCooldown {
 
-    private static final int COOLDOWN_TICKS = 20;    // 1 секунда
-    private static final double SWORD_REACH = 2.0D;  // дальність удару в блоках
+    private static final int COOLDOWN_TICKS = 13;    // 1 секунда
+    private static final int HIT_DELAY_TICKS = 6;    // затримка урону (0,3 с)
+    private static final double SWORD_REACH = 2.0D;  // дальність удару
+
     private static final String TAG = "NewBetaSwordHit";
+    private static final String DELAY = "NewBetaHitDelay";
+    private static final String TARGET = "NewBetaHitTarget";
+    private static final String SLOT = "NewBetaHitSlot";
+    private static final String APPLY = "NewBetaHitApply";
 
     private static boolean holdsSword(EntityPlayer player) {
         ItemStack held = player.getCurrentEquippedItem();
@@ -32,28 +39,29 @@ public class SwordCooldown {
         return now >= last && now - last < COOLDOWN_TICKS;
     }
 
-    // Меч у руках і ще на кулдауні
     private static boolean swordBlocked(EntityPlayer player) {
         return holdsSword(player) && onCooldown(player);
     }
 
-    // Відстань від очей гравця до найближчої точки хітбокса цілі
-    private static boolean tooFar(EntityPlayer player, Entity target) {
-        double eyeX = player.posX;
+    private static boolean tooFar(EntityPlayer player, Entity target, double reach) {
         double eyeY = player.boundingBox.minY + 1.62D;
-        double eyeZ = player.posZ;
         AxisAlignedBB box = target.boundingBox;
 
-        double dx = eyeX - Math.max(box.minX, Math.min(eyeX, box.maxX));
+        double dx = player.posX - Math.max(box.minX, Math.min(player.posX, box.maxX));
         double dy = eyeY - Math.max(box.minY, Math.min(eyeY, box.maxY));
-        double dz = eyeZ - Math.max(box.minZ, Math.min(eyeZ, box.maxZ));
+        double dz = player.posZ - Math.max(box.minZ, Math.min(player.posZ, box.maxZ));
 
-        return dx * dx + dy * dy + dz * dz > SWORD_REACH * SWORD_REACH;
+        return dx * dx + dy * dy + dz * dz > reach * reach;
     }
 
     @SubscribeEvent
     public void onAttack(AttackEntityEvent event) {
         EntityPlayer player = event.entityPlayer;
+        NBTTagCompound data = player.getEntityData();
+
+        // Це наш відкладений удар, пропускаємо його
+        if (data.getBoolean(APPLY)) return;
+
         if (!holdsSword(player)) return;
 
         if (onCooldown(player)) {
@@ -62,29 +70,63 @@ public class SwordCooldown {
         }
         if (!(event.target instanceof EntityLivingBase)) return;
 
-        // Задалеко: удар не зараховується, кулдауну немає
-        if (tooFar(player, event.target)) {
-            event.setCanceled(true);
-            return;
-        }
+        // Зараз урон не наносимо в будь-якому випадку
+        event.setCanceled(true);
+        if (tooFar(player, event.target, SWORD_REACH)) return;
 
-        player.getEntityData().setInteger(TAG, player.ticksExisted);
-        if (player.worldObj.isRemote) SwordAnim.start();
+        data.setInteger(TAG, player.ticksExisted);
+
+        if (player.worldObj.isRemote) {
+            SwordAnim.start();
+        } else {
+            data.setInteger(DELAY, HIT_DELAY_TICKS);
+            data.setInteger(TARGET, event.target.getEntityId());
+            data.setInteger(SLOT, player.inventory.currentItem);
+        }
     }
 
-    // Блоки, двері, використання предметів
+    // Відлік до моменту влучання (на сервері)
+    @SubscribeEvent
+    public void onUpdate(LivingEvent.LivingUpdateEvent event) {
+        if (!(event.entityLiving instanceof EntityPlayer)) return;
+        EntityPlayer player = (EntityPlayer) event.entityLiving;
+        if (player.worldObj.isRemote) return;
+
+        NBTTagCompound data = player.getEntityData();
+        if (!data.hasKey(DELAY)) return;
+
+        int left = data.getInteger(DELAY) - 1;
+        if (left > 0) {
+            data.setInteger(DELAY, left);
+            return;
+        }
+        data.removeTag(DELAY);
+
+        // Меч прибрали з рук: удару немає
+        if (!holdsSword(player)
+                || player.inventory.currentItem != data.getInteger(SLOT)) return;
+
+        Entity target = player.worldObj.getEntityByID(data.getInteger(TARGET));
+        if (target == null || !target.isEntityAlive()) return;
+
+        // Невеликий запас, бо моб міг трохи відійти
+        if (tooFar(player, target, SWORD_REACH + 0.5D)) return;
+
+        data.setBoolean(APPLY, true);
+        player.attackTargetEntityWithCurrentItem(target);
+        data.setBoolean(APPLY, false);
+    }
+
     @SubscribeEvent
     public void onInteract(PlayerInteractEvent event) {
         if (swordBlocked(event.entityPlayer)) event.setCanceled(true);
     }
 
-    // ПКМ по мобах
     @SubscribeEvent
     public void onEntityInteract(EntityInteractEvent event) {
         if (swordBlocked(event.entityPlayer)) event.setCanceled(true);
     }
 
-    // Ламання блоків
     @SubscribeEvent
     public void onBreakSpeed(PlayerEvent.BreakSpeed event) {
         if (swordBlocked(event.entityPlayer)) event.setCanceled(true);

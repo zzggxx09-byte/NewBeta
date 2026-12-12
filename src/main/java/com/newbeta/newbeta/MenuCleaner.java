@@ -1,12 +1,13 @@
+
 package com.newbeta.newbeta;
 
 import cpw.mods.fml.common.ObfuscationReflectionHelper;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiMainMenu;
-import net.minecraft.client.gui.GuiOptionSlider;
 import net.minecraft.client.gui.GuiOptions;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiVideoSettings;
@@ -14,8 +15,6 @@ import net.minecraft.client.gui.FontRenderer;
 
 import net.minecraftforge.client.event.GuiOpenEvent;
 import net.minecraftforge.client.event.GuiScreenEvent;
-
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.Iterator;
 import java.util.List;
@@ -71,59 +70,65 @@ public class MenuCleaner {
     // MAIN MENU
     // ==========================================
 
-    
-private void setupMainMenu(
-        List<GuiButton> buttons,
-        GuiScreen gui) {
+    private void setupMainMenu(
+            List<GuiButton> buttons,
+            GuiScreen gui) {
 
-    // Remove Quit Game and Language button
-    removeButtons(
-            buttons,
-            new int[]{4, 5},
-            new String[]{
-                    "quit game",
-                    "language"
-            }
-    );
+        // Remove Quit Game and Language
 
-    int centerX = gui.width / 2;
-    int startY = gui.height / 4 + 48;
+        removeButtons(
+                buttons,
+                new int[]{4, 5},
+                new String[]{
+                        "quit game",
+                        "language"
+                }
+        );
 
-    // Three wide buttons
-    int buttonWidth = 200;
-    int buttonHeight = 20;
-    int rowStep = 24;
+        int centerX = gui.width / 2;
+        int startY = gui.height / 4 + 48;
 
-    // Singleplayer
-    GuiButton singleplayer = findButton(buttons, 1);
+        int buttonWidth = 200;
+        int buttonHeight = 20;
+        int rowStep = 24;
 
-    if (singleplayer != null) {
-        singleplayer.width = buttonWidth;
-        singleplayer.height = buttonHeight;
-        singleplayer.xPosition = centerX - buttonWidth / 2;
-        singleplayer.yPosition = startY;
+        // Singleplayer
+
+        GuiButton singleplayer = findButton(buttons, 1);
+
+        if (singleplayer != null) {
+
+            singleplayer.width = buttonWidth;
+            singleplayer.height = buttonHeight;
+            singleplayer.xPosition = centerX - buttonWidth / 2;
+            singleplayer.yPosition = startY;
+        }
+
+        // Multiplayer
+
+        GuiButton multiplayer = findButton(buttons, 2);
+
+        if (multiplayer != null) {
+
+            multiplayer.width = buttonWidth;
+            multiplayer.height = buttonHeight;
+            multiplayer.xPosition = centerX - buttonWidth / 2;
+            multiplayer.yPosition = startY + rowStep;
+        }
+
+        // Options
+
+        GuiButton options = findButton(buttons, 0);
+
+        if (options != null) {
+
+            options.width = buttonWidth;
+            options.height = buttonHeight;
+            options.xPosition = centerX - buttonWidth / 2;
+            options.yPosition = startY + rowStep * 2;
+        }
     }
 
-    // Multiplayer
-    GuiButton multiplayer = findButton(buttons, 2);
-
-    if (multiplayer != null) {
-        multiplayer.width = buttonWidth;
-        multiplayer.height = buttonHeight;
-        multiplayer.xPosition = centerX - buttonWidth / 2;
-        multiplayer.yPosition = startY + rowStep;
-    }
-
-    // Options
-    GuiButton options = findButton(buttons, 0);
-
-    if (options != null) {
-        options.width = buttonWidth;
-        options.height = buttonHeight;
-        options.xPosition = centerX - buttonWidth / 2;
-        options.yPosition = startY + rowStep * 2;
-    }
-}
     // ==========================================
     // OPTIONS
     // ==========================================
@@ -131,8 +136,6 @@ private void setupMainMenu(
     private void setupOptions(
             List<GuiButton> buttons,
             GuiScreen gui) {
-
-        // Remove unwanted buttons
 
         removeButtons(
                 buttons,
@@ -145,10 +148,7 @@ private void setupMainMenu(
         );
 
         int leftX = gui.width / 2 - 155;
-
         int rightX = gui.width / 2 + 5;
-
-        // Vanilla-style top row
 
         int topY = gui.height / 6;
 
@@ -169,65 +169,26 @@ private void setupMainMenu(
             difficulty.yPosition = topY;
         }
 
-        // Vanilla-style spacing below FOV
-
         int startY = topY + 64;
-
         int rowStep = 24;
 
         // LEFT COLUMN
-        // 1. Music & Sounds
-        // 2. Video Settings
-        // 3. Controls
 
-        placeButton(
-                buttons,
-                "music",
-                leftX,
-                startY
-        );
+        placeButton(buttons, "music", leftX, startY);
 
-        placeButton(
-                buttons,
-                "video",
-                leftX,
-                startY + rowStep
-        );
+        placeButton(buttons, "video", leftX, startY + rowStep);
 
-        placeButton(
-                buttons,
-                "controls",
-                leftX,
-                startY + rowStep * 2
-        );
+        placeButton(buttons, "controls", leftX, startY + rowStep * 2);
 
         // RIGHT COLUMN
-        // 1. Language
-        // 2. Resource Packs
-        // 3. Multiplayer Settings
 
-        placeButton(
-                buttons,
-                "language",
-                rightX,
-                startY
-        );
+        placeButton(buttons, "language", rightX, startY);
 
-        placeButton(
-                buttons,
-                "resource pack",
-                rightX,
-                startY + rowStep
-        );
+        placeButton(buttons, "resource pack", rightX, startY + rowStep);
 
-        placeButton(
-                buttons,
-                "multiplayer",
-                rightX,
-                startY + rowStep * 2
-        );
+        placeButton(buttons, "multiplayer", rightX, startY + rowStep * 2);
 
-        // Done button at bottom center
+        // Done
 
         GuiButton done = findDoneButton(buttons);
 
@@ -247,8 +208,6 @@ private void setupMainMenu(
             List<GuiButton> buttons,
             GuiScreen gui) {
 
-        // Remove unwanted settings and sliders
-
         removeButtons(
                 buttons,
                 new int[]{},
@@ -261,8 +220,6 @@ private void setupMainMenu(
                         "v-sync"
                 }
         );
-
-        // Keep Done at the bottom center
 
         GuiButton done = findDoneButton(buttons);
 
@@ -289,7 +246,6 @@ private void setupMainMenu(
         if (button != null) {
 
             button.xPosition = x;
-
             button.yPosition = y;
         }
     }
@@ -322,7 +278,8 @@ private void setupMainMenu(
                 continue;
             }
 
-            String value = button.displayString.toLowerCase(Locale.ROOT);
+            String value =
+                    button.displayString.toLowerCase(Locale.ROOT);
 
             if (value.contains(text.toLowerCase(Locale.ROOT))) {
                 return button;
@@ -442,7 +399,8 @@ private void setupMainMenu(
     @SideOnly(Side.CLIENT)
     public static class CleanMainMenu extends GuiMainMenu {
 
-        // Hide unwanted edge text
+        // Hide Minecraft, Forge and OptiFine text
+        // when they use GuiScreen.drawString()
 
         @Override
         public void drawString(
@@ -457,9 +415,11 @@ private void setupMainMenu(
                 String lower = text.toLowerCase(Locale.ROOT);
 
                 if (lower.contains("minecraft 1.7")
+                        || lower.contains("minecraft 1.6")
                         || lower.contains("mcp")
                         || lower.contains("fml")
                         || lower.contains("forge")
+                        || lower.contains("optifine")
                         || lower.contains("mods loaded")
                         || lower.contains("copyright")
                         || lower.contains("mojang")
@@ -472,45 +432,26 @@ private void setupMainMenu(
             super.drawString(renderer, text, x, y, color);
         }
 
-        // Draw NewBeta Mod
+        // NewBeta branding
 
-        
-@Override
-public void drawScreen(
-        int mouseX,
-        int mouseY,
-        float partialTicks) {
+        @Override
+        public void drawScreen(
+                int mouseX,
+                int mouseY,
+                float partialTicks) {
 
-    super.drawScreen(mouseX, mouseY, partialTicks);
+            super.drawScreen(mouseX, mouseY, partialTicks);
 
-    String brand = "NewBeta 0.0.1a";
+            String brand = "NewBeta 0.0.1a";
 
-    // Cover original Minecraft version text
-    drawRect(
-            0,
-            this.height - 12,
-            120,
-            this.height,
-            0x90000000
-    );
-
-    // Cover original Mojang copyright text
-    drawRect(
-            this.width - 195,
-            this.height - 12,
-            this.width,
-            this.height,
-            0x90000000
-    );
-
-    // New branding on bottom left
-    this.drawString(
-            this.fontRendererObj,
-            brand,
-            2,
-            this.height - 10,
-            0xFFFFFF
-    );
-  }
-}
-}
+            this.drawString(
+                    this.fontRendererObj,
+                    brand,
+                    2,
+                    this.height - 10,
+                    0xFFFFFF
+            );
+        }
+    }
+            }
+                

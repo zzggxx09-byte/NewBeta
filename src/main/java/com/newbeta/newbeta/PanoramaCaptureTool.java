@@ -17,11 +17,13 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.HashSet;
+import java.util.Set;
 
 public class PanoramaCaptureTool {
 
-    // Бажаний розмір готової грані панорами (наприклад, 512 або 256)
     private static final int TARGET_SIZE = 512;
+    private static final int TICKS_PER_SHOT = 8;
 
     public static final KeyBinding CAPTURE_KEY = new KeyBinding(
             "key.newbeta.capture_panorama",
@@ -33,6 +35,7 @@ public class PanoramaCaptureTool {
     private int step = 0;
     private int waitTicks = 0;
     private long captureStartMs = 0L;
+    private final Set<String> processedTempFiles = new HashSet<String>();
 
     private float savedFov;
     private boolean savedHideGui;
@@ -68,10 +71,12 @@ public class PanoramaCaptureTool {
 
         active = true;
         step = 0;
-        waitTicks = 2;
-        captureStartMs = System.currentTimeMillis() - 1000L;
+        waitTicks = TICKS_PER_SHOT;
+        captureStartMs = System.currentTimeMillis() - 2000L;
+        processedTempFiles.clear();
 
-        player.addChatMessage(new ChatComponentText("§e[NewBeta] §fЗнімаю панораму (" + TARGET_SIZE + "x" + TARGET_SIZE + ", FOV 90)..."));
+        applyAngleForStep(player, step);
+        player.addChatMessage(new ChatComponentText("§e[NewBeta] §fЗнімаю панораму (6 кадрів, не рухайся)..."));
     }
 
     @SubscribeEvent
@@ -99,10 +104,13 @@ public class PanoramaCaptureTool {
 
         File screenshotDir = new File(mc.mcDataDir, "screenshots");
         File target = new File(screenshotDir, "panorama_" + step + ".png");
-        File captured = findLatestScreenshot(screenshotDir, target, captureStartMs);
+        File captured = findNewScreenshot(screenshotDir, target, captureStartMs);
 
         if (captured != null && captured.exists()) {
+            processedTempFiles.add(captured.getName());
             cropCenterSquareAndSave(captured, target, TARGET_SIZE);
+        } else {
+            NewBeta.LOGGER.warn("NewBeta: не знайдено новий скріншот для кроку " + step);
         }
 
         step++;
@@ -110,8 +118,33 @@ public class PanoramaCaptureTool {
             finishCapture(mc, player);
         } else {
             applyAngleForStep(player, step);
-            waitTicks = 2;
+            waitTicks = TICKS_PER_SHOT;
         }
+    }
+
+    private File findNewScreenshot(File dir, File targetFile, long minLastModified) {
+        File[] files = dir.listFiles();
+        if (files == null) return null;
+
+        File best = null;
+        long bestTime = minLastModified;
+
+        for (File f : files) {
+            if (!f.isFile()) continue;
+            String name = f.getName();
+            String lower = name.toLowerCase();
+            if (!lower.endsWith(".png")) continue;
+            if (f.equals(targetFile)) continue;
+            if (lower.startsWith("panorama_")) continue;
+            if (processedTempFiles.contains(name)) continue;
+
+            long lm = f.lastModified();
+            if (lm >= bestTime) {
+                bestTime = lm;
+                best = f;
+            }
+        }
+        return best;
     }
 
     private void cropCenterSquareAndSave(File source, File destination, int targetSize) {
@@ -144,30 +177,8 @@ public class PanoramaCaptureTool {
         }
     }
 
-    private File findLatestScreenshot(File dir, File targetFile, long minLastModified) {
-        File[] files = dir.listFiles();
-        if (files == null) return null;
-
-        File best = null;
-        long bestTime = minLastModified;
-
-        for (File f : files) {
-            if (!f.isFile()) continue;
-            String name = f.getName().toLowerCase();
-            if (!name.endsWith(".png")) continue;
-            if (f.equals(targetFile)) continue;
-
-            long lm = f.lastModified();
-            if (lm >= bestTime) {
-                bestTime = lm;
-                best = f;
-            }
-        }
-        return best;
-    }
-
     private void applyAngleForStep(EntityClientPlayerMP player, int idx) {
-        float yaw = savedYaw;
+        float yaw = 0.0F;
         float pitch = 0.0F;
 
         switch (idx) {
@@ -217,7 +228,7 @@ public class PanoramaCaptureTool {
             player.prevRotationYaw = savedYaw;
             player.rotationPitch = savedPitch;
             player.prevRotationPitch = savedPitch;
-            player.addChatMessage(new ChatComponentText("§a[NewBeta] §fГотово! Файли panorama_0.png ... panorama_5.png збережено (" + TARGET_SIZE + "x" + TARGET_SIZE + ")."));
+            player.addChatMessage(new ChatComponentText("§a[NewBeta] §fГотово! Усі 6 сторін знято окремо."));
         }
     }
 }

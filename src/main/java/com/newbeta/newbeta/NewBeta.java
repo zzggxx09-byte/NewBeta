@@ -54,6 +54,16 @@ MinecraftForge.EVENT_BUS.register(worldGenHandler);
             CreativeTabCustomizer.applyIconChanges();
             MinecraftForge.EVENT_BUS.register(new CreativeTabCustomizer());
         }
+
+                if (event.getSide() == Side.CLIENT) {
+            ClientProxy.init();
+            MinecraftForge.EVENT_BUS.register(new VanillaTextureOverride());
+            CreativeTabCustomizer.applyIconChanges();
+            MinecraftForge.EVENT_BUS.register(new CreativeTabCustomizer());
+
+            PanoramaCaptureTool panoramaTool = new PanoramaCaptureTool();
+            FMLCommonHandler.instance().bus().register(panoramaTool);
+                }
         
 
         ModRecipes.init();

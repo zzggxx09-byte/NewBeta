@@ -11,6 +11,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.world.BlockEvent;
 
@@ -31,7 +32,7 @@ public class DropHandler {
 
     // Шанс Heart
     private static final float HOSTILE_HEART = 1.0F;   // ворожі
-    private static final float PASSIVE_HEART = 0.0F;  // мирні
+    private static final float PASSIVE_HEART = 0.25F;  // мирні
 
     // Моби, з яких НЕ випадає Heart (імена з EntityList)
     private static final String[] NO_HEART = { "Slime", "LavaSlime", "Bat" };
@@ -82,6 +83,11 @@ public class DropHandler {
         if (!(mob instanceof EntityLiving)) return; // гравці не дають серця
         if (!(event.source.getEntity() instanceof EntityPlayer)) return;
 
+        // Кубик кидаємо тільки один раз на моба (захист від подвійної реєстрації обробника)
+        NBTTagCompound data = mob.getEntityData();
+        if (data.getBoolean("NewBetaHeartRolled")) return;
+        data.setBoolean("NewBetaHeartRolled", true);
+
         String name = EntityList.getEntityString(mob);
         if (name != null) {
             for (String excluded : NO_HEART) {
@@ -89,8 +95,15 @@ public class DropHandler {
             }
         }
 
-        float chance = mob instanceof IMob ? HOSTILE_HEART : PASSIVE_HEART;
-        if (mob.worldObj.rand.nextFloat() >= chance) return;
+        boolean hostile = mob instanceof IMob;
+        float chance = hostile ? HOSTILE_HEART : PASSIVE_HEART;
+        float roll = mob.worldObj.rand.nextFloat();
+
+        // Рядок для перевірки в latest.log (потім можна видалити)
+        NewBeta.LOGGER.info("Heart roll: " + name + " hostile=" + hostile
+                + " chance=" + chance + " roll=" + roll);
+
+        if (roll >= chance) return;
 
         event.drops.add(new EntityItem(mob.worldObj, mob.posX, mob.posY, mob.posZ,
                 new ItemStack(ModItems.heart)));

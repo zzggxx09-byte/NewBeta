@@ -16,23 +16,16 @@ import net.minecraftforge.common.MinecraftForge;
 public class ClientProxy {
 
     public static void init() {
-        // Бомба: відображення в польоті
         RenderingRegistry.registerEntityRenderingHandler(EntityBomb.class, new RenderSnowball(ModItems.bomb));
 
-        // Фільтр списку креативу
         FMLCommonHandler.instance().bus().register(new CreativeFilter());
 
-        // HUD (смужки голоду й досвіду, висота сердець)
         MinecraftForge.EVENT_BUS.register(new ClientHandler());
-
         MinecraftForge.EVENT_BUS.register(new RightArmSwordAnimHandler());
-
         MinecraftForge.EVENT_BUS.register(new DifficultyClient());
-
-        // Приціл меча
         MinecraftForge.EVENT_BUS.register(new SwordCrosshair());
+        MinecraftForge.EVENT_BUS.register(new ZombieArmsClient());
 
-        // Мечі: власний рендер і анімація удару
         IItemRenderer swordRenderer = new SwordRenderer();
         Iterator it = Item.itemRegistry.iterator();
         while (it.hasNext()) {

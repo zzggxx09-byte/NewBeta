@@ -21,18 +21,22 @@ public class SwordAnim {
 
     // Замах уже минув, а кулдаун ще триває: меч у статичній позі
     public static boolean isPosing(EntityPlayer player) {
-        return false;
+        return player != null
+                && SwordCooldown.onCooldown(player)
+                && Minecraft.getSystemTime() - startMs >= SWING_MS;
     }
 
     // Викликається кожен кадр із SwordClient
     public static void updateSound() {
-        if (true) return;
+        if (soundPlayed
+                || Minecraft.getSystemTime() - startMs < SOUND_DELAY_MS) return;
+        soundPlayed = true;
 
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer != null && mc.theWorld != null) {
             float pitch = 0.95F + mc.theWorld.rand.nextFloat() * 0.10F;
             mc.theWorld.playSound(mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ,
-                    "newbeta:sword_slash", 1.0F, pitch, false);
+                    "random.bow", 1.0F, pitch, false);
         }
     }
 }

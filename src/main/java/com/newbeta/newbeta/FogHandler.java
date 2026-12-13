@@ -14,13 +14,12 @@ public class FogHandler {
             return;
         }
 
-        float farPlane = event.farPlaneDistance;
+        float far = event.farPlaneDistance;
 
-        GL11.glFogi(GL11.GL_FOG_MODE, GL11.GL_LINEAR);
+        GL11.glFogi(GL11.GL_FOG_MODE, GL11.GL_EXP2);
 
-        // Стиль туману Minecraft 1.6.4
-        GL11.glFogf(GL11.GL_FOG_START, farPlane * 0.35F);
-        GL11.glFogf(GL11.GL_FOG_END, farPlane * 0.75F);
+        // Глибокий, плавний туман
+        GL11.glFogf(GL11.GL_FOG_DENSITY, 0.018F);
     }
 
     @SubscribeEvent
@@ -30,7 +29,6 @@ public class FogHandler {
             return;
         }
 
-        // Не змінюємо оригінальний колір неба та біому
-        // Залишаємо природний колір ванільного туману
+        // Зберігаємо природний колір неба
     }
 }

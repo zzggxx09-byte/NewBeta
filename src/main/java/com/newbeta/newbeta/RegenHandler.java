@@ -12,7 +12,7 @@ import net.minecraftforge.event.entity.living.LivingHealEvent;
 public class RegenHandler {
 
     // false = тільки Peaceful, true = усі режими
-    private static final boolean ALL_MODES = false;
+    private static final boolean ALL_MODES = true;
 
     private static final int REGEN_TICKS = 600;     // 30 секунд
     private static final float REGEN_AMOUNT = 1.0F; // пів серця

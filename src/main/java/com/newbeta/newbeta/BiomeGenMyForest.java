@@ -66,9 +66,7 @@ public class BiomeGenMyForest extends BiomeGenBase {
 
             WorldGenerator treeGen = this.func_150567_a(random);
             treeGen.setScale(1.0D, 1.0D, 1.0D);
-            if (treeGen.generate(world, random, x, y, zz)) {
-                treeGen.func_150524_b(world, random, x, y, zz);
-            }
+            treeGen.generate(world, random, x, y, zz);
         }
     }
 

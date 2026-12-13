@@ -64,6 +64,20 @@ MinecraftForge.EVENT_BUS.register(worldGenHandler);
             PanoramaCaptureTool panoramaTool = new PanoramaCaptureTool();
             FMLCommonHandler.instance().bus().register(panoramaTool);
                 }
+
+        if (event.getSide() == Side.CLIENT) {
+    ClientProxy.init();
+    MinecraftForge.EVENT_BUS.register(new VanillaTextureOverride());
+    CreativeTabCustomizer.applyIconChanges();
+    MinecraftForge.EVENT_BUS.register(new CreativeTabCustomizer());
+
+    PanoramaCaptureTool panoramaTool = new PanoramaCaptureTool();
+    FMLCommonHandler.instance().bus().register(panoramaTool);
+
+    // Глибокий / об'ємний туман
+    MinecraftForge.EVENT_BUS.register(new FogHandler());
+        }
+        
         
 
         ModRecipes.init();

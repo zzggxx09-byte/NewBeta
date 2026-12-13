@@ -16,7 +16,7 @@ import org.lwjgl.opengl.GL11;
 @SideOnly(Side.CLIENT)
 public class ClientHandler extends Gui {
 
-    private static final float SCALE = 1.15F; // розмір іконок
+    private static final float SCALE = 1.5F; // розмір іконок
     private static final int PER_ROW = 4;    // сердець у ряду
     private static final int BUBBLES = 4;    // кількість бульбашок
 
@@ -32,7 +32,7 @@ public class ClientHandler extends Gui {
         float scale = SCALE;
         int size = Math.round(9 * scale);
         int left = width / 2 - 91;                          // лівий край хотбара
-        int right = width / 2 + 91 - Math.round(81 * scale); // правий край
+        int right = width / 2 + 91 - Math.round(33 * scale); // правий край (4 іконки)
         int y = height - 22 - 2 - size; // одразу над хотбаром
 
         switch (event.type) {
@@ -134,8 +134,11 @@ public class ClientHandler extends Gui {
         int armor = ForgeHooks.getTotalArmorValue(player);
         if (armor <= 0) return;
 
+        // Тільки для показу: 20 ванільних очок = 8 наших (4 іконки)
+        armor = Math.max(1, Math.min(8, Math.round(armor * 8 / 20.0F)));
+
         begin(mc, x, y, scale);
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 4; i++) {
             int u = i * 2 + 1 < armor ? 34 : (i * 2 + 1 == armor ? 25 : 16);
             drawTexturedModalRect(i * 8, 0, u, 9, 9, 9);
         }

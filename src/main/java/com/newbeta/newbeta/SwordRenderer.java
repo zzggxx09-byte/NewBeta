@@ -2,6 +2,7 @@ package com.newbeta.newbeta;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemRenderer;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.item.ItemStack;
@@ -13,7 +14,13 @@ import org.lwjgl.opengl.GL12;
 @SideOnly(Side.CLIENT)
 public class SwordRenderer implements IItemRenderer {
 
-    // Де рукоять у звичайному стані (x вправо, y вгору, z до гравця)
+    // Статична поза під час кулдауну
+    private static final float POSE_X = 0.45F;   // більше = правіше
+    private static final float POSE_Y = -0.40F;  // більше = вище
+    private static final float POSE_Z = -0.75F;  // ближче до 0 = ближче до гравця
+    private static final float POSE_YAW = 80.0F; // 90 = строго горизонтально вліво
+
+    // Де рукоять у звичайному стані
     private static final float GRIP_X = 0.56F;
     private static final float GRIP_Y = -0.57F;
     private static final float GRIP_Z = -0.70F;
@@ -39,8 +46,8 @@ public class SwordRenderer implements IItemRenderer {
         GL11.glEnable(GL12.GL_RESCALE_NORMAL);
 
         if (type == ItemRenderType.EQUIPPED_FIRST_PERSON
-                && SwordAnim.isFirstPersonActive()) {
-            applySwing(SwordAnim.firstPersonProgress());
+                && SwordAnim.isPosing(Minecraft.getMinecraft().thePlayer)) {
+            applyPose();
         }
 
         ItemRenderer.renderItemIn2D(
@@ -54,28 +61,7 @@ public class SwordRenderer implements IItemRenderer {
         GL11.glPopMatrix();
     }
 
-    private void applySwing(float p) {
-        float w;    // 0 = звичайна поза, 1 = бойова
-        float yaw;  // мінус = лезо вправо, плюс = вліво
-        float x;    // положення рукояті
-
-        if (p < 0.22F) {            // замах вправо
-            float t = smooth(p / 0.22F);
-            w = t;
-            yaw = -70.0F;
-            x = 0.70F;
-        } else if (p < 0.65F) {     // удар справа наліво
-            float t = smooth((p - 0.22F) / 0.43F);
-            w = 1.0F;
-            yaw = lerp(-70.0F, 80.0F, t);
-            x = lerp(0.70F, 0.0F, t);
-        } else {                    // повернення
-            float t = smooth((p - 0.65F) / 0.35F);
-            w = 1.0F - t;
-            yaw = 80.0F;
-            x = 0.0F;
-        }
-
+    private void applyPose() {
         // Скасовуємо перетворення Forge
         GL11.glTranslatef(0.9375F, 0.0625F, 0.0F);
         GL11.glRotatef(-335.0F, 0.0F, 0.0F, 1.0F);
@@ -88,15 +74,12 @@ public class SwordRenderer implements IItemRenderer {
         GL11.glRotatef(-45.0F, 0.0F, 1.0F, 0.0F);
         GL11.glTranslatef(-0.56F, 0.52F, 0.72F);
 
-        // Наш рух відносно екрана
-        GL11.glTranslatef(
-                lerp(GRIP_X, x, w),
-                lerp(GRIP_Y, -0.38F, w),
-                lerp(GRIP_Z, -0.75F, w));
-        GL11.glRotatef(yaw * w, 0.0F, 1.0F, 0.0F);    // розмах
-        GL11.glRotatef(-80.0F * w, 1.0F, 0.0F, 0.0F); // лезо вперед
-        GL11.glRotatef(90.0F * w, 0.0F, 1.0F, 0.0F);  // клинок плазом
-        GL11.glRotatef(-21.0F * w, 1.0F, 0.0F, 0.0F); // вирівнювання
+        // Поза відносно екрана
+        GL11.glTranslatef(POSE_X, POSE_Y, POSE_Z);
+        GL11.glRotatef(POSE_YAW, 0.0F, 1.0F, 0.0F);
+        GL11.glRotatef(-80.0F, 1.0F, 0.0F, 0.0F);
+        GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+        GL11.glRotatef(-21.0F, 1.0F, 0.0F, 0.0F);
         GL11.glTranslatef(-GRIP_X, -GRIP_Y, -GRIP_Z);
 
         // Повертаємо ванільні перетворення
@@ -110,14 +93,5 @@ public class SwordRenderer implements IItemRenderer {
         GL11.glRotatef(50.0F, 0.0F, 1.0F, 0.0F);
         GL11.glRotatef(335.0F, 0.0F, 0.0F, 1.0F);
         GL11.glTranslatef(-0.9375F, -0.0625F, 0.0F);
-    }
-
-    private static float smooth(float t) {
-        t = Math.min(1.0F, Math.max(0.0F, t));
-        return t * t * (3.0F - 2.0F * t);
-    }
-
-    private static float lerp(float a, float b, float t) {
-        return a + (b - a) * t;
     }
 }

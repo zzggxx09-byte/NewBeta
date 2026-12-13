@@ -15,7 +15,7 @@ import org.lwjgl.opengl.GL11;
 @SideOnly(Side.CLIENT)
 public class ClientHandler extends Gui {
 
-    private static final float SCALE = 1.5F; // розмір іконок
+    private static final float SCALE = 1.12F; // розмір іконок
     private static final int GAP = 2;        // відступ від центру
 
     @SubscribeEvent

@@ -1,8 +1,6 @@
 package com.newbeta.newbeta;
 
-import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import java.util.Iterator;
 import java.util.Random;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLiving;
@@ -13,7 +11,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.world.BlockEvent;
 
@@ -70,28 +67,12 @@ public class DropHandler {
         }
     }
 
-    // LOWEST: виконується після інших обробників дропу
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    // Heart з мобів, убитих гравцем
+    @SubscribeEvent
     public void onLivingDrops(LivingDropsEvent event) {
         EntityLivingBase mob = event.entityLiving;
         if (mob.worldObj.isRemote) return;
         if (!(mob instanceof EntityLiving)) return;
-
-        NBTTagCompound data = mob.getEntityData();
-        if (data.getBoolean("NewBetaHeartRolled")) return;
-        data.setBoolean("NewBetaHeartRolled", true);
-
-        // Прибираємо серця, які додав хтось інший
-        int removed = 0;
-        Iterator<EntityItem> it = event.drops.iterator();
-        while (it.hasNext()) {
-            ItemStack stack = it.next().getEntityItem();
-            if (stack != null && stack.getItem() == ModItems.heart) {
-                it.remove();
-                removed++;
-            }
-        }
-
         if (!(event.source.getEntity() instanceof EntityPlayer)) return;
 
         String name = EntityList.getEntityString(mob);
@@ -102,14 +83,11 @@ public class DropHandler {
         }
 
         float chance = mob instanceof IMob ? HOSTILE_HEART : PASSIVE_HEART;
-        float roll = mob.worldObj.rand.nextFloat();
+        if (mob.worldObj.rand.nextFloat() >= chance) return;
 
-        NewBeta.LOGGER.info("Heart: " + name + " removed=" + removed
-                + " drop=" + (roll < chance));
-
-        if (roll >= chance) return;
-
-        event.drops.add(new EntityItem(mob.worldObj, mob.posX, mob.posY, mob.posZ,
-                new ItemStack(ModItems.heart)));
+        EntityItem drop = new EntityItem(mob.worldObj, mob.posX, mob.posY, mob.posZ,
+                HeartLootHandler.createFreshHeart());
+        drop.delayBeforeCanPickup = 10;
+        event.drops.add(drop);
     }
 }

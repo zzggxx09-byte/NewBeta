@@ -3,30 +3,154 @@ package com.newbeta.newbeta;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraftforge.client.GuiIngameForge;
+import net.minecraft.block.material.Material;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.potion.Potion;
+import net.minecraft.util.MathHelper;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
+import org.lwjgl.opengl.GL11;
 
 @SideOnly(Side.CLIENT)
-public class ClientHandler {
+public class ClientHandler extends Gui {
+
+    private static final float SCALE = 2.0F; // розмір іконок
+    private static final int GAP = 2;        // відступ від центру
 
     @SubscribeEvent
     public void onOverlay(RenderGameOverlayEvent.Pre event) {
-        // Ховаємо смужку голоду і смужку досвіду (з числом рівня)
-        if (event.type == RenderGameOverlayEvent.ElementType.FOOD
-                || event.type == RenderGameOverlayEvent.ElementType.EXPERIENCE) {
-            event.setCanceled(true);
-        }
+        Minecraft mc = Minecraft.getMinecraft();
+        EntityPlayer player = mc.thePlayer;
+        if (player == null) return;
 
-        // Сердечки одразу над панеллю швидкого доступу (як у Beta)
-        if (event.type == RenderGameOverlayEvent.ElementType.HEALTH) {
-            GuiIngameForge.left_height = 32;
-            GuiIngameForge.right_height = 32;
-        }
+        int width = event.resolution.getScaledWidth();
+        int height = event.resolution.getScaledHeight();
 
-        // Броня над сердечками
-        if (event.type == RenderGameOverlayEvent.ElementType.ARMOR) {
-            GuiIngameForge.left_height = 42;
-            GuiIngameForge.right_height = 32;
+        // На вузькому екрані трохи зменшуємо, щоб усе влізло
+        float scale = Math.min(SCALE, (width / 2 - GAP - 1) / 81.0F);
+        int size = Math.round(9 * scale);
+        int left = width / 2 - GAP - Math.round(81 * scale);
+        int right = width / 2 + GAP;
+        int y = height - 22 - 2 - size; // одразу над хотбаром
+
+        switch (event.type) {
+            case FOOD:
+            case EXPERIENCE:
+                event.setCanceled(true);
+                break;
+            case HEALTH:
+                event.setCanceled(true);
+                drawHearts(mc, player, left, y, scale, size);
+                break;
+            case ARMOR:
+                event.setCanceled(true);
+                drawArmor(mc, player, right, y, scale);
+                break;
+            case AIR:
+                event.setCanceled(true);
+                if (player.isInsideOfMaterial(Material.water)) {
+                    int rows = heartRows(player);
+                    drawAir(mc, player, left, y - rows * (size + 1) - 1, scale);
+                }
+                break;
+            default:
+                break;
         }
+    }
+
+    private int heartCount(EntityPlayer player) {
+        return MathHelper.ceiling_float_int(player.getMaxHealth() / 2.0F)
+                + MathHelper.ceiling_float_int(player.getAbsorptionAmount() / 2.0F);
+    }
+
+    private int heartRows(EntityPlayer player) {
+        return (heartCount(player) + 9) / 10;
+    }
+
+    private void begin(Minecraft mc, int x, int y, float scale) {
+        mc.getTextureManager().bindTexture(Gui.icons);
+        GL11.glPushMatrix();
+        GL11.glTranslatef(x, y, 0.0F);
+        GL11.glScalef(scale, scale, 1.0F);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+    }
+
+    private void end() {
+        GL11.glDisable(GL11.GL_BLEND);
+        GL11.glPopMatrix();
+    }
+
+    private void drawHearts(Minecraft mc, EntityPlayer player,
+                            int x, int y, float scale, int size) {
+        int health = MathHelper.ceiling_float_int(player.getHealth());
+        int healthHearts = MathHelper.ceiling_float_int(player.getMaxHealth() / 2.0F);
+        int absorb = MathHelper.ceiling_float_int(player.getAbsorptionAmount());
+        int total = heartCount(player);
+
+        boolean flash = player.hurtResistantTime >= 10
+                && player.hurtResistantTime / 3 % 2 == 1;
+        int v = mc.theWorld.getWorldInfo().isHardcoreModeEnabled() ? 45 : 0;
+
+        int u = 52;                                           // звичайні
+        if (player.isPotionActive(Potion.poison)) u = 88;     // отрута
+        else if (player.isPotionActive(Potion.wither)) u = 124;
+
+        begin(mc, x, y, scale);
+        for (int i = 0; i < total; i++) {
+            int hx = (i % 10) * 8;
+            int hy = -(i / 10) * 10;
+
+            // мало здоров'я: серця тремтять
+            if (health <= 4) {
+                hy += (player.ticksExisted / 2 + i * 3) % 2;
+            }
+
+            drawTexturedModalRect(hx, hy, flash ? 25 : 16, v, 9, 9);
+
+            if (i < healthHearts) {
+                if (i * 2 + 1 < health) {
+                    drawTexturedModalRect(hx, hy, u, v, 9, 9);
+                } else if (i * 2 + 1 == health) {
+                    drawTexturedModalRect(hx, hy, u + 9, v, 9, 9);
+                }
+            } else {
+                int a = (i - healthHearts) * 2 + 1;
+                if (a < absorb) {
+                    drawTexturedModalRect(hx, hy, 160, v, 9, 9);
+                } else if (a == absorb) {
+                    drawTexturedModalRect(hx, hy, 169, v, 9, 9);
+                }
+            }
+        }
+        end();
+    }
+
+    private void drawArmor(Minecraft mc, EntityPlayer player,
+                           int x, int y, float scale) {
+        int armor = player.getTotalArmorValue();
+        if (armor <= 0) return;
+
+        begin(mc, x, y, scale);
+        for (int i = 0; i < 10; i++) {
+            int u = i * 2 + 1 < armor ? 34 : (i * 2 + 1 == armor ? 25 : 16);
+            drawTexturedModalRect(i * 8, 0, u, 9, 9, 9);
+        }
+        end();
+    }
+
+    private void drawAir(Minecraft mc, EntityPlayer player,
+                         int x, int y, float scale) {
+        int air = player.getAir();
+        int full = MathHelper.ceiling_double_int((air - 2) * 10.0D / 300.0D);
+        int all = MathHelper.ceiling_double_int(air * 10.0D / 300.0D);
+
+        begin(mc, x, y, scale);
+        for (int i = 0; i < all; i++) {
+            drawTexturedModalRect(i * 8, 0, i < full ? 16 : 25, 18, 9, 9);
+        }
+        end();
     }
 }

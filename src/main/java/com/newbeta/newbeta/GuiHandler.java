@@ -1,36 +1,33 @@
-
 package com.newbeta.newbeta;
 
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.client.event.EntityViewRenderEvent;
-import org.lwjgl.opengl.GL11;
+import cpw.mods.fml.common.network.IGuiHandler;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.world.World;
 
-public class FogHandler {
+public class GuiHandler implements IGuiHandler {
 
-    @SubscribeEvent
-    public void onRenderFog(EntityViewRenderEvent.RenderFogEvent event) {
+    public static final int HEAL_BAG = 0;
 
-        if (event.block.getMaterial().isLiquid()) {
-            return;
+    @Override
+    public Object getServerGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
+        if (id == HEAL_BAG) {
+            ItemStack held = player.getCurrentEquippedItem();
+            if (held != null && held.getItem() == ModItems.healBag) {
+                return new ContainerHealBag(player, held);
+            }
         }
-
-        float farPlane = event.farPlaneDistance;
-
-        GL11.glFogi(GL11.GL_FOG_MODE, GL11.GL_LINEAR);
-
-        // Стиль туману Minecraft 1.6.4
-        GL11.glFogf(GL11.GL_FOG_START, farPlane * 0.35F);
-        GL11.glFogf(GL11.GL_FOG_END, farPlane * 0.75F);
+        return null;
     }
 
-    @SubscribeEvent
-    public void onFogColors(EntityViewRenderEvent.FogColors event) {
-
-        if (event.block.getMaterial().isLiquid()) {
-            return;
+    @Override
+    public Object getClientGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
+        if (id == HEAL_BAG) {
+            ItemStack held = player.getCurrentEquippedItem();
+            if (held != null && held.getItem() == ModItems.healBag) {
+                return new GuiHealBag(player, held);
+            }
         }
-
-        // Не змінюємо оригінальний колір неба та біому
-        // Залишаємо природний колір ванільного туману
+        return null;
     }
 }

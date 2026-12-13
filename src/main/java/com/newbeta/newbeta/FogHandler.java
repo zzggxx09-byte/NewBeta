@@ -16,10 +16,11 @@ public class FogHandler {
 
         float far = event.farPlaneDistance;
 
-        GL11.glFogi(GL11.GL_FOG_MODE, GL11.GL_EXP2);
+        GL11.glFogi(GL11.GL_FOG_MODE, GL11.GL_LINEAR);
 
-        // Глибокий, плавний туман
-        GL11.glFogf(GL11.GL_FOG_DENSITY, 0.018F);
+        // Minecraft 1.6.4 style fog
+        GL11.glFogf(GL11.GL_FOG_START, far * 0.25F);
+        GL11.glFogf(GL11.GL_FOG_END, far);
     }
 
     @SubscribeEvent
@@ -29,6 +30,6 @@ public class FogHandler {
             return;
         }
 
-        // Зберігаємо природний колір неба
+        // Preserve vanilla sky and biome fog colors.
     }
 }

@@ -21,7 +21,6 @@ public class ClientProxy {
         FMLCommonHandler.instance().bus().register(new CreativeFilter());
 
         MinecraftForge.EVENT_BUS.register(new ClientHandler());
-        MinecraftForge.EVENT_BUS.register(new RightArmSwordAnimHandler());
         MinecraftForge.EVENT_BUS.register(new DifficultyClient());
         MinecraftForge.EVENT_BUS.register(new SwordCrosshair());
         MinecraftForge.EVENT_BUS.register(new ZombieArmsClient());

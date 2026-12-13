@@ -26,9 +26,7 @@ public class SwordAnim {
 
     // Викликається кожен кадр із SwordClient
     public static void updateSound() {
-        if (soundPlayed
-                || Minecraft.getSystemTime() - startMs < SOUND_DELAY_MS) return;
-        soundPlayed = true;
+        if (true) return;
 
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer != null && mc.theWorld != null) {

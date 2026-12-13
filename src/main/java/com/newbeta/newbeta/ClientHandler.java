@@ -16,7 +16,7 @@ import org.lwjgl.opengl.GL11;
 public class ClientHandler extends Gui {
 
     private static final float SCALE = 1.5F; // розмір іконок
-    private static final int GAP = 2;        // відступ від центру
+    private static final int PER_ROW = 4;    // сердець у ряду
     private static final int BUBBLES = 4;    // кількість бульбашок
 
     @SubscribeEvent
@@ -28,10 +28,10 @@ public class ClientHandler extends Gui {
         int width = event.resolution.getScaledWidth();
         int height = event.resolution.getScaledHeight();
 
-        float scale = Math.min(SCALE, (width / 2 - GAP - 1) / 81.0F);
+        float scale = SCALE;
         int size = Math.round(9 * scale);
-        int left = width / 2 - GAP - Math.round(81 * scale);
-        int right = width / 2 + GAP;
+        int left = width / 2 - 91;                          // лівий край хотбара
+        int right = width / 2 + 91 - Math.round(81 * scale); // правий край
         int y = height - 22 - 2 - size; // одразу над хотбаром
 
         switch (event.type) {
@@ -65,7 +65,7 @@ public class ClientHandler extends Gui {
     }
 
     private int heartRows(EntityPlayer player) {
-        return (heartCount(player) + 9) / 10;
+        return (heartCount(player) + PER_ROW - 1) / PER_ROW;
     }
 
     private void begin(Minecraft mc, int x, int y, float scale) {
@@ -100,8 +100,8 @@ public class ClientHandler extends Gui {
 
         begin(mc, x, y, scale);
         for (int i = 0; i < total; i++) {
-            int hx = (i % 10) * 8;
-            int hy = -(i / 10) * 10;
+            int hx = (i % PER_ROW) * 8;
+            int hy = -(i / PER_ROW) * 10;
 
             // мало здоров'я: серця тремтять
             if (health <= 4) {
@@ -153,4 +153,4 @@ public class ClientHandler extends Gui {
         }
         end();
     }
-    }
+}

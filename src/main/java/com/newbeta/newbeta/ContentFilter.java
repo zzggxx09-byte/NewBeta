@@ -146,6 +146,37 @@ public class ContentFilter {
                 Items.potionitem,
                 Items.enchanted_book,
 
+                                // Leather armor
+                Items.leather_helmet,
+                Items.leather_chestplate,
+                Items.leather_leggings,
+                Items.leather_boots,
+
+                // Chainmail armor
+                Items.chainmail_helmet,
+                Items.chainmail_chestplate,
+                Items.chainmail_leggings,
+                Items.chainmail_boots,
+
+                // Iron armor
+                Items.iron_helmet,
+                Items.iron_chestplate,
+                Items.iron_leggings,
+                Items.iron_boots,
+
+                // Golden armor
+                Items.golden_helmet,
+                Items.golden_chestplate,
+                Items.golden_leggings,
+                Items.golden_boots,
+
+                // Diamond armor
+                Items.diamond_helmet,
+                Items.diamond_chestplate,
+                Items.diamond_leggings,
+                Items.diamond_boots,
+            
+
                 // New items
 
                 // Books and paper

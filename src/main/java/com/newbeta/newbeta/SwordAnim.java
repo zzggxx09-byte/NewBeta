@@ -21,9 +21,7 @@ public class SwordAnim {
 
     // Замах уже минув, а кулдаун ще триває: меч у статичній позі
     public static boolean isPosing(EntityPlayer player) {
-        return player != null
-                && SwordCooldown.onCooldown(player)
-                && Minecraft.getSystemTime() - startMs >= SWING_MS;
+        return false;
     }
 
     // Викликається кожен кадр із SwordClient

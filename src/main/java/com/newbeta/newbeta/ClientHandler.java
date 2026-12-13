@@ -10,12 +10,13 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.potion.Potion;
 import net.minecraft.util.MathHelper;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
+import net.minecraftforge.common.ForgeHooks;
 import org.lwjgl.opengl.GL11;
 
 @SideOnly(Side.CLIENT)
 public class ClientHandler extends Gui {
 
-    private static final float SCALE = 1.15F; // розмір іконок
+    private static final float SCALE = 1.5F; // розмір іконок
     private static final int PER_ROW = 4;    // сердець у ряду
     private static final int BUBBLES = 4;    // кількість бульбашок
 
@@ -104,7 +105,7 @@ public class ClientHandler extends Gui {
             int hy = -(i / PER_ROW) * 10;
 
             // мало здоров'я: серця тремтять
-            if (health <= 1) {
+            if (health <= 4) {
                 hy += (player.ticksExisted / 2 + i * 3) % 2;
             }
 
@@ -130,7 +131,7 @@ public class ClientHandler extends Gui {
 
     private void drawArmor(Minecraft mc, EntityPlayer player,
                            int x, int y, float scale) {
-        int armor = player.getTotalArmorValue();
+        int armor = ForgeHooks.getTotalArmorValue(player);
         if (armor <= 0) return;
 
         begin(mc, x, y, scale);

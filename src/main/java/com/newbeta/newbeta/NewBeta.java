@@ -82,7 +82,7 @@ MinecraftForge.EVENT_BUS.register(worldGenHandler);
         MinecraftForge.EVENT_BUS.register(health);
         FMLCommonHandler.instance().bus().register(health);
 
-                MinecraftForge.EVENT_BUS.register(new SlimeForestHandler());
+        //MinecraftForge.EVENT_BUS.register(new SlimeForestHandler());
 
                         BetaTerrain terrain = new BetaTerrain();
         MinecraftForge.EVENT_BUS.register(terrain);
@@ -101,8 +101,6 @@ MinecraftForge.EVENT_BUS.register(worldGenHandler);
                 MinecraftForge.EVENT_BUS.register(new SkeletonHandler());
 
                 MinecraftForge.EVENT_BUS.register(new SwordCooldown());
-
-        MinecraftForge.EVENT_BUS.register(new AnimalAIEventHandler());
 
         MinecraftForge.EVENT_BUS.register(new HeartLootHandler());
 

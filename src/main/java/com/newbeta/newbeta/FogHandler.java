@@ -13,7 +13,7 @@ public class FogHandler {
             return;
         }
 
-        event.density = 0.035F;
+        event.density = 0.012F;
         event.setCanceled(true);
     }
 
@@ -24,14 +24,7 @@ public class FogHandler {
         }
 
         float farPlane = event.farPlaneDistance;
-        GL11.glFogf(GL11.GL_FOG_START, farPlane * 0.25F);
-        GL11.glFogf(GL11.GL_FOG_END, farPlane * 0.95F);
-    }
-
-    @SubscribeEvent
-    public void onFogColors(EntityViewRenderEvent.FogColors event) {
-        event.red *= 0.85F;
-        event.green *= 0.88F;
-        event.blue *= 0.95F;
+        GL11.glFogf(GL11.GL_FOG_START, farPlane * 0.45F);
+        GL11.glFogf(GL11.GL_FOG_END, farPlane * 1.0F);
     }
 }

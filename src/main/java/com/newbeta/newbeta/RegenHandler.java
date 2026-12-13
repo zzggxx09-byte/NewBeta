@@ -4,10 +4,12 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.Potion;
+import net.minecraft.util.DamageSource;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 
 public class RegenHandler {
 
@@ -58,5 +60,31 @@ public class RegenHandler {
             event.setCanceled(true);
         }
     }
-          }
-              
+
+    // Послаблений урон від утоплення й вогню (тільки гравцям)
+    @SubscribeEvent
+    public void onHurt(LivingHurtEvent event) {
+        if (!(event.entityLiving instanceof EntityPlayer)) return;
+        EntityPlayer player = (EntityPlayer) event.entityLiving;
+
+        if (event.source == DamageSource.drown) {
+            // по колу: 1, 0
+            event.ammount = nextHit(player, "NewBetaDrown", 2) == 0 ? 1.0F : 0.0F;
+        } else if (event.source == DamageSource.onFire
+                || event.source == DamageSource.inFire) {
+            // по колу: 0, 0, 0, 1
+            event.ammount = nextHit(player, "NewBetaFire", 4) == 3 ? 1.0F : 0.0F;
+        }
+    }
+
+    // Номер удару в колі; після паузи 3 с коло починається спочатку
+    private static int nextHit(EntityPlayer player, String key, int cycle) {
+        NBTTagCompound data = player.getEntityData();
+        long now = player.worldObj.getTotalWorldTime();
+        int count = now - data.getLong(key + "Time") > 60 ? 0 : data.getInteger(key);
+
+        data.setLong(key + "Time", now);
+        data.setInteger(key, (count + 1) % cycle);
+        return count;
+    }
+}

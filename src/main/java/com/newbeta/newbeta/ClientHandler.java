@@ -15,7 +15,7 @@ import org.lwjgl.opengl.GL11;
 @SideOnly(Side.CLIENT)
 public class ClientHandler extends Gui {
 
-    private static final float SCALE = 2.0F; // розмір іконок
+    private static final float SCALE = 1.12F; // розмір іконок
     private static final int GAP = 2;        // відступ від центру
 
     @SubscribeEvent
@@ -27,7 +27,6 @@ public class ClientHandler extends Gui {
         int width = event.resolution.getScaledWidth();
         int height = event.resolution.getScaledHeight();
 
-        // На вузькому екрані трохи зменшуємо, щоб усе влізло
         float scale = Math.min(SCALE, (width / 2 - GAP - 1) / 81.0F);
         int size = Math.round(9 * scale);
         int left = width / 2 - GAP - Math.round(81 * scale);
@@ -41,7 +40,7 @@ public class ClientHandler extends Gui {
                 break;
             case HEALTH:
                 event.setCanceled(true);
-                drawHearts(mc, player, left, y, scale, size);
+                drawHearts(mc, player, left, y, scale);
                 break;
             case ARMOR:
                 event.setCanceled(true);
@@ -84,7 +83,7 @@ public class ClientHandler extends Gui {
     }
 
     private void drawHearts(Minecraft mc, EntityPlayer player,
-                            int x, int y, float scale, int size) {
+                            int x, int y, float scale) {
         int health = MathHelper.ceiling_float_int(player.getHealth());
         int healthHearts = MathHelper.ceiling_float_int(player.getMaxHealth() / 2.0F);
         int absorb = MathHelper.ceiling_float_int(player.getAbsorptionAmount());

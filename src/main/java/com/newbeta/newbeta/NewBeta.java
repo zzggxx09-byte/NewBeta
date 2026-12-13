@@ -70,10 +70,6 @@ MinecraftForge.EVENT_BUS.register(worldGenHandler);
 
         MinecraftForge.EVENT_BUS.register(new ContentFilter());
 
-        FlowerCleaner cleaner = new FlowerCleaner();
-        MinecraftForge.EVENT_BUS.register(cleaner);
-        MinecraftForge.TERRAIN_GEN_BUS.register(cleaner);
-
         // Мак -> Rose
         LanguageRegistry.instance().addStringLocalization("tile.flower2.poppy.name", "en_US", "Rose");
         LOGGER.info("NewBeta: init завершено (версія з FlowerCleaner)");

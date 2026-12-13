@@ -1,155 +1,93 @@
 package com.newbeta.newbeta;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.block.material.Material;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
+import java.util.Random;
+import net.minecraft.entity.EntityList;
+import net.minecraft.entity.EntityLiving;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.potion.Potion;
-import net.minecraft.util.MathHelper;
-import net.minecraftforge.client.event.RenderGameOverlayEvent;
-import org.lwjgl.opengl.GL11;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.event.world.BlockEvent;
 
-@SideOnly(Side.CLIENT)
-public class ClientHandler extends Gui {
+public class DropHandler {
 
-    private static final float SCALE = 1.12F; // розмір іконок
-    private static final int GAP = 2;        // відступ від центру
+    private static final int FIBER_CHANCE = 16;
+    private static final int KNIFE_FIBER_CHANCE = 3;
+
+    private static final float WHEAT_SEEDS = 0.08F;
+    private static final float PUMPKIN_SEEDS = 0.04F;
+    private static final float MELON_SEEDS = 0.04F;
+    private static final float COCOA_BEANS = 0.015F;
+    private static final float POTATO = 0.01F;
+    private static final float CARROT = 0.01F;
+    private static final float BONES = 0.04F;
+
+    private static final float HOSTILE_HEART = 1.0F;   // ворожі
+    private static final float PASSIVE_HEART = 0.25F;  // мирні
+
+    private static final String[] NO_HEART = { "Slime", "LavaSlime", "Bat" };
 
     @SubscribeEvent
-    public void onOverlay(RenderGameOverlayEvent.Pre event) {
-        Minecraft mc = Minecraft.getMinecraft();
-        EntityPlayer player = mc.thePlayer;
-        if (player == null) return;
+    public void onHarvest(BlockEvent.HarvestDropsEvent event) {
+        if (event.world.isRemote || event.isSilkTouching) return;
 
-        int width = event.resolution.getScaledWidth();
-        int height = event.resolution.getScaledHeight();
-
-        float scale = Math.min(SCALE, (width / 2 - GAP - 1) / 81.0F);
-        int size = Math.round(9 * scale);
-        int left = width / 2 - GAP - Math.round(81 * scale);
-        int right = width / 2 + GAP;
-        int y = height - 22 - 2 - size; // одразу над хотбаром
-
-        switch (event.type) {
-            case FOOD:
-            case EXPERIENCE:
-                event.setCanceled(true);
-                break;
-            case HEALTH:
-                event.setCanceled(true);
-                drawHearts(mc, player, left, y, scale);
-                break;
-            case ARMOR:
-                event.setCanceled(true);
-                drawArmor(mc, player, right, y, scale);
-                break;
-            case AIR:
-                event.setCanceled(true);
-                if (player.isInsideOfMaterial(Material.water)) {
-                    int rows = heartRows(player);
-                    drawAir(mc, player, left, y - rows * (size + 1) - 1, scale);
-                }
-                break;
-            default:
-                break;
-        }
-    }
-
-    private int heartCount(EntityPlayer player) {
-        return MathHelper.ceiling_float_int(player.getMaxHealth() / 2.0F)
-                + MathHelper.ceiling_float_int(player.getAbsorptionAmount() / 2.0F);
-    }
-
-    private int heartRows(EntityPlayer player) {
-        return (heartCount(player) + 9) / 10;
-    }
-
-    private void begin(Minecraft mc, int x, int y, float scale) {
-        mc.getTextureManager().bindTexture(Gui.icons);
-        GL11.glPushMatrix();
-        GL11.glTranslatef(x, y, 0.0F);
-        GL11.glScalef(scale, scale, 1.0F);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-    }
-
-    private void end() {
-        GL11.glDisable(GL11.GL_BLEND);
-        GL11.glPopMatrix();
-    }
-
-    private void drawHearts(Minecraft mc, EntityPlayer player,
-                            int x, int y, float scale) {
-        int health = MathHelper.ceiling_float_int(player.getHealth());
-        int healthHearts = MathHelper.ceiling_float_int(player.getMaxHealth() / 2.0F);
-        int absorb = MathHelper.ceiling_float_int(player.getAbsorptionAmount());
-        int total = heartCount(player);
-
-        boolean flash = player.hurtResistantTime >= 10
-                && player.hurtResistantTime / 3 % 2 == 1;
-        int v = mc.theWorld.getWorldInfo().isHardcoreModeEnabled() ? 45 : 0;
-
-        int u = 52;                                           // звичайні
-        if (player.isPotionActive(Potion.poison)) u = 88;     // отрута
-        else if (player.isPotionActive(Potion.wither)) u = 124;
-
-        begin(mc, x, y, scale);
-        for (int i = 0; i < total; i++) {
-            int hx = (i % 10) * 8;
-            int hy = -(i / 10) * 10;
-
-            // мало здоров'я: серця тремтять
-            if (health <= 4) {
-                hy += (player.ticksExisted / 2 + i * 3) % 2;
-            }
-
-            drawTexturedModalRect(hx, hy, flash ? 25 : 16, v, 9, 9);
-
-            if (i < healthHearts) {
-                if (i * 2 + 1 < health) {
-                    drawTexturedModalRect(hx, hy, u, v, 9, 9);
-                } else if (i * 2 + 1 == health) {
-                    drawTexturedModalRect(hx, hy, u + 9, v, 9, 9);
-                }
-            } else {
-                int a = (i - healthHearts) * 2 + 1;
-                if (a < absorb) {
-                    drawTexturedModalRect(hx, hy, 160, v, 9, 9);
-                } else if (a == absorb) {
-                    drawTexturedModalRect(hx, hy, 169, v, 9, 9);
+        if (event.block == Blocks.tallgrass && event.blockMetadata == 1) {
+            int chance = FIBER_CHANCE;
+            EntityPlayer harvester = event.harvester;
+            if (harvester != null) {
+                ItemStack held = harvester.getCurrentEquippedItem();
+                if (held != null && held.getItem() == ModItems.flintKnife) {
+                    chance = KNIFE_FIBER_CHANCE;
                 }
             }
+            if (event.world.rand.nextInt(chance) == 0) {
+                event.drops.add(new ItemStack(ModItems.plantFiber));
+            }
+            return;
         }
-        end();
+
+        if (event.block == Blocks.grass || event.block == Blocks.dirt) {
+            if (!ModConfig.foodEnabled) return;
+
+            Random r = event.world.rand;
+            if (r.nextFloat() < WHEAT_SEEDS) event.drops.add(new ItemStack(Items.wheat_seeds));
+            if (r.nextFloat() < PUMPKIN_SEEDS) event.drops.add(new ItemStack(Items.pumpkin_seeds));
+            if (r.nextFloat() < MELON_SEEDS) event.drops.add(new ItemStack(Items.melon_seeds));
+            if (r.nextFloat() < COCOA_BEANS) event.drops.add(new ItemStack(Items.dye, 1, 3));
+            if (r.nextFloat() < POTATO) event.drops.add(new ItemStack(Items.potato));
+            if (r.nextFloat() < CARROT) event.drops.add(new ItemStack(Items.carrot));
+            if (event.block == Blocks.dirt && r.nextFloat() < BONES) {
+                event.drops.add(new ItemStack(Items.bone));
+            }
+        }
     }
 
-    private void drawArmor(Minecraft mc, EntityPlayer player,
-                           int x, int y, float scale) {
-        int armor = player.getTotalArmorValue();
-        if (armor <= 0) return;
+    // Heart з мобів, убитих гравцем
+    @SubscribeEvent
+    public void onLivingDrops(LivingDropsEvent event) {
+        EntityLivingBase mob = event.entityLiving;
+        if (mob.worldObj.isRemote) return;
+        if (!(mob instanceof EntityLiving)) return;
+        if (!(event.source.getEntity() instanceof EntityPlayer)) return;
 
-        begin(mc, x, y, scale);
-        for (int i = 0; i < 10; i++) {
-            int u = i * 2 + 1 < armor ? 34 : (i * 2 + 1 == armor ? 25 : 16);
-            drawTexturedModalRect(i * 8, 0, u, 9, 9, 9);
+        String name = EntityList.getEntityString(mob);
+        if (name != null) {
+            for (String excluded : NO_HEART) {
+                if (excluded.equals(name)) return;
+            }
         }
-        end();
-    }
 
-    private void drawAir(Minecraft mc, EntityPlayer player,
-                         int x, int y, float scale) {
-        int air = player.getAir();
-        int full = MathHelper.ceiling_double_int((air - 2) * 10.0D / 300.0D);
-        int all = MathHelper.ceiling_double_int(air * 10.0D / 300.0D);
+        float chance = mob instanceof IMob ? HOSTILE_HEART : PASSIVE_HEART;
+        if (mob.worldObj.rand.nextFloat() >= chance) return;
 
-        begin(mc, x, y, scale);
-        for (int i = 0; i < all; i++) {
-            drawTexturedModalRect(i * 8, 0, i < full ? 16 : 25, 18, 9, 9);
-        }
-        end();
+        EntityItem drop = new EntityItem(mob.worldObj, mob.posX, mob.posY, mob.posZ,
+                HeartLootHandler.createFreshHeart());
+        drop.delayBeforeCanPickup = 10;
+        event.drops.add(drop);
     }
-                                                  }
+}

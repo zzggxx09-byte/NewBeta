@@ -120,6 +120,8 @@ MinecraftForge.EVENT_BUS.register(worldGenHandler);
         MinecraftForge.EVENT_BUS.register(new MenuCleaner());
 
         MinecraftForge.EVENT_BUS.register(new MobStats());
+
+        MinecraftForge.EVENT_BUS.register(new RegenHandler());
         
 
         // Normal називається Standard

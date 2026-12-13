@@ -24,7 +24,8 @@ public class SwordClient {
 
         SwordAnim.updateSound();
 
-        if (SwordCooldown.onCooldown(player) || SwordAnim.isFirstPersonActive()) {
+        // У статичній позі меч не махається
+        if (SwordAnim.isPosing(player)) {
             player.isSwingInProgress = false;
             player.swingProgressInt = 0;
             player.swingProgress = 0.0F;

@@ -82,7 +82,6 @@ MinecraftForge.EVENT_BUS.register(worldGenHandler);
         MinecraftForge.EVENT_BUS.register(health);
         FMLCommonHandler.instance().bus().register(health);
 
-        //MinecraftForge.EVENT_BUS.register(new SlimeForestHandler());
 
                         BetaTerrain terrain = new BetaTerrain();
         MinecraftForge.EVENT_BUS.register(terrain);

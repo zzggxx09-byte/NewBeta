@@ -158,5 +158,7 @@ public class ModItems {
                 .setTextureName(NewBeta.MODID + ":heal_bag")
                 .setCreativeTab(CreativeTabs.tabMisc);
         GameRegistry.registerItem(healBag, "heal_bag");
+
+        ItemArmorSet.register();
     }
 }

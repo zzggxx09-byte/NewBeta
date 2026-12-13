@@ -15,8 +15,9 @@ import org.lwjgl.opengl.GL11;
 @SideOnly(Side.CLIENT)
 public class ClientHandler extends Gui {
 
-    private static final float SCALE = 1.12F; // розмір іконок
+    private static final float SCALE = 1.5F; // розмір іконок
     private static final int GAP = 2;        // відступ від центру
+    private static final int BUBBLES = 4;    // кількість бульбашок
 
     @SubscribeEvent
     public void onOverlay(RenderGameOverlayEvent.Pre event) {
@@ -143,8 +144,8 @@ public class ClientHandler extends Gui {
     private void drawAir(Minecraft mc, EntityPlayer player,
                          int x, int y, float scale) {
         int air = player.getAir();
-        int full = MathHelper.ceiling_double_int((air - 2) * 10.0D / 300.0D);
-        int all = MathHelper.ceiling_double_int(air * 10.0D / 300.0D);
+        int full = MathHelper.ceiling_double_int((air - 2) * (double) BUBBLES / 300.0D);
+        int all = MathHelper.ceiling_double_int(air * (double) BUBBLES / 300.0D);
 
         begin(mc, x, y, scale);
         for (int i = 0; i < all; i++) {
@@ -152,4 +153,4 @@ public class ClientHandler extends Gui {
         }
         end();
     }
-}
+    }

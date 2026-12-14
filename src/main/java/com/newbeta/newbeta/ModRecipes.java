@@ -27,6 +27,17 @@ public class ModRecipes {
                 Items.stone_sword, Items.stone_pickaxe, Items.stone_axe,
                 Items.stone_shovel, Items.stone_hoe);
 
+        // Ванільна броня більше не крафтиться
+        removeRecipesFor(
+                Items.leather_helmet, Items.leather_chestplate,
+                Items.leather_leggings, Items.leather_boots,
+                Items.iron_helmet, Items.iron_chestplate,
+                Items.iron_leggings, Items.iron_boots,
+                Items.golden_helmet, Items.golden_chestplate,
+                Items.golden_leggings, Items.golden_boots,
+                Items.diamond_helmet, Items.diamond_chestplate,
+                Items.diamond_leggings, Items.diamond_boots);
+
         // 2. Cobblestone інструменти (булижник + палиці + Plant Fiber)
         addWithFiber(new ItemStack(ModItems.cobbleSword),   "C", "C", "S");
         addWithFiber(new ItemStack(ModItems.cobblePickaxe), "CCC", " S ", " S ");
@@ -73,13 +84,27 @@ public class ModRecipes {
         // 9. Будь-яка колода -> 4 Oak Planks (Wood Planks)
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(Blocks.planks, 4, 0), "logWood"));
 
-                // Heal Bag: Heart в центрі, нитка зверху, решта шкіра
+        // Heal Bag: Heart в центрі, нитка зверху, решта шкіра
         GameRegistry.addShapedRecipe(new ItemStack(ModItems.healBag),
                 "LSL", "LHL", "LLL",
                 'L', Items.leather, 'S', Items.string, 'H', ModItems.heart);
 
         // 10. Ремонт дерев'яних інструментів дошками
         GameRegistry.addRecipe(new WoodRepairRecipe());
+
+        // 11. Броня: як нагрудник
+        GameRegistry.addShapedRecipe(new ItemStack(ItemArmorSet.leather),
+                "M M", "MMM", "MMM", 'M', Items.leather);
+        GameRegistry.addShapedRecipe(new ItemStack(ItemArmorSet.chain),
+                "M M", "MMM", "MMM", 'M', Items.iron_ingot);
+        GameRegistry.addShapedRecipe(new ItemStack(ItemArmorSet.golden),
+                "M M", "MMM", "MMM", 'M', Items.gold_ingot);
+
+        // Залізна й алмазна: середній ряд із блоків
+        GameRegistry.addShapedRecipe(new ItemStack(ItemArmorSet.iron),
+                "M M", "BBB", "MMM", 'M', Items.iron_ingot, 'B', Blocks.iron_block);
+        GameRegistry.addShapedRecipe(new ItemStack(ItemArmorSet.diamond),
+                "M M", "BBB", "MMM", 'M', Items.diamond, 'B', Blocks.diamond_block);
     }
 
     @SuppressWarnings("unchecked")

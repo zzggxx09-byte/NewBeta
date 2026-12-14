@@ -124,6 +124,8 @@ MinecraftForge.EVENT_BUS.register(worldGenHandler);
         MinecraftForge.EVENT_BUS.register(new InventoryHandler());
 
         MinecraftForge.EVENT_BUS.register(new RegenHandler());
+
+        DarkWorldProvider.register();
         
 
         // Normal називається Standard

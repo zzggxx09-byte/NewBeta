@@ -7,7 +7,9 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiScreen;
@@ -24,20 +26,22 @@ public class MenuQuotes {
     private static final int MAX_WIDTH = 220; // ширина тексту
     private static final int LINE = 11;       // висота рядка
 
-    private final Random random = new Random();
-    private GuiScreen lastGui;
-    private String quote;
+    private static final Random RANDOM = new Random();
+
+    // Одна цитата на кожне відкрите меню, спільна для всіх викликів
+    private static final Map<GuiScreen, String> CHOSEN =
+            new WeakHashMap<GuiScreen, String>();
 
     @SubscribeEvent
     public void onDraw(GuiScreenEvent.DrawScreenEvent.Post event) {
         GuiScreen gui = event.gui;
         if (!(gui instanceof MenuCleaner.CleanMainMenu)) return;
 
-        // Нова цитата кожного разу, коли відкривається меню
-        if (gui != lastGui) {
-            lastGui = gui;
-            quote = randomQuote();
+        // Цитата вибирається тільки раз для цього меню
+        if (!CHOSEN.containsKey(gui)) {
+            CHOSEN.put(gui, randomQuote());
         }
+        String quote = CHOSEN.get(gui);
         if (quote == null) return;
 
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
@@ -88,6 +92,6 @@ public class MenuQuotes {
             NewBeta.LOGGER.error("NewBeta: не вдалося прочитати quotes.txt", e);
         }
         if (quotes.isEmpty()) return null;
-        return "\"" + quotes.get(random.nextInt(quotes.size())) + "\"";
+        return "\"" + quotes.get(RANDOM.nextInt(quotes.size())) + "\"";
     }
-}
+                }

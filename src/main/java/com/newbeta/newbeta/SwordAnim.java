@@ -36,7 +36,7 @@ public class SwordAnim {
         if (mc.thePlayer != null && mc.theWorld != null) {
             float pitch = 0.95F + mc.theWorld.rand.nextFloat() * 0.10F;
             mc.theWorld.playSound(mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ,
-                    "newbeta:sword_slash", 1.0F, pitch, false);
+                    "random.bow", 1.0F, pitch, false);
         }
     }
 }

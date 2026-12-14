@@ -271,7 +271,16 @@ public class GuiNewCreative extends GuiContainer {
             for (Object o : Item.itemRegistry) {
                 Item item = (Item) o;
                 if (item == null || item.getCreativeTab() == null) continue;
-                item.getSubItems(item, item.getCreativeTab(), all);
+
+                List<ItemStack> variants = new ArrayList<ItemStack>();
+                item.getSubItems(item, item.getCreativeTab(), variants);
+
+                // Той самий фільтр, що й для видалених предметів
+                for (ItemStack stack : variants) {
+                    if (!ContentFilter.isHiddenInCreative(stack)) {
+                        all.add(stack);
+                    }
+                }
             }
         }
 
@@ -301,4 +310,5 @@ public class GuiNewCreative extends GuiContainer {
             return null;
         }
     }
-                }
+            }
+                                              

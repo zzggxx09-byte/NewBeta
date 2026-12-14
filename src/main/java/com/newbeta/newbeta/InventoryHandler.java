@@ -4,6 +4,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.inventory.GuiContainerCreative;
 import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -12,12 +13,19 @@ import net.minecraftforge.event.entity.living.LivingEvent;
 
 public class InventoryHandler {
 
-    // Замість ванільного інвентарю відкриваємо свій
+    // Замість ванільних вікон відкриваємо свої
     @SideOnly(Side.CLIENT)
     @SubscribeEvent
     public void onGuiOpen(GuiOpenEvent event) {
-        if (event.gui != null && event.gui.getClass() == GuiInventory.class) {
-            event.gui = new GuiNewInventory(Minecraft.getMinecraft().thePlayer);
+        if (event.gui == null) return;
+        Minecraft mc = Minecraft.getMinecraft();
+
+        if (event.gui instanceof GuiContainerCreative) {
+            event.gui = new GuiNewCreative(mc.thePlayer);
+        } else if (event.gui.getClass() == GuiInventory.class) {
+            event.gui = mc.playerController.isInCreativeMode()
+                    ? new GuiNewCreative(mc.thePlayer)
+                    : new GuiNewInventory(mc.thePlayer);
         }
     }
 

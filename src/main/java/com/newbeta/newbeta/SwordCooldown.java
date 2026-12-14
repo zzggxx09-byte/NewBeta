@@ -21,7 +21,7 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 public class SwordCooldown {
 
     private static final int COOLDOWN_TICKS = 20;     // 1 секунда
-    private static final int HIT_DELAY_TICKS = 6;     // затримка урону
+    private static final int HIT_DELAY_TICKS = 1;     // затримка урону
     private static final double SWORD_REACH = 2.0D;   // дальність удару
 
     private static final float CRIT_DAMAGE = 2.0F;    // множник урону

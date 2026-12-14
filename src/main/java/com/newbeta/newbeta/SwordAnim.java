@@ -9,7 +9,7 @@ import net.minecraft.entity.player.EntityPlayer;
 public class SwordAnim {
 
     private static final long SWING_MS = 300L;       // стільки триває звичайний замах
-    private static final long SOUND_DELAY_MS = 230L; // затримка звуку
+    private static final long SOUND_DELAY_MS = 0L;   // без затримки
 
     private static long startMs = -1L;
     private static boolean soundPlayed = true;
@@ -36,7 +36,7 @@ public class SwordAnim {
         if (mc.thePlayer != null && mc.theWorld != null) {
             float pitch = 0.95F + mc.theWorld.rand.nextFloat() * 0.10F;
             mc.theWorld.playSound(mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ,
-                    "random.bow", 1.0F, pitch, false);
+                    "newbeta:sword_slash", 1.0F, pitch, false);
         }
     }
 }

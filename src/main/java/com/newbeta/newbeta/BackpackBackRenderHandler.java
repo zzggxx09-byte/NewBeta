@@ -29,8 +29,8 @@ public class BackpackBackRenderHandler {
 
         event.renderer.modelBipedMain.bipedBody.postRender(0.0625F);
 
-        float scale = 0.65F;
-        GL11.glTranslatef(0.0F, 0.62F, 0.14F);
+        float scale = 0.82F;
+        GL11.glTranslatef(0.0F, 0.82F, 0.15F);
         GL11.glScalef(-scale, -scale, scale);
         GL11.glTranslatef(-0.5F, -0.5F, 0.0F);
 

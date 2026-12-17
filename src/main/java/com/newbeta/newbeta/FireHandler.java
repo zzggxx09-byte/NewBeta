@@ -24,14 +24,14 @@ public class FireHandler {
 
     // ===== Налаштування =====
     private static final int STEP = 20;               // як часто обробляємо кожен вогонь (тіки)
-    private static final int BURN_DIVISOR = 400;      // менше = блоки згоряють швидше
+    private static final int BURN_DIVISOR = 350;      // менше = блоки згоряють швидше
     private static final int JUMPS = 1;               // спроб перестрибнути за крок
-    private static final int JUMP_RANGE = 3;          // дальність перестрибування (блоки)
-    private static final int JUMP_DIVISOR = 16;       // менше = стрибки вдаються частіше
-    private static final int GRASS_FUEL = 55;         // наскільки трава горюча
-    private static final double GRASS_TO_DIRT = 0.12; // шанс спалити траву під вогнем за крок
+    private static final int JUMP_RANGE = 4;          // дальність перестрибування (блоки)
+    private static final int JUMP_DIVISOR = 10;       // менше = стрибки вдаються частіше
+    private static final int GRASS_FUEL = 70;         // наскільки трава горюча
+    private static final double GRASS_TO_DIRT = 0.18; // шанс спалити траву під вогнем за крок
     private static final double LIFETIME = 0.3;       // шанс продовжити життя вогню за крок
-    private static final double CHAR_CHANCE = 0.05; // шанс обвуглити колоду за крок (менше = довше)
+    private static final double CHAR_CHANCE = 0.025; // шанс обвуглити колоду за крок (менше = довше)
     private static final int MAX_FIRES = 800;         // ліміт вогнів (проти лагів)
     private static final int SCAN_PER_TICK = 4;       // скільки чанків перевіряємо за тік
 

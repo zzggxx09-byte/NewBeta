@@ -38,11 +38,19 @@ public class ModRecipes {
                 Items.diamond_helmet, Items.diamond_chestplate,
                 Items.diamond_leggings, Items.diamond_boots);
 
-        // 2. Cobblestone інструменти (булижник + палиці + Plant Fiber)
-        addWithFiber(new ItemStack(ModItems.cobbleSword),   "C", "C", "S");
-        addWithFiber(new ItemStack(ModItems.cobblePickaxe), "CCC", " S ", " S ");
-        addWithFiber(new ItemStack(ModItems.cobbleAxe),     "CC", "CS", " S");
-        addWithFiber(new ItemStack(ModItems.cobbleHoe),     "CC", " S", " S");
+        // 2. Cobblestone інструменти (булижник + палиці, без Plant Fiber)
+GameRegistry.addShapedRecipe(new ItemStack(ModItems.cobbleSword),
+        "C", "C", "S",
+        'C', Blocks.cobblestone, 'S', Items.stick);
+GameRegistry.addShapedRecipe(new ItemStack(ModItems.cobblePickaxe),
+        "CCC", " S ", " S ",
+        'C', Blocks.cobblestone, 'S', Items.stick);
+GameRegistry.addShapedRecipe(new ItemStack(ModItems.cobbleAxe),
+        "CC", "CS", " S",
+        'C', Blocks.cobblestone, 'S', Items.stick);
+GameRegistry.addShapedRecipe(new ItemStack(ModItems.cobbleHoe),
+        "CC", " S", " S",
+        'C', Blocks.cobblestone, 'S', Items.stick);
 
         // 3. Дерев'яні інструменти (дошки + палиці + Plant Fiber)
         addWithFiber(new ItemStack(Items.wooden_sword),   "P", "P", "S");

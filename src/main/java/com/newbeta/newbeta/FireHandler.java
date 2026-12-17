@@ -18,25 +18,24 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 import net.minecraftforge.common.util.ForgeDirection;
 
-// Агресивний вогонь: горить довше, швидше їсть блоки, перестрибує далі
+// Агресивний вогонь: горить довше, швидше їсть блоки, перестрибує
 // і поширюється по траві (трава під вогнем перетворюється на землю)
 public class FireHandler {
 
     // ===== Налаштування =====
-    private static final int STEP = 20;                // як часто обробляємо кожен вогонь (тіки)
+    private static final int STEP = 20;               // як часто обробляємо кожен вогонь (тіки)
     private static final int BURN_DIVISOR = 400;      // менше = блоки згоряють швидше
     private static final int JUMPS = 1;               // спроб перестрибнути за крок
     private static final int JUMP_RANGE = 3;          // дальність перестрибування (блоки)
-    private static final int GRASS_FUEL = 60;         // наскільки трава горюча
-    private static final double GRASS_TO_DIRT = 0.10; // шанс спалити траву під вогнем за крок
-    private static final double LIFETIME = 0.5;       // шанс продовжити життя вогню за крок
-    private static final int MAX_FIRES = 800;        // ліміт вогнів (проти лагів)
-    private static final int MAX_RADIUS = 30;        // як далеко пожежа може піти від початку (блоки)
+    private static final int JUMP_DIVISOR = 16;       // менше = стрибки вдаються частіше
+    private static final int GRASS_FUEL = 40;         // наскільки трава горюча
+    private static final double GRASS_TO_DIRT = 0.15; // шанс спалити траву під вогнем за крок
+    private static final double LIFETIME = 0.3;       // шанс продовжити життя вогню за крок
+    private static final int MAX_FIRES = 800;         // ліміт вогнів (проти лагів)
     private static final int SCAN_PER_TICK = 4;       // скільки чанків перевіряємо за тік
 
-    // вогонь -> точка, де почалась його пожежа {x, z}
-    private final Map<Integer, Map<ChunkPosition, int[]>> active =
-            new HashMap<Integer, Map<ChunkPosition, int[]>>();
+    private final Map<Integer, Set<ChunkPosition>> active =
+            new HashMap<Integer, Set<ChunkPosition>>();
     private final Map<Integer, Integer> cursor = new HashMap<Integer, Integer>();
 
     private static final ForgeDirection[] SIDES = {
@@ -54,59 +53,33 @@ public class FireHandler {
         if (!world.getGameRules().getGameRuleBooleanValue("doFireTick")) return;
 
         int dim = world.provider.dimensionId;
-        Map<ChunkPosition, int[]> fires = active.get(dim);
+        Set<ChunkPosition> fires = active.get(dim);
         if (fires == null) {
-            fires = new HashMap<ChunkPosition, int[]>();
+            fires = new HashSet<ChunkPosition>();
             active.put(dim, fires);
         }
 
         scan(world, dim, fires);
 
         long time = world.getTotalWorldTime();
-        Map<ChunkPosition, int[]> added = new HashMap<ChunkPosition, int[]>();
+        List<ChunkPosition> added = new ArrayList<ChunkPosition>();
 
-        Iterator<Map.Entry<ChunkPosition, int[]>> it = fires.entrySet().iterator();
+        Iterator<ChunkPosition> it = fires.iterator();
         while (it.hasNext()) {
-            Map.Entry<ChunkPosition, int[]> entry = it.next();
-            ChunkPosition p = entry.getKey();
+            ChunkPosition p = it.next();
             if (!world.blockExists(p.chunkPosX, p.chunkPosY, p.chunkPosZ)
                     || world.getBlock(p.chunkPosX, p.chunkPosY, p.chunkPosZ) != Blocks.fire) {
                 it.remove();
                 continue;
             }
             if ((((time + p.hashCode()) % STEP) + STEP) % STEP != 0) continue;
-            burn(world, p, entry.getValue(), added);
+            burn(world, p, added);
         }
-
-        for (Map.Entry<ChunkPosition, int[]> e : added.entrySet()) {
-            if (fires.size() >= MAX_FIRES) break;
-            if (!fires.containsKey(e.getKey())) fires.put(e.getKey(), e.getValue());
-        }
-    }
-
-    // Чи в межах дозволеної зони пожежі
-    private static boolean inRange(int[] origin, int x, int z) {
-        long dx = x - origin[0];
-        long dz = z - origin[1];
-        return dx * dx + dz * dz <= (long) MAX_RADIUS * MAX_RADIUS;
-    }
-
-    // Нова пожежа успадковує початок від найближчого відомого вогню
-    private static int[] findOrigin(Map<ChunkPosition, int[]> fires, ChunkPosition p) {
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
-                for (int dy = -5; dy <= 2; dy++) {
-                    int[] o = fires.get(new ChunkPosition(
-                            p.chunkPosX + dx, p.chunkPosY + dy, p.chunkPosZ + dz));
-                    if (o != null) return o;
-                }
-            }
-        }
-        return new int[] { p.chunkPosX, p.chunkPosZ };
+        if (fires.size() < MAX_FIRES) fires.addAll(added);
     }
 
     // Шукаємо вогонь, запалений ванільною грою (по кілька чанків за тік)
-    private void scan(WorldServer world, int dim, Map<ChunkPosition, int[]> fires) {
+    private void scan(WorldServer world, int dim, Set<ChunkPosition> fires) {
         List chunks = world.theChunkProviderServer.loadedChunks;
         if (chunks.isEmpty()) return;
 
@@ -123,13 +96,10 @@ public class FireHandler {
 
                 for (int i = 0; i < 4096; i++) {
                     if ((lsb[i] & 0xFF) == fireId) {
-                        ChunkPosition pos = new ChunkPosition(
+                        fires.add(new ChunkPosition(
                                 (chunk.xPosition << 4) + (i & 15),
                                 section.getYLocation() + (i >> 8),
-                                (chunk.zPosition << 4) + ((i >> 4) & 15));
-                        if (!fires.containsKey(pos)) {
-                            fires.put(pos, findOrigin(fires, pos));
-                        }
+                                (chunk.zPosition << 4) + ((i >> 4) & 15)));
                     }
                 }
             }
@@ -138,16 +108,9 @@ public class FireHandler {
     }
 
     // Один "крок" вогню
-    private void burn(WorldServer world, ChunkPosition p, int[] origin,
-                      Map<ChunkPosition, int[]> added) {
+    private void burn(WorldServer world, ChunkPosition p, List<ChunkPosition> added) {
         int x = p.chunkPosX, y = p.chunkPosY, z = p.chunkPosZ;
         Random rand = world.rand;
-
-        // Задалеко від початку пожежі: вогонь гасне
-        if (!inRange(origin, x, z)) {
-            world.setBlockToAir(x, y, z);
-            return;
-        }
 
         // Під дощем лишаємо ванільне гасіння
         if (world.isRaining() && world.canLightningStrikeAt(x, y, z)) return;
@@ -171,7 +134,7 @@ public class FireHandler {
                     Blocks.tnt.onBlockDestroyedByPlayer(world, nx, ny, nz, 1);
                     world.setBlockToAir(nx, ny, nz);
                 } else {
-                    ignite(world, nx, ny, nz, Math.min(15, meta + rand.nextInt(5) / 4), origin, added);
+                    ignite(world, nx, ny, nz, Math.min(15, meta + rand.nextInt(5) / 4), added);
                 }
             }
         }
@@ -193,7 +156,6 @@ public class FireHandler {
             int dy = rand.nextInt(6) - 1;
             int tx = x + dx, ty = y + dy, tz = z + dz;
 
-            if (!inRange(origin, tx, tz)) continue;
             if (!world.blockExists(tx, ty, tz) || !world.isAirBlock(tx, ty, tz)) continue;
             if (world.isRaining() && world.canLightningStrikeAt(tx, ty, tz)) continue;
             if (!Blocks.fire.canPlaceBlockAt(world, tx, ty, tz)) continue;
@@ -202,17 +164,16 @@ public class FireHandler {
             if (fuel <= 0) continue;
 
             int dist = Math.max(Math.abs(dx), Math.abs(dz));
-            if (rand.nextInt(10 + 8 * dist) < fuel / 4) {
-                ignite(world, tx, ty, tz, rand.nextInt(4), origin, added);
+            if (rand.nextInt(10 + 8 * dist) < fuel / JUMP_DIVISOR) {
+                ignite(world, tx, ty, tz, rand.nextInt(4), added);
             }
         }
     }
 
     private void ignite(WorldServer world, int x, int y, int z, int meta,
-                        int[] origin, Map<ChunkPosition, int[]> added) {
-        if (!inRange(origin, x, z)) return;
+                        List<ChunkPosition> added) {
         world.setBlock(x, y, z, Blocks.fire, meta, 3);
-        added.put(new ChunkPosition(x, y, z), origin);
+        added.add(new ChunkPosition(x, y, z));
     }
 
     // Найбільша горючість поруч із порожнім місцем (трава під ним теж паливо)

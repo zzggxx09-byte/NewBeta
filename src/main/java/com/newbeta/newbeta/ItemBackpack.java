@@ -51,7 +51,7 @@ public class ItemBackpack extends ItemArmor {
 
     // ----- Вигляд: нагрудник із власною текстурою -----
 
-    @Override
+        @Override
     public String getArmorTexture(ItemStack stack, Entity entity, int slot, String type) {
         return NewBeta.MODID + ":textures/models/armor/backpack_layer_1.png";
     }
@@ -61,12 +61,11 @@ public class ItemBackpack extends ItemArmor {
     public ModelBiped getArmorModel(EntityLivingBase entity, ItemStack stack, int armorSlot) {
         if (model == null) model = new ModelBiped(1.0F);
 
-        // Як ванільний нагрудник: тулуб і руки
         model.bipedHead.showModel = false;
         model.bipedHeadwear.showModel = false;
-        model.bipedBody.showModel = true;
-        model.bipedRightArm.showModel = true;
-        model.bipedLeftArm.showModel = true;
+        model.bipedBody.showModel = false;
+        model.bipedRightArm.showModel = false;
+        model.bipedLeftArm.showModel = false;
         model.bipedRightLeg.showModel = false;
         model.bipedLeftLeg.showModel = false;
 
@@ -74,17 +73,8 @@ public class ItemBackpack extends ItemArmor {
         model.isRiding = entity.isRiding();
         model.isChild = false;
         model.onGround = entity.swingProgress;
-        model.aimedBow = false;
-        model.heldItemRight = entity.getHeldItem() != null ? 1 : 0;
 
-        if (entity instanceof EntityPlayer) {
-            EntityPlayer player = (EntityPlayer) entity;
-            if (player.getItemInUseCount() > 0 && player.getHeldItem() != null) {
-                EnumAction action = player.getHeldItem().getItemUseAction();
-                if (action == EnumAction.block) model.heldItemRight = 3;
-                if (action == EnumAction.bow) model.aimedBow = true;
-            }
-        }
         return model;
+    }
     }
 }

@@ -28,6 +28,7 @@ public class NewBeta {
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         ModConfig.init(event.getSuggestedConfigurationFile());
+        ModBlocks.init();
         ModItems.init();
         ModBiomes.init();
 
@@ -108,5 +109,8 @@ public class NewBeta {
     public void postInit(FMLPostInitializationEvent event) {
         // Моби з'являються по одному
         SingleSpawnHandler.register();
+
+        // Колоди не згоряють, а обвуглюються
+        FireHandler.setup();
     }
 }

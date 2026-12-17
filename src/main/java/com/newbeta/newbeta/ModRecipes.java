@@ -100,6 +100,17 @@ GameRegistry.addShapedRecipe(new ItemStack(ModItems.cobbleHoe),
         // 10. Ремонт дерев'яних інструментів дошками
         GameRegistry.addRecipe(new WoodRepairRecipe());
 
+        // Рюкзак: сундук по центру, 8 шкіри навколо
+GameRegistry.addShapedRecipe(new ItemStack(ItemBackpack.backpack),
+        "LLL", "LCL", "LLL",
+        'L', Items.leather, 'C', Blocks.chest);
+
+// Рятувальний жилет: шкіра з боків (2 зверху, 2 посередині), оранжева шерсть (метадата 1) — 1 по центру, 3 знизу
+GameRegistry.addShapedRecipe(new ItemStack(ItemLifeVest.lifeVest),
+        "L L", "LWL", "WWW",
+        'L', Items.leather, 'W', new ItemStack(Blocks.wool, 1, 1));
+        
+
         // 11. Броня: як нагрудник
         GameRegistry.addShapedRecipe(new ItemStack(ItemArmorSet.leather),
                 "M M", "MMM", "MMM", 'M', Items.leather);

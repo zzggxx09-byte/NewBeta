@@ -31,6 +31,7 @@ public class FireHandler {
     private static final int GRASS_FUEL = 55;         // наскільки трава горюча
     private static final double GRASS_TO_DIRT = 0.12; // шанс спалити траву під вогнем за крок
     private static final double LIFETIME = 0.3;       // шанс продовжити життя вогню за крок
+    private static final double CHAR_CHANCE = 0.05; // шанс обвуглити колоду за крок (менше = довше)
     private static final int MAX_FIRES = 800;         // ліміт вогнів (проти лагів)
     private static final int SCAN_PER_TICK = 4;       // скільки чанків перевіряємо за тік
 
@@ -42,6 +43,12 @@ public class FireHandler {
             ForgeDirection.DOWN, ForgeDirection.UP, ForgeDirection.NORTH,
             ForgeDirection.SOUTH, ForgeDirection.WEST, ForgeDirection.EAST
     };
+
+    // Колоди майже не горять самі (їх обвуглює наш код), але лишаються опорою для вогню
+    public static void setup() {
+        Blocks.fire.setFireInfo(Blocks.log, 5, 1);
+        Blocks.fire.setFireInfo(Blocks.log2, 5, 1);
+    }
 
     @SubscribeEvent
     public void onWorldTick(TickEvent.WorldTickEvent event) {
@@ -118,6 +125,7 @@ public class FireHandler {
         int meta = world.getBlockMetadata(x, y, z);
         boolean onGrass = world.getBlock(x, y - 1, z) == Blocks.grass;
         boolean hasFuel = onGrass;
+        boolean nextToLog = false;
 
         // 1. Горіння сусідніх блоків
         for (ForgeDirection dir : SIDES) {
@@ -125,6 +133,17 @@ public class FireHandler {
             if (!world.blockExists(nx, ny, nz)) continue;
 
             Block block = world.getBlock(nx, ny, nz);
+
+            // Колоди не згоряють, а поволі обвуглюються
+            if (block == Blocks.log || block == Blocks.log2) {
+                hasFuel = true;
+                nextToLog = true;
+                if (rand.nextDouble() < CHAR_CHANCE) {
+                    world.setBlock(nx, ny, nz, ModBlocks.charredWood);
+                }
+                continue;
+            }
+
             int flam = flammability(world, block, nx, ny, nz, dir.getOpposite());
             if (flam <= 0) continue;
             hasFuel = true;
@@ -139,8 +158,10 @@ public class FireHandler {
             }
         }
 
-        // 2. Вогонь горить довше, поки є чим
-        if (hasFuel && meta > 2 && rand.nextDouble() < LIFETIME) {
+        // 2. Вогонь горить довше, поки є чим; на колодах не згасає
+        if (nextToLog) {
+            if (meta > 1) world.setBlockMetadataWithNotify(x, y, z, 1, 2);
+        } else if (hasFuel && meta > 2 && rand.nextDouble() < LIFETIME) {
             world.setBlockMetadataWithNotify(x, y, z, meta - 1, 2);
         }
 

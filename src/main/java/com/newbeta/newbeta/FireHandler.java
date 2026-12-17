@@ -23,14 +23,14 @@ import net.minecraftforge.common.util.ForgeDirection;
 public class FireHandler {
 
     // ===== Налаштування =====
-    private static final int STEP = 8;                // як часто обробляємо кожен вогонь (тіки)
-    private static final int BURN_DIVISOR = 150;      // менше = блоки згоряють швидше
-    private static final int JUMPS = 3;               // спроб перестрибнути за крок
-    private static final int JUMP_RANGE = 4;          // дальність перестрибування (блоки)
+    private static final int STEP = 20;                // як часто обробляємо кожен вогонь (тіки)
+    private static final int BURN_DIVISOR = 400;      // менше = блоки згоряють швидше
+    private static final int JUMPS = 1;               // спроб перестрибнути за крок
+    private static final int JUMP_RANGE = 3;          // дальність перестрибування (блоки)
     private static final int GRASS_FUEL = 60;         // наскільки трава горюча
     private static final double GRASS_TO_DIRT = 0.10; // шанс спалити траву під вогнем за крок
     private static final double LIFETIME = 0.5;       // шанс продовжити життя вогню за крок
-    private static final int MAX_FIRES = 3000;        // ліміт вогнів (проти лагів)
+    private static final int MAX_FIRES = 800;        // ліміт вогнів (проти лагів)
     private static final int SCAN_PER_TICK = 4;       // скільки чанків перевіряємо за тік
 
     private final Map<Integer, Set<ChunkPosition>> active =

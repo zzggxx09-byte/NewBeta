@@ -28,8 +28,8 @@ public class FireHandler {
     private static final int JUMPS = 1;               // спроб перестрибнути за крок
     private static final int JUMP_RANGE = 3;          // дальність перестрибування (блоки)
     private static final int JUMP_DIVISOR = 16;       // менше = стрибки вдаються частіше
-    private static final int GRASS_FUEL = 40;         // наскільки трава горюча
-    private static final double GRASS_TO_DIRT = 0.15; // шанс спалити траву під вогнем за крок
+    private static final int GRASS_FUEL = 55;         // наскільки трава горюча
+    private static final double GRASS_TO_DIRT = 0.12; // шанс спалити траву під вогнем за крок
     private static final double LIFETIME = 0.3;       // шанс продовжити життя вогню за крок
     private static final int MAX_FIRES = 800;         // ліміт вогнів (проти лагів)
     private static final int SCAN_PER_TICK = 4;       // скільки чанків перевіряємо за тік

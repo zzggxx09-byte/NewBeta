@@ -77,4 +77,3 @@ public class ItemBackpack extends ItemArmor {
         return model;
     }
     }
-}

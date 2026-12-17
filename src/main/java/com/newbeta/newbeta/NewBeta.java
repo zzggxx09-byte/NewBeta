@@ -32,6 +32,9 @@ public class NewBeta {
         ModItems.init();
         ModBiomes.init();
 
+        ItemBackpack.register();
+        BackpackNetwork.init();
+
         WorldGenHandler worldGenHandler = new WorldGenHandler();
         MinecraftForge.TERRAIN_GEN_BUS.register(worldGenHandler);
         MinecraftForge.EVENT_BUS.register(worldGenHandler);
@@ -98,6 +101,9 @@ public class NewBeta {
         MinecraftForge.EVENT_BUS.register(new InventoryHandler());
         MinecraftForge.EVENT_BUS.register(new RegenHandler());
         FMLCommonHandler.instance().bus().register(new FireHandler());
+BackpackHandler backpackHandler = new BackpackHandler();
+MinecraftForge.EVENT_BUS.register(backpackHandler);
+FMLCommonHandler.instance().bus().register(backpackHandler);
 
         DarkWorldProvider.register();
 

@@ -96,6 +96,7 @@ public class NewBeta {
         MinecraftForge.EVENT_BUS.register(new MobStats());
         MinecraftForge.EVENT_BUS.register(new InventoryHandler());
         MinecraftForge.EVENT_BUS.register(new RegenHandler());
+        FMLCommonHandler.instance().bus().register(new FireHandler());
 
         DarkWorldProvider.register();
 
@@ -108,4 +109,4 @@ public class NewBeta {
         // Моби з'являються по одному
         SingleSpawnHandler.register();
     }
-                }
+}

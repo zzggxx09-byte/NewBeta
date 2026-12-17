@@ -36,5 +36,7 @@ public class ClientProxy {
             }
         }
         FMLCommonHandler.instance().bus().register(new SwordClient());
+
+        new BackpackClient().init();
     }
 }

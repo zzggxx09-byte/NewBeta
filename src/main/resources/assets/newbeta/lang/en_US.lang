@@ -23,3 +23,9 @@ item.chain_armor.name=Chain Armor
 item.golden_armor.name=Golden Armor
 item.iron_armor.name=Iron Armor
 item.diamond_armor.name=Diamond Armor
+item.backpack.name=Backpack
+item.life_vest.name=Life Vest
+key.categories.newbeta=NewBeta
+key.backpack=Open Backpack
+key.newbeta.capture_panorama=Capture Panorama
+

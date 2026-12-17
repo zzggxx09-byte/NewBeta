@@ -56,6 +56,7 @@ public class NewBeta {
             MinecraftForge.EVENT_BUS.register(new VanillaTextureOverride());
             CreativeTabCustomizer.applyIconChanges();
             MinecraftForge.EVENT_BUS.register(new CreativeTabCustomizer());
+            MinecraftForge.EVENT_BUS.register(new BackpackBackRenderHandler());
 
             PanoramaCaptureTool panoramaTool = new PanoramaCaptureTool();
             FMLCommonHandler.instance().bus().register(panoramaTool);

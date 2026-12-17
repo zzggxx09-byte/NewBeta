@@ -66,7 +66,12 @@ public class NewBeta {
             MinecraftForge.EVENT_BUS.register(new MenuCleaner());
         }
 
+        ItemLifeVest.register();
+        ItemBackpack.register();
+        BackpackNetwork.init();
+
         ModRecipes.init();
+        
 
         MinecraftForge.EVENT_BUS.register(new ContentFilter());
 
@@ -102,9 +107,6 @@ public class NewBeta {
 BackpackHandler backpackHandler = new BackpackHandler();
 MinecraftForge.EVENT_BUS.register(backpackHandler);
 FMLCommonHandler.instance().bus().register(backpackHandler);
-BackpackNetwork.init();
-ItemLifeVest.register();
-ItemBackpack.register();
 LifeVestHandler lifeVestHandler = new LifeVestHandler();
 MinecraftForge.EVENT_BUS.register(lifeVestHandler);
         

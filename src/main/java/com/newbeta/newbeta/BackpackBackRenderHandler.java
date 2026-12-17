@@ -27,10 +27,8 @@ public class BackpackBackRenderHandler {
 
         GL11.glPushMatrix();
 
-        // Прив'язка до тулуба гравця (враховує ходьбу і присідання)
         event.renderer.modelBipedMain.bipedBody.postRender(0.0625F);
 
-        // Центруємо 16x16 спрайт по центру спини
         float scale = 0.65F;
         GL11.glTranslatef(0.0F, 0.62F, 0.14F);
         GL11.glScalef(-scale, -scale, scale);

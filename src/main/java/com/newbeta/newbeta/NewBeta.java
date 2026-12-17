@@ -104,6 +104,9 @@ MinecraftForge.EVENT_BUS.register(backpackHandler);
 FMLCommonHandler.instance().bus().register(backpackHandler);
 ItemLifeVest.register();
 ItemBackpack.register();
+LifeVestHandler lifeVestHandler = new LifeVestHandler();
+MinecraftForge.EVENT_BUS.register(lifeVestHandler);
+        
         
 
         DarkWorldProvider.register();

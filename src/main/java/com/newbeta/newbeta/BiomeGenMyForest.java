@@ -2,6 +2,12 @@ package com.newbeta.newbeta;
 
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.entity.passive.EntityChicken;
+import net.minecraft.entity.passive.EntityCow;
+import net.minecraft.entity.passive.EntityPig;
+import net.minecraft.entity.passive.EntitySheep;
+import net.minecraft.entity.passive.EntitySquid;
+import net.minecraft.entity.passive.EntityWolf;
 import net.minecraft.init.Blocks;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
@@ -30,9 +36,17 @@ public class BiomeGenMyForest extends BiomeGenBase {
         this.theBiomeDecorator.grassPerChunk = 2;
         this.theBiomeDecorator.flowersPerChunk = 0;
 
+        // Сухопутні тварини
         this.spawnableCreatureList.clear();
-        this.spawnableCreatureList.add(new SpawnListEntry(net.minecraft.entity.passive.EntityWolf.class, 5, 2, 4));
-        this.spawnableCreatureList.add(new SpawnListEntry(net.minecraft.entity.passive.EntityPig.class, 4, 2, 4));
+        this.spawnableCreatureList.add(new SpawnListEntry(EntityPig.class, 10, 2, 4));
+        this.spawnableCreatureList.add(new SpawnListEntry(EntityWolf.class, 5, 2, 4));
+        this.spawnableCreatureList.add(new SpawnListEntry(EntityCow.class, 8, 2, 4));
+        this.spawnableCreatureList.add(new SpawnListEntry(EntityChicken.class, 10, 2, 4));
+        this.spawnableCreatureList.add(new SpawnListEntry(EntitySheep.class, 12, 2, 4));
+
+        // Водні моби (кальмари)
+        this.spawnableWaterCreatureList.clear();
+        this.spawnableWaterCreatureList.add(new SpawnListEntry(EntitySquid.class, 10, 2, 4));
     }
 
     @Override

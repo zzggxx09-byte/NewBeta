@@ -19,13 +19,12 @@ public class ModBiomes {
         myShrubland = new BiomeGenMyShrubland(62);
 
         LAND_IDS = new int[] {
-            myForest.biomeID,
-            myShrubland.biomeID
-        };
+    myForest.biomeID,
+    myShrubland.biomeID,
+    myDesert.biomeID
+};
 
-        RARE_IDS = new int[] {
-            myDesert.biomeID
-        };
+RARE_IDS = new int[0];
 
         BiomeDictionary.registerBiomeType(myForest, BiomeDictionary.Type.FOREST);
         BiomeDictionary.registerBiomeType(myDesert, BiomeDictionary.Type.HOT, BiomeDictionary.Type.DRY, BiomeDictionary.Type.SANDY);

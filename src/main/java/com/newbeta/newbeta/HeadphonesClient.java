@@ -10,6 +10,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.lang.reflect.Method;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Properties;
@@ -46,8 +47,7 @@ public class HeadphonesClient {
             new KeyBinding("key.headphones_next", Keyboard.KEY_EQUALS, "key.categories.newbeta");
 
     private final Random random = new Random();
-    private final Map<SoundCategory, Float> saved =
-            new LinkedHashMap<SoundCategory, Float>();
+    private final Map<String, Float> saved = new LinkedHashMap<String, Float>();
 
     private boolean active;
     private boolean ourPlay;
@@ -168,27 +168,47 @@ public class HeadphonesClient {
 
     // ----- Гучність -----
 
+    private static SoundCategory resolveCategory(String name) {
+        String[] methods = { "getCategory", "func_147681_a", "valueOf" };
+        for (String methodName : methods) {
+            try {
+                Method m = SoundCategory.class.getMethod(methodName, String.class);
+                Object res = m.invoke(null, name);
+                if (res instanceof SoundCategory) {
+                    return (SoundCategory) res;
+                }
+            } catch (Exception ignored) {
+                // пробуємо наступне ім'я
+            }
+        }
+        return null;
+    }
+
     private void applyVolumes(Minecraft mc) {
         GameSettings settings = mc.gameSettings;
         saved.clear();
 
         for (String name : CATEGORY_NAMES) {
-            SoundCategory category = SoundCategory.func_147681_a(name);
+            SoundCategory category = resolveCategory(name);
             if (category == null || category == SoundCategory.MASTER) continue;
-            saved.put(category, settings.getSoundLevel(category));
+            saved.put(name, settings.getSoundLevel(category));
         }
         writeBackup(mc);
 
-        for (Map.Entry<SoundCategory, Float> e : saved.entrySet()) {
-            SoundCategory category = e.getKey();
-            float level = (category == SoundCategory.MUSIC) ? MUSIC_VOLUME : OTHER_VOLUME;
+        for (Map.Entry<String, Float> e : saved.entrySet()) {
+            SoundCategory category = resolveCategory(e.getKey());
+            if (category == null) continue;
+            float level = "music".equals(e.getKey()) ? MUSIC_VOLUME : OTHER_VOLUME;
             settings.setSoundLevel(category, level);
         }
     }
 
     private void restoreVolumes(Minecraft mc) {
-        for (Map.Entry<SoundCategory, Float> e : saved.entrySet()) {
-            mc.gameSettings.setSoundLevel(e.getKey(), e.getValue());
+        for (Map.Entry<String, Float> e : saved.entrySet()) {
+            SoundCategory category = resolveCategory(e.getKey());
+            if (category != null) {
+                mc.gameSettings.setSoundLevel(category, e.getValue());
+            }
         }
         saved.clear();
         File backup = backupFile(mc);
@@ -206,8 +226,8 @@ public class HeadphonesClient {
     private void writeBackup(Minecraft mc) {
         try {
             Properties props = new Properties();
-            for (Map.Entry<SoundCategory, Float> e : saved.entrySet()) {
-                props.setProperty(e.getKey().getCategoryName(), String.valueOf(e.getValue()));
+            for (Map.Entry<String, Float> e : saved.entrySet()) {
+                props.setProperty(e.getKey(), String.valueOf(e.getValue()));
             }
             FileOutputStream out = new FileOutputStream(backupFile(mc));
             try {
@@ -233,7 +253,7 @@ public class HeadphonesClient {
                 in.close();
             }
             for (String key : props.stringPropertyNames()) {
-                SoundCategory category = SoundCategory.func_147681_a(key);
+                SoundCategory category = resolveCategory(key);
                 if (category != null) {
                     mc.gameSettings.setSoundLevel(category, Float.parseFloat(props.getProperty(key)));
                 }

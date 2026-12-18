@@ -16,8 +16,12 @@ import net.minecraft.world.gen.feature.WorldGenerator;
 
 public class BiomeGenMyForest extends BiomeGenBase {
 
-    private final int customTreesPerChunk = 7;
-    private final int customGrassTriesPerChunk = 8;
+    // Надзвичайно рідкі поодинокі дерева
+    private final float treeChunkChance = 0.08F;
+    private final int maxTreesPerChunk = 1;
+
+    // Помірна трава, щоб рівнина не була голою
+    private final int customGrassTriesPerChunk = 6;
 
     public BiomeGenMyForest(int id) {
         super(id);
@@ -25,17 +29,17 @@ public class BiomeGenMyForest extends BiomeGenBase {
         this.setBiomeName("Forest");
         this.setColor(0x22551C);
 
-        // Клімат ближчий до звичайного лісу (щоб трава і листя не були «чужими»)
-        this.setTemperatureRainfall(0.7F, 0.8F);
+        // Клімат ближчий до звичайного лісу / рівнини
+        this.setTemperatureRainfall(0.8F, 0.4F);
 
-        this.rootHeight = 0.2F;
-        this.heightVariation = 0.25F;
+        // Плоскіший профіль як у Plains
+        this.rootHeight = 0.125F;
+        this.heightVariation = 0.05F;
 
         this.topBlock = Blocks.grass;
         this.fillerBlock = Blocks.dirt;
 
-        // Обнуляємо стандартні поверхневі декорації, щоб не дублювалися з нашими,
-        // але залишаємо super.decorate() увімкненим для руд, гравію та підземної генерації.
+        // Руди та підземна генерація лишаються через super.decorate()
         this.theBiomeDecorator.treesPerChunk = 0;
         this.theBiomeDecorator.grassPerChunk = 0;
         this.theBiomeDecorator.flowersPerChunk = 0;
@@ -66,18 +70,19 @@ public class BiomeGenMyForest extends BiomeGenBase {
         // 2. Висока трава
         spawnGrass(world, random, chunkX, z, this.customGrassTriesPerChunk);
 
-        // 3. Квіти: рідкі купки + поодинокі екземпляри
-        spawnFlowerPatches(world, random, chunkX, z, Blocks.red_flower, 0, 0.35F, 1, 5);
-        spawnFlowerPatches(world, random, chunkX, z, Blocks.yellow_flower, 0, 0.30F, 1, 4);
+        // 3. Дуже рідкі купки квітів і майже відсутні поодинокі
+        spawnFlowerPatches(world, random, chunkX, z, Blocks.red_flower, 0, 0.08F, 0.03F, 1, 4);
+        spawnFlowerPatches(world, random, chunkX, z, Blocks.yellow_flower, 0, 0.07F, 0.03F, 1, 3);
 
-        // 4. Свій акуратніший прохід дерев: тільки на траві, без сусідніх стовбурів впритул
-        spawnForestTrees(world, random, chunkX, z, this.customTreesPerChunk);
+        // 4. Надзвичайно рідкі поодинокі дерева
+        spawnSparseTrees(world, random, chunkX, z);
     }
 
     private void spawnFlowerPatches(World world, Random random, int chunkX, int z,
                                     Block flowerBlock, int meta,
-                                    float patchChance, int minCount, int maxCount) {
-        // Купки (кластери)
+                                    float patchChance, float singleChance,
+                                    int minCount, int maxCount) {
+        // Рідкі купки (кластери)
         if (random.nextFloat() < patchChance) {
             int centerX = chunkX + random.nextInt(16) + 8;
             int centerZ = z + random.nextInt(16) + 8;
@@ -97,8 +102,8 @@ public class BiomeGenMyForest extends BiomeGenBase {
             }
         }
 
-        // Рідкі поодинокі квіти
-        if (random.nextFloat() < 0.15F) {
+        // Дуже рідкі поодинокі квіти
+        if (random.nextFloat() < singleChance) {
             int x = chunkX + random.nextInt(16) + 8;
             int zz = z + random.nextInt(16) + 8;
             int y = world.getHeightValue(x, zz);
@@ -112,7 +117,12 @@ public class BiomeGenMyForest extends BiomeGenBase {
         }
     }
 
-    private void spawnForestTrees(World world, Random random, int chunkX, int z, int attempts) {
+    private void spawnSparseTrees(World world, Random random, int chunkX, int z) {
+        if (random.nextFloat() >= this.treeChunkChance) {
+            return;
+        }
+
+        int attempts = 1 + random.nextInt(this.maxTreesPerChunk);
         for (int i = 0; i < attempts; i++) {
             int x = chunkX + random.nextInt(16) + 8;
             int zz = z + random.nextInt(16) + 8;
@@ -122,8 +132,8 @@ public class BiomeGenMyForest extends BiomeGenBase {
             if (world.getBlock(x, y - 1, zz) != Blocks.grass) continue;
             if (!world.isAirBlock(x, y, zz)) continue;
 
-            // Не ставимо дерево впритул до іншого стовбура поруч
-            if (hasNearbyLog(world, x, y, zz, 2)) continue;
+            // Велика дистанція між стовбурами, щоб дерева не купчилися
+            if (hasNearbyLog(world, x, y, zz, 8)) continue;
 
             WorldGenerator treeGen = this.func_150567_a(random);
             treeGen.setScale(1.0D, 1.0D, 1.0D);

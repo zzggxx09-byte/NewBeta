@@ -31,7 +31,6 @@ public class NewBeta {
         ModBlocks.init();
         ModItems.init();
         ModBiomes.init();
-        
 
         WorldGenHandler worldGenHandler = new WorldGenHandler();
         MinecraftForge.TERRAIN_GEN_BUS.register(worldGenHandler);
@@ -69,10 +68,10 @@ public class NewBeta {
 
         ItemLifeVest.register();
         ItemBackpack.register();
+        ItemHeadphones.register();
         BackpackNetwork.init();
 
         ModRecipes.init();
-        
 
         MinecraftForge.EVENT_BUS.register(new ContentFilter());
 

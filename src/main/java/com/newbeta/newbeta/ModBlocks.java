@@ -8,6 +8,7 @@ public class ModBlocks {
     public static Block charredWood;
     public static Block fertileDirt;
     public static Block fertileGrass;
+    public static Block fertileWheat;
 
     public static void init() {
         charredWood = new BlockCharredWood();
@@ -18,5 +19,8 @@ public class ModBlocks {
 
         fertileGrass = new BlockFertileGrass();
         GameRegistry.registerBlock(fertileGrass, "fertile_grass");
+
+        fertileWheat = new BlockFertileWheat();
+        GameRegistry.registerBlock(fertileWheat, "fertile_wheat");
     }
 }

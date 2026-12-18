@@ -48,35 +48,61 @@ public class HeadphonesClient {
             "music", "record", "weather", "block", "hostile", "neutral", "player", "ambient"
     };
 
-    private static final Map<String, String> TRACK_TITLES = new LinkedHashMap<String, String>();
+    private static final Map<String, String> TRACK_DICTIONARY = new LinkedHashMap<String, String>();
     static {
-        TRACK_TITLES.put("sweden", "Sweden");
-        TRACK_TITLES.put("clark", "Clark");
-        TRACK_TITLES.put("mice_on_venus", "Mice on Venus");
-        TRACK_TITLES.put("subwoofer_lullaby", "Subwoofer Lullaby");
-        TRACK_TITLES.put("living_mice", "Living Mice");
-        TRACK_TITLES.put("haggstrom", "Haggstrom");
-        TRACK_TITLES.put("danny", "Danny");
-        TRACK_TITLES.put("key", "Key");
-        TRACK_TITLES.put("door", "Door");
-        TRACK_TITLES.put("dry_hands", "Dry Hands");
-        TRACK_TITLES.put("wet_hands", "Wet Hands");
-        TRACK_TITLES.put("mincraft", "Minecraft");
-        TRACK_TITLES.put("oxygene", "Oxygene");
-        TRACK_TITLES.put("equinoxe", "Equinoxe");
-        TRACK_TITLES.put("mice", "Mice on Venus");
-        TRACK_TITLES.put("moog_city", "Moog City");
-        TRACK_TITLES.put("mutation", "Mutation");
-        TRACK_TITLES.put("biome_fest", "Biome Fest");
-        TRACK_TITLES.put("blind_spots", "Blind Spots");
-        TRACK_TITLES.put("haunt_muskie", "Haunt Muskie");
-        TRACK_TITLES.put("aria_math", "Aria Math");
-        TRACK_TITLES.put("dreiton", "Dreiton");
-        TRACK_TITLES.put("taswell", "Taswell");
-        TRACK_TITLES.put("warmth", "Warmth");
-        TRACK_TITLES.put("floating_trees", "Floating Trees");
-        TRACK_TITLES.put("chris", "Chris");
-        TRACK_TITLES.put("clark_calm", "Clark");
+        // Умовні ключі / файли
+        TRACK_DICTIONARY.put("music1", "Minecraft");
+        TRACK_DICTIONARY.put("music2", "Sweden");
+        TRACK_DICTIONARY.put("music3", "Clark");
+        TRACK_DICTIONARY.put("music4", "Mice on Venus");
+        TRACK_DICTIONARY.put("music5", "Subwoofer Lullaby");
+        TRACK_DICTIONARY.put("music6", "Living Mice");
+
+        // Ванільні треки виживання та креативу (C418)
+        TRACK_DICTIONARY.put("calm1", "Minecraft");
+        TRACK_DICTIONARY.put("calm2", "Clark");
+        TRACK_DICTIONARY.put("calm3", "Sweden");
+        TRACK_DICTIONARY.put("hal1", "Subwoofer Lullaby");
+        TRACK_DICTIONARY.put("hal2", "Living Mice");
+        TRACK_DICTIONARY.put("hal3", "Haggstrom");
+        TRACK_DICTIONARY.put("hal4", "Danny");
+        TRACK_DICTIONARY.put("nuance1", "Key");
+        TRACK_DICTIONARY.put("nuance2", "Door");
+        TRACK_DICTIONARY.put("piano1", "Dry Hands");
+        TRACK_DICTIONARY.put("piano2", "Wet Hands");
+        TRACK_DICTIONARY.put("piano3", "Mice on Venus");
+        TRACK_DICTIONARY.put("sweden", "Sweden");
+        TRACK_DICTIONARY.put("clark", "Clark");
+        TRACK_DICTIONARY.put("mice_on_venus", "Mice on Venus");
+        TRACK_DICTIONARY.put("subwoofer_lullaby", "Subwoofer Lullaby");
+        TRACK_DICTIONARY.put("living_mice", "Living Mice");
+        TRACK_DICTIONARY.put("haggstrom", "Haggstrom");
+        TRACK_DICTIONARY.put("danny", "Danny");
+        TRACK_DICTIONARY.put("dry_hands", "Dry Hands");
+        TRACK_DICTIONARY.put("wet_hands", "Wet Hands");
+        TRACK_DICTIONARY.put("minecraft", "Minecraft");
+        TRACK_DICTIONARY.put("mincraft", "Minecraft");
+        TRACK_DICTIONARY.put("key", "Key");
+        TRACK_DICTIONARY.put("door", "Door");
+        TRACK_DICTIONARY.put("creative1", "Biome Fest");
+        TRACK_DICTIONARY.put("creative2", "Blind Spots");
+        TRACK_DICTIONARY.put("creative3", "Haunt Muskie");
+        TRACK_DICTIONARY.put("creative4", "Aria Math");
+        TRACK_DICTIONARY.put("creative5", "Dreiton");
+        TRACK_DICTIONARY.put("creative6", "Taswell");
+        TRACK_DICTIONARY.put("biome_fest", "Biome Fest");
+        TRACK_DICTIONARY.put("blind_spots", "Blind Spots");
+        TRACK_DICTIONARY.put("haunt_muskie", "Haunt Muskie");
+        TRACK_DICTIONARY.put("aria_math", "Aria Math");
+        TRACK_DICTIONARY.put("dreiton", "Dreiton");
+        TRACK_DICTIONARY.put("taswell", "Taswell");
+        TRACK_DICTIONARY.put("oxygene", "Oxygene");
+        TRACK_DICTIONARY.put("equinoxe", "Equinoxe");
+        TRACK_DICTIONARY.put("moog_city", "Moog City");
+        TRACK_DICTIONARY.put("mutation", "Mutation");
+        TRACK_DICTIONARY.put("warmth", "Warmth");
+        TRACK_DICTIONARY.put("floating_trees", "Floating Trees");
+        TRACK_DICTIONARY.put("chris", "Chris");
     }
 
     private final KeyBinding nextKey =
@@ -89,7 +115,10 @@ public class HeadphonesClient {
     private boolean ourPlay;
     private boolean checkedBackup;
     private ISound current;
+    private String currentEvent;
     private String currentTrackTitle;
+    private boolean titleResolved;
+    private int titleRetries;
     private int wait;
     private int failures;
     private boolean gaveUp;
@@ -133,6 +162,17 @@ public class HeadphonesClient {
 
         // Під час паузи не перемикаємо
         if (mc.currentScreen != null && mc.currentScreen.doesGuiPauseGame()) return;
+
+        // Ретрай визначення назви треку кілька тіків після старту
+        if (!titleResolved && titleRetries > 0 && current != null) {
+            titleRetries--;
+            String resolved = tryResolveKnownTitle(mc, current);
+            if (resolved != null) {
+                currentTrackTitle = resolved;
+                titleResolved = true;
+            }
+        }
+
         if (gaveUp) return;
         if (wait > 0) {
             wait--;
@@ -156,17 +196,21 @@ public class HeadphonesClient {
         }
     }
 
-    // Статичний напис знизу зліва, поки навушники надіті й трек активний
+    // Статичний напис знизу зліва, поки навушники надіті
     @SubscribeEvent
     public void onRenderOverlay(RenderGameOverlayEvent.Text event) {
-        if (!active || currentTrackTitle == null) return;
+        if (!active) return;
         if (event.type != RenderGameOverlayEvent.ElementType.TEXT) return;
 
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.gameSettings.showDebugInfo) return;
 
+        String label = currentTrackTitle != null
+                ? currentTrackTitle
+                : (gaveUp ? "Unavailable" : "Loading...");
+
         ScaledResolution sr = new ScaledResolution(mc, mc.displayWidth, mc.displayHeight);
-        String text = "Playing Now: \"" + currentTrackTitle + "\"";
+        String text = "Playing Now: \"" + label + "\"";
 
         int x = 6;
         int y = sr.getScaledHeight() - mc.fontRenderer.FONT_HEIGHT - 6;
@@ -187,11 +231,11 @@ public class HeadphonesClient {
 
     private void stop(Minecraft mc) {
         active = false;
+        current = null;
+        currentEvent = null;
         currentTrackTitle = null;
-        if (current != null) {
-            mc.getSoundHandler().stopSound(current);
-            current = null;
-        }
+        titleResolved = false;
+        titleRetries = 0;
         restoreVolumes(mc);
     }
 
@@ -208,40 +252,73 @@ public class HeadphonesClient {
         ourPlay = false;
 
         current = sound;
+        currentEvent = event;
+        titleResolved = false;
+        titleRetries = 30;
         wait = 10;
 
-        // Якщо звук взагалі не стартує, не мучимо гру нескінченними спробами
-        if (!mc.getSoundHandler().isSoundPlaying(sound)) {
+        String rawPath = tryExtractSoundPath(mc.getSoundHandler(), sound);
+        NewBeta.LOGGER.info("NewBeta audio raw=" + rawPath + " event=" + event);
+
+        boolean playing = mc.getSoundHandler().isSoundPlaying(sound);
+        if (!playing) {
             failures++;
-            currentTrackTitle = null;
+            currentTrackTitle = "music.game.creative".equals(event) ? "Creative Track" : "Minecraft Track";
             if (failures >= 6) {
                 gaveUp = true;
                 NewBeta.LOGGER.warn("NewBeta: навушники не змогли запустити музику (" + event + ")");
             }
         } else {
             failures = 0;
-            currentTrackTitle = resolveTrackTitle(mc, sound, event);
+            String known = tryResolveKnownTitle(mc, sound);
+            if (known != null) {
+                currentTrackTitle = known;
+                titleResolved = true;
+            } else {
+                currentTrackTitle = "music.game.creative".equals(event) ? "Creative Track" : "Minecraft Track";
+            }
         }
     }
 
-    private String resolveTrackTitle(Minecraft mc, ISound sound, String fallbackEvent) {
-        String rawPath = tryExtractSoundPath(mc.getSoundHandler(), sound);
-        if (rawPath != null) {
-            String lower = rawPath.toLowerCase();
-            for (Map.Entry<String, String> entry : TRACK_TITLES.entrySet()) {
-                if (lower.contains(entry.getKey())) {
+    private static String lookupTrackDictionary(String rawKeyOrPath, String fallback) {
+        if (rawKeyOrPath != null && !rawKeyOrPath.isEmpty()) {
+            String normalized = rawKeyOrPath.toLowerCase().replace('\\', '/');
+            int slash = normalized.lastIndexOf('/');
+            String file = slash >= 0 ? normalized.substring(slash + 1) : normalized;
+            int dot = file.lastIndexOf('.');
+            if (dot > 0) file = file.substring(0, dot);
+
+            // 1. Точний збіг по імені файлу/ключа
+            String exact = TRACK_DICTIONARY.get(file);
+            if (exact != null) return exact;
+
+            // 2. Збіг по входженню (наприклад, "music/game/sweden_1")
+            for (Map.Entry<String, String> entry : TRACK_DICTIONARY.entrySet()) {
+                if (file.contains(entry.getKey()) || normalized.contains(entry.getKey())) {
                     return entry.getValue();
                 }
             }
+        }
+        return fallback;
+    }
+
+    private String tryResolveKnownTitle(Minecraft mc, ISound sound) {
+        String rawPath = tryExtractSoundPath(mc.getSoundHandler(), sound);
+        String dictTitle = lookupTrackDictionary(rawPath, null);
+        if (dictTitle != null) {
+            return dictTitle;
+        }
+
+        if (rawPath != null && !rawPath.isEmpty()) {
             int slash = rawPath.lastIndexOf('/');
             String file = slash >= 0 ? rawPath.substring(slash + 1) : rawPath;
             int dot = file.lastIndexOf('.');
             if (dot > 0) file = file.substring(0, dot);
-            if (!file.isEmpty()) {
+            if (!file.isEmpty() && !"game".equals(file) && !"creative".equals(file)) {
                 return prettifyTitle(file);
             }
         }
-        return "music.game.creative".equals(fallbackEvent) ? "Creative Track" : "Minecraft Track";
+        return null;
     }
 
     private String tryExtractSoundPath(SoundHandler handler, ISound sound) {
@@ -267,7 +344,6 @@ public class HeadphonesClient {
             Object soundSystemSound = playingSounds.get(sound);
             if (soundSystemSound == null) return null;
 
-            // У SoundPoolEntry / SoundEventAccessorComposite інколи можна витягнути шлях ресурсу
             for (Field f : manager.getClass().getDeclaredFields()) {
                 if (Map.class.isAssignableFrom(f.getType()) && f != playingSoundsField) {
                     f.setAccessible(true);
@@ -283,7 +359,7 @@ public class HeadphonesClient {
                 }
             }
         } catch (Exception ignored) {
-            // фолбек нижче
+            // фолбек
         }
         return null;
     }

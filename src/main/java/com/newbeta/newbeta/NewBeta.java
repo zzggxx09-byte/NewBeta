@@ -30,9 +30,8 @@ public class NewBeta {
         ModConfig.init(event.getSuggestedConfigurationFile());
         ModBlocks.init();
         ModItems.init();
-        ItemLifeVest.register();
-        ItemBackpack.register();
         ModBiomes.init();
+        
 
         WorldGenHandler worldGenHandler = new WorldGenHandler();
         MinecraftForge.TERRAIN_GEN_BUS.register(worldGenHandler);
@@ -57,6 +56,7 @@ public class NewBeta {
             MinecraftForge.EVENT_BUS.register(new VanillaTextureOverride());
             CreativeTabCustomizer.applyIconChanges();
             MinecraftForge.EVENT_BUS.register(new CreativeTabCustomizer());
+            MinecraftForge.EVENT_BUS.register(new BackpackBackRenderHandler());
 
             PanoramaCaptureTool panoramaTool = new PanoramaCaptureTool();
             FMLCommonHandler.instance().bus().register(panoramaTool);
@@ -67,7 +67,12 @@ public class NewBeta {
             MinecraftForge.EVENT_BUS.register(new MenuCleaner());
         }
 
+        ItemLifeVest.register();
+        ItemBackpack.register();
+        BackpackNetwork.init();
+
         ModRecipes.init();
+        
 
         MinecraftForge.EVENT_BUS.register(new ContentFilter());
 
@@ -99,16 +104,19 @@ public class NewBeta {
         MinecraftForge.EVENT_BUS.register(new MobStats());
         MinecraftForge.EVENT_BUS.register(new InventoryHandler());
         MinecraftForge.EVENT_BUS.register(new RegenHandler());
-        MinecraftForge.EVENT_BUS.register(new FertileHandler());
         FMLCommonHandler.instance().bus().register(new FireHandler());
 
-        DarkWorldProvider.register();
+        BackpackHandler backpackHandler = new BackpackHandler();
+        MinecraftForge.EVENT_BUS.register(backpackHandler);
+        FMLCommonHandler.instance().bus().register(backpackHandler);
 
-        // Рюкзак
-        BackpackNetwork.init();
-        BackpackHandler backpacks = new BackpackHandler();
-        MinecraftForge.EVENT_BUS.register(backpacks);
-        FMLCommonHandler.instance().bus().register(backpacks);
+        LifeVestHandler lifeVestHandler = new LifeVestHandler();
+        MinecraftForge.EVENT_BUS.register(lifeVestHandler);
+
+        // Родюча земля: грядки не витоптуються
+        MinecraftForge.EVENT_BUS.register(new FertileHandler());
+
+        DarkWorldProvider.register();
 
         // Normal називається Standard
         LanguageRegistry.instance().addStringLocalization("options.difficulty.normal", "en_US", "Standard");

@@ -101,9 +101,6 @@ public class ContentFilter {
                 // TNT
                 Blocks.tnt,
 
-                // Furnace
-                Blocks.furnace,
-
                 // Rails
                 Blocks.activator_rail,
                 Blocks.detector_rail

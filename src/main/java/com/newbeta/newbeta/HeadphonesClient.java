@@ -10,7 +10,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Random;
@@ -38,12 +38,16 @@ public class HeadphonesClient {
             "music.game", "music.game", "music.game.creative"
     };
 
+    private static final String[] CATEGORY_NAMES = {
+            "music", "record", "weather", "block", "hostile", "neutral", "player", "ambient"
+    };
+
     private final KeyBinding nextKey =
             new KeyBinding("key.headphones_next", Keyboard.KEY_EQUALS, "key.categories.newbeta");
 
     private final Random random = new Random();
     private final Map<SoundCategory, Float> saved =
-            new EnumMap<SoundCategory, Float>(SoundCategory.class);
+            new LinkedHashMap<SoundCategory, Float>();
 
     private boolean active;
     private boolean ourPlay;
@@ -168,15 +172,17 @@ public class HeadphonesClient {
         GameSettings settings = mc.gameSettings;
         saved.clear();
 
-        for (SoundCategory category : SoundCategory.values()) {
-            if (category == SoundCategory.MASTER) continue;
+        for (String name : CATEGORY_NAMES) {
+            SoundCategory category = SoundCategory.func_147681_a(name);
+            if (category == null || category == SoundCategory.MASTER) continue;
             saved.put(category, settings.getSoundLevel(category));
         }
         writeBackup(mc);
 
-        for (SoundCategory category : saved.keySet()) {
-            settings.setSoundLevel(category,
-                    category == SoundCategory.MUSIC ? MUSIC_VOLUME : OTHER_VOLUME);
+        for (Map.Entry<SoundCategory, Float> e : saved.entrySet()) {
+            SoundCategory category = e.getKey();
+            float level = (category == SoundCategory.MUSIC) ? MUSIC_VOLUME : OTHER_VOLUME;
+            settings.setSoundLevel(category, level);
         }
     }
 
@@ -185,7 +191,10 @@ public class HeadphonesClient {
             mc.gameSettings.setSoundLevel(e.getKey(), e.getValue());
         }
         saved.clear();
-        backupFile(mc).delete();
+        File backup = backupFile(mc);
+        if (backup.exists()) {
+            backup.delete();
+        }
     }
 
     // ----- Резервна копія налаштувань (якщо гра закрилась у навушниках) -----
@@ -198,7 +207,7 @@ public class HeadphonesClient {
         try {
             Properties props = new Properties();
             for (Map.Entry<SoundCategory, Float> e : saved.entrySet()) {
-                props.setProperty(e.getKey().name(), String.valueOf(e.getValue()));
+                props.setProperty(e.getKey().getCategoryName(), String.valueOf(e.getValue()));
             }
             FileOutputStream out = new FileOutputStream(backupFile(mc));
             try {
@@ -224,8 +233,10 @@ public class HeadphonesClient {
                 in.close();
             }
             for (String key : props.stringPropertyNames()) {
-                mc.gameSettings.setSoundLevel(SoundCategory.valueOf(key),
-                        Float.parseFloat(props.getProperty(key)));
+                SoundCategory category = SoundCategory.func_147681_a(key);
+                if (category != null) {
+                    mc.gameSettings.setSoundLevel(category, Float.parseFloat(props.getProperty(key)));
+                }
             }
         } catch (Exception e) {
             NewBeta.LOGGER.warn("NewBeta: не вдалося відновити налаштування звуку", e);

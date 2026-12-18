@@ -10,15 +10,15 @@ import net.minecraftforge.event.terraingen.ChunkProviderEvent;
 public class BetaTerrain {
 
     // ===== Основа =====
-    private static final int SEA_LEVEL = 63;
+    private static final int SEA_LEVEL = 40;
     private static final double BASE_Y = 64.0;
     private static final double HEIGHT_SCALE = 25.0;
     private static final int SMOOTH_RADIUS = 8;
 
     // ===== Ручки хаосу =====
-    private static final double NOISE_STRENGTH = 1.0;   // сила 3D шуму (більше = божевільніше)
-    private static final double CALM_GRADIENT = 26.0;   // "спокійні" місця: менше = рівніше
-    private static final double WILD_GRADIENT = 80.0;   // додаток у "диких" місцях: більше = більше літаючого й ям
+    private static final double NOISE_STRENGTH = 1.5;   // сила 3D шуму (більше = божевільніше)
+    private static final double CALM_GRADIENT = 35.0;   // "спокійні" місця: менше = рівніше
+    private static final double WILD_GRADIENT = 99.0;   // додаток у "диких" місцях: більше = більше літаючого й ям
     private static final double OFFSET_AMP = 32.0;      // загальні підйоми/спади
 
     // Сітка: щільність 3D шуму рахується в точках, між ними згладжується

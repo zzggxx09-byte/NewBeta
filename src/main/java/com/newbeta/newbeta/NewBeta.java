@@ -30,6 +30,8 @@ public class NewBeta {
         ModConfig.init(event.getSuggestedConfigurationFile());
         ModBlocks.init();
         ModItems.init();
+        ItemLifeVest.register();
+        ItemBackpack.register();
         ModBiomes.init();
 
         WorldGenHandler worldGenHandler = new WorldGenHandler();

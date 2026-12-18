@@ -13,57 +13,39 @@ public class BetaTerrain {
     private static final int SEA_LEVEL = 63;
     private static final double BASE_Y = 64.0;
     private static final double HEIGHT_SCALE = 25.0;
-    private static final double VARIATION_SCALE = 45.0;
-    private static final double BROAD_AMPLITUDE = 6.0;
     private static final int SMOOTH_RADIUS = 8;
 
-    // ===== Вертикальність (гори, долини, пропасті) =====
-    private static final double MOUNTAIN_HEIGHT = 95.0; // макс. додаткова висота гір
-    private static final double VALLEY_DEPTH = 24.0;    // наскільки глибокі долини
-    private static final double CHASM_WIDTH = 0.05;     // ширина пропастей (більше = ширші й частіші)
-    private static final int CHASM_FLOOR = 8;           // дно пропасті
+    // ===== Ручки хаосу =====
+    private static final double NOISE_STRENGTH = 1.0;   // сила 3D шуму (більше = божевільніше)
+    private static final double CALM_GRADIENT = 26.0;   // "спокійні" місця: менше = рівніше
+    private static final double WILD_GRADIENT = 80.0;   // додаток у "диких" місцях: більше = більше літаючого й ям
+    private static final double OFFSET_AMP = 32.0;      // загальні підйоми/спади
 
-    // ===== Літаючі острови =====
-    private static final double ISLAND_THRESHOLD = 0.5;   // більше = островів менше
-    private static final double ISLAND_BASE_Y = 150.0;    // середня висота островів
-    private static final double ISLAND_Y_RANGE = 25.0;    // розкид висоти
-    private static final double ISLAND_BOTTOM_DEPTH = 32.0; // як глибоко звисає низ острова
-    private static final double ISLAND_TOP_BUMP = 7.0;    // горбистість верху
+    // Сітка: щільність 3D шуму рахується в точках, між ними згладжується
+    private static final int CELL_XZ = 2;
+    private static final int CELL_Y = 4;
 
     private long seedUsed = Long.MIN_VALUE;
-    private PerlinNoise hillNoise;
-    private PerlinNoise roughNoise;
-    private PerlinNoise broadNoise;
-    private PerlinNoise overhangNoise;
-    private PerlinNoise mountNoise;
-    private PerlinNoise ridgeNoise;
-    private PerlinNoise chasmNoise;
-    private PerlinNoise islandNoise;
-    private PerlinNoise islandYNoise;
-    private PerlinNoise islandTopNoise;
-    private PerlinNoise islandBottomNoise;
+    private PerlinNoise noiseA;
+    private PerlinNoise noiseB;
+    private PerlinNoise offsetNoise;
+    private PerlinNoise chaosNoise;
 
     private void initNoise(long seed) {
-        if (seed == seedUsed && hillNoise != null) return;
+        if (seed == seedUsed && noiseA != null) return;
         seedUsed = seed;
-        hillNoise = new PerlinNoise(seed ^ 0x1A2B3C4DL);
-        roughNoise = new PerlinNoise(seed ^ 0x5E6F7A8BL);
-        broadNoise = new PerlinNoise(seed ^ 0x9C0D1E2FL);
-        overhangNoise = new PerlinNoise(seed ^ 0x3A4B5C6DL);
-        mountNoise = new PerlinNoise(seed ^ 0x11223344L);
-        ridgeNoise = new PerlinNoise(seed ^ 0x55667788L);
-        chasmNoise = new PerlinNoise(seed ^ 0x99AABBCCL);
-        islandNoise = new PerlinNoise(seed ^ 0x0F1E2D3CL);
-        islandYNoise = new PerlinNoise(seed ^ 0x4B5A6978L);
-        islandTopNoise = new PerlinNoise(seed ^ 0x13572468L);
-        islandBottomNoise = new PerlinNoise(seed ^ 0x2468ACE0L);
+        noiseA = new PerlinNoise(seed ^ 0x1A2B3C4DL);
+        noiseB = new PerlinNoise(seed ^ 0x5E6F7A8BL);
+        offsetNoise = new PerlinNoise(seed ^ 0x9C0D1E2FL);
+        chaosNoise = new PerlinNoise(seed ^ 0x3A4B5C6DL);
+    }
+
+    private static double clamp(double v, double min, double max) {
+        return v < min ? min : (v > max ? max : v);
     }
 
     private static double fbm2(PerlinNoise n, double x, double z, int octaves) {
-        double sum = 0.0;
-        double amp = 1.0;
-        double freq = 1.0;
-        double norm = 0.0;
+        double sum = 0.0, amp = 1.0, freq = 1.0, norm = 0.0;
         for (int i = 0; i < octaves; i++) {
             sum += n.noise2(x * freq, z * freq) * amp;
             norm += amp;
@@ -73,8 +55,12 @@ public class BetaTerrain {
         return clamp(sum / norm * 1.8, -1.0, 1.0);
     }
 
-    private static double clamp(double v, double min, double max) {
-        return v < min ? min : (v > max ? max : v);
+    // Щільний 3D шум: три розміри деталей, всі невеликі
+    private double shape(double x, double y, double z) {
+        double big = noiseA.noise(x / 40.0, y / 24.0, z / 40.0);
+        double mid = noiseA.noise(x / 19.0 + 31.7, y / 11.0 + 17.3, z / 19.0 + 5.1);
+        double small = noiseB.noise(x / 9.0 + 7.3, y / 5.5 + 2.9, z / 9.0 + 13.1);
+        return clamp((big * 0.55 + mid * 0.30 + small * 0.15) * 1.6, -1.0, 1.0);
     }
 
     @SubscribeEvent
@@ -89,19 +75,25 @@ public class BetaTerrain {
         int baseZ = event.chunkZ * 16;
         int height = blocks.length / 256;
 
+        int nx = 16 / CELL_XZ + 1;   // 9
+        int ny = height / CELL_Y + 1; // 65
+
         int R = SMOOTH_RADIUS;
-        int size = 16 + 2 * R;
+        int size = 17 + 2 * R;
         BiomeGenBase[] biomes = world.getWorldChunkManager().loadBlockGeneratorData(null, baseX - R, baseZ - R, size, size);
 
-        for (int lx = 0; lx < 16; lx++) {
-            for (int lz = 0; lz < 16; lz++) {
+        double[] baseArr = new double[nx * nx];
+        double[] gradArr = new double[nx * nx];
+
+        // 1. Для кожної точки сітки: базова висота і "дикість"
+        for (int gx = 0; gx < nx; gx++) {
+            for (int gz = 0; gz < nx; gz++) {
+                int lx = gx * CELL_XZ;
+                int lz = gz * CELL_XZ;
                 int x = baseX + lx;
                 int z = baseZ + lz;
 
-                // 1. Згладжена висота біомів
-                double sumR = 0.0;
-                double sumV = 0.0;
-                double sumW = 0.0;
+                double sumR = 0.0, sumV = 0.0, sumW = 0.0;
                 for (int dx = -R; dx <= R; dx += 2) {
                     for (int dz = -R; dz <= R; dz += 2) {
                         BiomeGenBase b = biomes[(lz + R + dz) * size + (lx + R + dx)];
@@ -115,88 +107,73 @@ public class BetaTerrain {
                 double variation = sumV / sumW;
                 BiomeGenBase center = biomes[(lz + R) * size + (lx + R)];
 
-                // 2. Базовий рельєф
-                double hills = fbm2(hillNoise, x / 46.0, z / 46.0, 5);
-                double rough = 0.6 + 0.8 * (fbm2(roughNoise, x / 220.0, z / 220.0, 3) * 0.5 + 0.5);
-                double broad = fbm2(broadNoise, x / 384.0, z / 384.0, 2) * BROAD_AMPLITUDE;
-                if (root < 0.0) broad *= 0.4;
+                double offset = fbm2(offsetNoise, x / 110.0, z / 110.0, 3) * OFFSET_AMP;
+                double base = BASE_Y + root * HEIGHT_SCALE + offset;
+                if (root < 0.0) base = BASE_Y + root * HEIGHT_SCALE + offset * 0.3;
 
-                double surface = BASE_Y + root * HEIGHT_SCALE
-                        + hills * variation * VARIATION_SCALE * rough
-                        + broad;
+                double chaos = fbm2(chaosNoise, x / 180.0, z / 180.0, 2) * 0.5 + 0.5;
+                double grad = CALM_GRADIENT + chaos * chaos * WILD_GRADIENT + variation * 40.0;
+                if (root < 0.0) grad *= 0.65;
 
-                // 3. Великі гори і глибокі долини (тільки на суші)
-                double land = clamp((root + 0.2) / 0.3, 0.0, 1.0);
-                double mask = fbm2(mountNoise, x / 280.0, z / 280.0, 3);
-                double vertical = 0.0;
-                if (mask > 0.1) {
-                    double t = (mask - 0.1) / 0.9;
-                    double ridge = 1.0 - Math.abs(fbm2(ridgeNoise, x / 80.0, z / 80.0, 4));
-                    ridge = ridge * ridge;
-                    vertical = t * t * MOUNTAIN_HEIGHT * (0.35 + 0.65 * ridge);
-                } else if (mask < -0.25) {
-                    double t = (-mask - 0.25) / 0.75;
-                    vertical = -t * VALLEY_DEPTH;
-                }
-                surface += vertical * land;
-
-                // 4. Річки
                 if (center.biomeID == 7 || center.biomeID == 11) {
-                    surface = Math.min(surface, SEA_LEVEL - 4 + hills * 1.5);
+                    base = Math.min(base, SEA_LEVEL - 4);
+                    grad = Math.min(grad, 22.0);
                 }
 
-                // 5. Пропасті (вузькі глибокі розломи)
-                boolean chasm = false;
-                double c = Math.abs(fbm2(chasmNoise, x / 140.0, z / 140.0, 2));
-                if (c < CHASM_WIDTH && land > 0.5 && surface > SEA_LEVEL + 4) {
-                    double k = 1.0 - c / CHASM_WIDTH;
-                    k = k * k * (3.0 - 2.0 * k);
-                    surface = surface * (1.0 - k) + CHASM_FLOOR * k;
-                    chasm = k > 0.15;
-                }
+                baseArr[gx * nx + gz] = base;
+                gradArr[gx * nx + gz] = clamp(grad, 18.0, 140.0);
+            }
+        }
 
-                // 6. Літаючі острови
-                int islandBottom = 0;
-                int islandTop = -1;
-                double islandVal = fbm2(islandNoise, x / 110.0, z / 110.0, 3);
-                if (islandVal > ISLAND_THRESHOLD) {
-                    double d = clamp((islandVal - ISLAND_THRESHOLD) / (1.0 - ISLAND_THRESHOLD), 0.0, 1.0);
-                    double d2 = Math.sqrt(d);
-                    double cy = ISLAND_BASE_Y + fbm2(islandYNoise, x / 260.0, z / 260.0, 2) * ISLAND_Y_RANGE;
-                    double topBump = (fbm2(islandTopNoise, x / 24.0, z / 24.0, 3) * 0.5 + 0.5) * ISLAND_TOP_BUMP;
-                    double bumpy = fbm2(islandBottomNoise, x / 16.0, z / 16.0, 3) * 0.5 + 0.5;
-                    double top = cy + d2 * (2.0 + topBump);
-                    double bottom = cy - (0.3 * d2 + 0.7 * d) * ISLAND_BOTTOM_DEPTH * (0.4 + 0.9 * bumpy);
-                    islandBottom = (int) Math.ceil(bottom);
-                    islandTop = (int) Math.floor(top);
+        // 2. Щільність у точках сітки: > 0 це камінь
+        double[] dens = new double[nx * nx * ny];
+        for (int gx = 0; gx < nx; gx++) {
+            for (int gz = 0; gz < nx; gz++) {
+                int x = baseX + gx * CELL_XZ;
+                int z = baseZ + gz * CELL_XZ;
+                double base = baseArr[gx * nx + gz];
+                double grad = gradArr[gx * nx + gz];
+                for (int gy = 0; gy < ny; gy++) {
+                    int y = gy * CELL_Y;
+                    double d = shape(x, y, z) * NOISE_STRENGTH
+                            + (base - y) / grad
+                            + Math.max(0, 10 - y) * 0.25; // дно світу не провалюється наскрізь
+                    dens[(gx * nx + gz) * ny + gy] = d;
                 }
+            }
+        }
 
-                // 7. Невеликі навіси біля поверхні
-                double overhang = 1.5 + variation * 8.0;
-                double window = overhang * 1.3 + 1.0;
-                int lo = (int) Math.floor(surface - window);
-                int hi = (int) Math.ceil(surface + window);
+        // 3. Заповнення блоків із плавною інтерполяцією між точками
+        for (int lx = 0; lx < 16; lx++) {
+            int gx = lx / CELL_XZ;
+            double fx = (lx % CELL_XZ) / (double) CELL_XZ;
+            for (int lz = 0; lz < 16; lz++) {
+                int gz = lz / CELL_XZ;
+                double fz = (lz % CELL_XZ) / (double) CELL_XZ;
+
+                int i00 = (gx * nx + gz) * ny;
+                int i01 = (gx * nx + gz + 1) * ny;
+                int i10 = ((gx + 1) * nx + gz) * ny;
+                int i11 = ((gx + 1) * nx + gz + 1) * ny;
 
                 int col = (lx * 16 + lz) * height;
 
                 for (int y = 0; y < height; y++) {
-                    boolean solid;
-                    if (y < lo) {
-                        solid = true;
-                    } else if (y > hi) {
-                        solid = false;
-                    } else {
-                        double n3 = overhangNoise.noise(x / 28.0, y / 20.0, z / 28.0) * 0.7
-                                  + overhangNoise.noise(x / 14.0, y / 10.0, z / 14.0) * 0.3;
-                        n3 = clamp(n3 * 1.6, -1.0, 1.0);
-                        solid = y < surface + n3 * overhang;
-                    }
+                    int gy = y / CELL_Y;
+                    double fy = (y % CELL_Y) / (double) CELL_Y;
 
-                    if (!solid && y >= islandBottom && y <= islandTop) solid = true;
+                    double a = dens[i00 + gy] + (dens[i00 + gy + 1] - dens[i00 + gy]) * fy;
+                    double b = dens[i01 + gy] + (dens[i01 + gy + 1] - dens[i01 + gy]) * fy;
+                    double c = dens[i10 + gy] + (dens[i10 + gy + 1] - dens[i10 + gy]) * fy;
+                    double e = dens[i11 + gy] + (dens[i11 + gy + 1] - dens[i11 + gy]) * fy;
 
-                    if (solid) {
+                    double ab = a + (b - a) * fz;
+                    double ce = c + (e - c) * fz;
+                    double d = ab + (ce - ab) * fx;
+
+                    if (d > 0.0) {
                         blocks[col + y] = Blocks.stone;
-                    } else if (y <= SEA_LEVEL && !chasm) {
+                    } else if (y <= SEA_LEVEL) {
                         blocks[col + y] = Blocks.water;
                     } else {
                         blocks[col + y] = null;

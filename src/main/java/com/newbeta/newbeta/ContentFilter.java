@@ -1,4 +1,3 @@
-
 package com.newbeta.newbeta;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -20,6 +19,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemFood;
+import net.minecraft.item.ItemHoe;
 import net.minecraft.item.ItemSeeds;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.CraftingManager;
@@ -143,7 +143,7 @@ public class ContentFilter {
                 Items.potionitem,
                 Items.enchanted_book,
 
-                                // Leather armor
+                // Leather armor
                 Items.leather_helmet,
                 Items.leather_chestplate,
                 Items.leather_leggings,
@@ -172,7 +172,6 @@ public class ContentFilter {
                 Items.diamond_chestplate,
                 Items.diamond_leggings,
                 Items.diamond_boots,
-            
 
                 // New items
 
@@ -417,6 +416,25 @@ public class ContentFilter {
     }
 
     // ==========================================
+    // 7. HOE FILTER
+    // ==========================================
+
+    private static void addHoeItems() {
+
+        Iterator it = Item.itemRegistry.iterator();
+
+        while (it.hasNext()) {
+
+            Object o = it.next();
+
+            if (o instanceof ItemHoe) {
+
+                wholeItems.add((Item) o);
+            }
+        }
+    }
+
+    // ==========================================
     // MAIN LOGIC
     // ==========================================
 
@@ -482,6 +500,8 @@ public class ContentFilter {
         }
 
         variants();
+
+        addHoeItems();
 
         if (!ModConfig.foodEnabled) {
 

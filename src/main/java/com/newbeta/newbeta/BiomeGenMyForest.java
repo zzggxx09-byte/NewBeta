@@ -16,6 +16,9 @@ import net.minecraft.world.gen.feature.WorldGenerator;
 
 public class BiomeGenMyForest extends BiomeGenBase {
 
+    private final int customTreesPerChunk = 7;
+    private final int customGrassTriesPerChunk = 8;
+
     public BiomeGenMyForest(int id) {
         super(id);
 
@@ -31,9 +34,10 @@ public class BiomeGenMyForest extends BiomeGenBase {
         this.topBlock = Blocks.grass;
         this.fillerBlock = Blocks.dirt;
 
-        // Дерева і трава: підкручуй ці числа під око
-        this.theBiomeDecorator.treesPerChunk = 7;
-        this.theBiomeDecorator.grassPerChunk = 2;
+        // Обнуляємо стандартні поверхневі декорації, щоб не дублювалися з нашими,
+        // але залишаємо super.decorate() увімкненим для руд, гравію та підземної генерації.
+        this.theBiomeDecorator.treesPerChunk = 0;
+        this.theBiomeDecorator.grassPerChunk = 0;
         this.theBiomeDecorator.flowersPerChunk = 0;
 
         // Сухопутні тварини
@@ -56,13 +60,56 @@ public class BiomeGenMyForest extends BiomeGenBase {
 
     @Override
     public void decorate(World world, Random random, int chunkX, int z) {
-        // 1. Спершу ставимо траву та квіти (без стандартного зайвого квіткового спаму)
-        spawnGrass(world, random, chunkX, z, this.theBiomeDecorator.grassPerChunk * 4);
-        spawnSingleFlower(world, random, chunkX, z, Blocks.red_flower, 0, 2);
-        spawnSingleFlower(world, random, chunkX, z, Blocks.yellow_flower, 0, 2);
+        // 1. Стандартна генерація: руди в печерах, гравій, бруд, глина тощо
+        super.decorate(world, random, chunkX, z);
 
-        // 2. Свій акуратніший прохід дерев: тільки на траві, без сусідніх стовбурів впритул
-        spawnForestTrees(world, random, chunkX, z, this.theBiomeDecorator.treesPerChunk);
+        // 2. Висока трава
+        spawnGrass(world, random, chunkX, z, this.customGrassTriesPerChunk);
+
+        // 3. Квіти: рідкі купки + поодинокі екземпляри
+        spawnFlowerPatches(world, random, chunkX, z, Blocks.red_flower, 0, 0.35F, 1, 5);
+        spawnFlowerPatches(world, random, chunkX, z, Blocks.yellow_flower, 0, 0.30F, 1, 4);
+
+        // 4. Свій акуратніший прохід дерев: тільки на траві, без сусідніх стовбурів впритул
+        spawnForestTrees(world, random, chunkX, z, this.customTreesPerChunk);
+    }
+
+    private void spawnFlowerPatches(World world, Random random, int chunkX, int z,
+                                    Block flowerBlock, int meta,
+                                    float patchChance, int minCount, int maxCount) {
+        // Купки (кластери)
+        if (random.nextFloat() < patchChance) {
+            int centerX = chunkX + random.nextInt(16) + 8;
+            int centerZ = z + random.nextInt(16) + 8;
+            int count = minCount + random.nextInt(Math.max(1, maxCount - minCount + 1));
+
+            for (int i = 0; i < count; i++) {
+                int x = centerX + random.nextInt(5) - 2;
+                int zz = centerZ + random.nextInt(5) - 2;
+                int y = world.getHeightValue(x, zz);
+
+                if (y > 0 && y < 255
+                        && world.getBlock(x, y - 1, zz) == Blocks.grass
+                        && world.isAirBlock(x, y, zz)
+                        && flowerBlock.canBlockStay(world, x, y, zz)) {
+                    world.setBlock(x, y, zz, flowerBlock, meta, 2);
+                }
+            }
+        }
+
+        // Рідкі поодинокі квіти
+        if (random.nextFloat() < 0.15F) {
+            int x = chunkX + random.nextInt(16) + 8;
+            int zz = z + random.nextInt(16) + 8;
+            int y = world.getHeightValue(x, zz);
+
+            if (y > 0 && y < 255
+                    && world.getBlock(x, y - 1, zz) == Blocks.grass
+                    && world.isAirBlock(x, y, zz)
+                    && flowerBlock.canBlockStay(world, x, y, zz)) {
+                world.setBlock(x, y, zz, flowerBlock, meta, 2);
+            }
+        }
     }
 
     private void spawnForestTrees(World world, Random random, int chunkX, int z, int attempts) {
@@ -110,22 +157,6 @@ public class BiomeGenMyForest extends BiomeGenBase {
                     && world.getBlock(x, y - 1, zz) == Blocks.grass
                     && world.isAirBlock(x, y, zz)) {
                 world.setBlock(x, y, zz, Blocks.tallgrass, 1, 2);
-            }
-        }
-    }
-
-    private void spawnSingleFlower(World world, Random random, int chunkX, int z,
-                                   Block flowerBlock, int meta, int triesPerChunk) {
-        for (int i = 0; i < triesPerChunk; i++) {
-            int x = chunkX + random.nextInt(16) + 8;
-            int zz = z + random.nextInt(16) + 8;
-            int y = world.getHeightValue(x, zz);
-
-            if (y > 0 && y < 255
-                    && world.getBlock(x, y - 1, zz) == Blocks.grass
-                    && world.isAirBlock(x, y, zz)
-                    && flowerBlock.canBlockStay(world, x, y, zz)) {
-                world.setBlock(x, y, zz, flowerBlock, meta, 2);
             }
         }
     }

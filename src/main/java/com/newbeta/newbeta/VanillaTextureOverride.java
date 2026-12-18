@@ -3,6 +3,7 @@ package com.newbeta.newbeta;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockFlower;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -23,6 +24,9 @@ public class VanillaTextureOverride {
     public void onTextureStitchPre(TextureStitchEvent.Pre event) {
         if (event.map.getTextureType() == 0) {
             icons.put("poppy", event.map.registerIcon(NewBeta.MODID + ":poppy"));
+            icons.put("blue_orchid", event.map.registerIcon(NewBeta.MODID + ":blue_orchid"));
+            icons.put("cobblestone", event.map.registerIcon(NewBeta.MODID + ":cobblestone"));
+            icons.put("gravel", event.map.registerIcon(NewBeta.MODID + ":gravel"));
         } else if (event.map.getTextureType() == 1) {
             icons.put("wooden_axe", event.map.registerIcon(NewBeta.MODID + ":wooden_axe"));
             icons.put("wooden_hoe", event.map.registerIcon(NewBeta.MODID + ":wooden_hoe"));
@@ -36,10 +40,10 @@ public class VanillaTextureOverride {
     @SubscribeEvent
     public void onTextureStitchPost(TextureStitchEvent.Post event) {
         if (event.map.getTextureType() == 0) {
-            IIcon poppyIcon = icons.get("poppy");
-            if (poppyIcon != null) {
-                replacePoppyIcon(poppyIcon);
-            }
+            replaceFlowerIcon(Blocks.red_flower, 0, icons.get("poppy"));
+            replaceFlowerIcon(Blocks.red_flower, 1, icons.get("blue_orchid")); // Blue Orchid
+            applyBlockIcon(Blocks.cobblestone, icons.get("cobblestone"));
+            applyBlockIcon(Blocks.gravel, icons.get("gravel"));
         } else if (event.map.getTextureType() == 1) {
             applyItemIcon(Items.wooden_axe, icons.get("wooden_axe"));
             applyItemIcon(Items.wooden_hoe, icons.get("wooden_hoe"));
@@ -50,16 +54,43 @@ public class VanillaTextureOverride {
     }
 
     @SideOnly(Side.CLIENT)
-    private void replacePoppyIcon(IIcon poppyIcon) {
-        BlockFlower redFlower = Blocks.red_flower;
+    private void replaceFlowerIcon(BlockFlower flowerBlock, int index, IIcon newIcon) {
+        if (flowerBlock == null || newIcon == null) {
+            return;
+        }
         for (Field field : BlockFlower.class.getDeclaredFields()) {
             if (field.getType() == IIcon[].class) {
                 try {
                     field.setAccessible(true);
-                    IIcon[] arr = (IIcon[]) field.get(redFlower);
-                    if (arr != null && arr.length > 0) {
-                        arr[0] = poppyIcon;
+                    IIcon[] arr = (IIcon[]) field.get(flowerBlock);
+                    if (arr != null && index >= 0 && index < arr.length) {
+                        arr[index] = newIcon;
                     }
+                } catch (Exception ignored) {
+                }
+            }
+        }
+    }
+
+    @SideOnly(Side.CLIENT)
+    private void applyBlockIcon(Block block, IIcon newIcon) {
+        if (block == null || newIcon == null) {
+            return;
+        }
+        for (Field field : Block.class.getDeclaredFields()) {
+            if (field.getType() == IIcon.class) {
+                try {
+                    field.setAccessible(true);
+                    field.set(block, newIcon);
+                } catch (Exception ignored) {
+                }
+            }
+        }
+        for (Field field : block.getClass().getDeclaredFields()) {
+            if (field.getType() == IIcon.class) {
+                try {
+                    field.setAccessible(true);
+                    field.set(block, newIcon);
                 } catch (Exception ignored) {
                 }
             }

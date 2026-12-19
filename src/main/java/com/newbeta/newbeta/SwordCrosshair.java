@@ -19,43 +19,50 @@ import org.lwjgl.opengl.GL11;
 @SideOnly(Side.CLIENT)
 public class SwordCrosshair {
 
-    private static final ResourceLocation TEXTURE =
+    private static final ResourceLocation READY_TEXTURE =
             new ResourceLocation("newbeta", "textures/gui/sword_crosshair.png");
+    private static final ResourceLocation COOLDOWN_TEXTURE =
+            new ResourceLocation("newbeta", "textures/gui/sword_cooldown_crosshair.png");
 
-    private static final int SIZE = 16;              // розмір на екрані
-    private static final double SWORD_REACH = 2.0D;  // як у SwordCooldown
+    private static final int SIZE = 16;
+    private static final double SWORD_REACH = 2.0D;
 
     @SubscribeEvent
     public void onCrosshair(RenderGameOverlayEvent.Pre event) {
         if (event.type != RenderGameOverlayEvent.ElementType.CROSSHAIRS) return;
 
         Minecraft mc = Minecraft.getMinecraft();
-        if (!canHit(mc)) return;
+        EntityPlayer player = mc.thePlayer;
+        if (player == null) return;
 
-        event.setCanceled(true); // ховаємо звичайний приціл
+        ItemStack held = player.getCurrentEquippedItem();
+        if (held == null || !(held.getItem() instanceof ItemSword)) return;
+
+        ResourceLocation textureToDraw;
+        if (SwordCooldown.onCooldown(player)) {
+            textureToDraw = COOLDOWN_TEXTURE;
+        } else if (canHit(mc, player)) {
+            textureToDraw = READY_TEXTURE;
+        } else {
+            return;
+        }
+
+        event.setCanceled(true);
 
         int x = (event.resolution.getScaledWidth() - SIZE) / 2;
         int y = (event.resolution.getScaledHeight() - SIZE) / 2;
 
-        mc.getTextureManager().bindTexture(TEXTURE);
+        mc.getTextureManager().bindTexture(textureToDraw);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         Gui.func_146110_a(x, y, 0.0F, 0.0F, SIZE, SIZE, SIZE, SIZE);
         GL11.glDisable(GL11.GL_BLEND);
 
-        // повертаємо стандартну текстуру для решти HUD
         mc.getTextureManager().bindTexture(Gui.icons);
     }
 
-    private static boolean canHit(Minecraft mc) {
-        EntityPlayer player = mc.thePlayer;
-        if (player == null) return false;
-
-        ItemStack held = player.getCurrentEquippedItem();
-        if (held == null || !(held.getItem() instanceof ItemSword)) return false;
-        if (SwordCooldown.onCooldown(player)) return false;
-
+    private static boolean canHit(Minecraft mc, EntityPlayer player) {
         MovingObjectPosition hit = mc.objectMouseOver;
         if (hit == null
                 || hit.typeOfHit != MovingObjectPosition.MovingObjectType.ENTITY) {

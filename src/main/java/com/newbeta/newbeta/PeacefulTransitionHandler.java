@@ -17,6 +17,7 @@ import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
+import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
 import java.lang.reflect.Field;
@@ -27,66 +28,44 @@ import java.util.List;
 public class PeacefulTransitionHandler {
 
     private static final long DURATION_MS = 180_000L; // 3 хвилини
-    private static final int DIFFICULTY_ID = GameSettings.Options.DIFFICULTY.ordinal();
-
     private static final ResourceLocation PEACEFUL_HEARTS =
             new ResourceLocation(NewBeta.MODID, "textures/gui/peaceful_hearts.png");
 
     private static boolean pending = false;
     private static long endTimeMs = 0L;
+    private static boolean prevMouseDown = false;
 
     @SubscribeEvent
-    public void onActionPerformed(GuiScreenEvent.ActionPerformedEvent.Pre event) {
+    public void onDrawScreenPost(GuiScreenEvent.DrawScreenEvent.Post event) {
         if (!(event.gui instanceof GuiOptions)) return;
-        if (!(event.button instanceof GuiOptionButton)) return;
-
-        GuiOptionButton btn = (GuiOptionButton) event.button;
-        if (btn.returnEnumOptions() != GameSettings.Options.DIFFICULTY) return;
 
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.theWorld == null || mc.thePlayer == null) return;
         if (mc.theWorld.getWorldInfo().isHardcoreModeEnabled()) return;
 
-        if (pending) {
-            event.setCanceled(true);
-            return;
-        }
+        GuiButton diffBtn = findDifficultyButton((GuiOptions) event.gui);
+        if (diffBtn == null) return;
 
-        int currentId = mc.gameSettings.difficulty.getDifficultyId();
-        int nextId = (currentId + 1) % 4;
-
-        if (EnumDifficulty.getDifficultyEnum(nextId) == EnumDifficulty.PEACEFUL) {
-            pending = true;
-            endTimeMs = System.currentTimeMillis() + DURATION_MS;
-
-            btn.enabled = false;
-            btn.displayString = "Peaceful in 3:00";
-            event.setCanceled(true);
-        }
-    }
-
-    @SubscribeEvent
-    public void onDrawScreenPost(GuiScreenEvent.DrawScreenEvent.Post event) {
-        if (!pending || !(event.gui instanceof GuiOptions)) return;
-
-        long remaining = Math.max(0L, endTimeMs - System.currentTimeMillis());
-        long totalSec = (remaining + 999L) / 1000L;
-        String formatted = String.format("Peaceful in %d:%02d", totalSec / 60L, totalSec % 60L);
-
-        for (Object obj : getButtonList(event.gui)) {
-            if (obj instanceof GuiOptionButton) {
-                GuiOptionButton btn = (GuiOptionButton) obj;
-                if (btn.returnEnumOptions() == GameSettings.Options.DIFFICULTY || btn.id == DIFFICULTY_ID) {
-                    btn.enabled = false;
-                    btn.displayString = formatted;
-                }
-            } else if (obj instanceof GuiButton) {
-                GuiButton btn = (GuiButton) obj;
-                if (btn.id == DIFFICULTY_ID) {
-                    btn.enabled = false;
-                    btn.displayString = formatted;
-                }
+        // Обробка кліку по кнопці Difficulty (надійніше за ActionPerformedEvent.Pre у частині 1.7.10)
+        boolean mouseDown = Mouse.isButtonDown(0);
+        if (mouseDown && !prevMouseDown && isMouseOver(diffBtn, event.mouseX, event.mouseY)) {
+            if (pending) {
+                prevMouseDown = mouseDown;
+                return;
             }
+            if (mc.gameSettings.difficulty != EnumDifficulty.PEACEFUL) {
+                pending = true;
+                endTimeMs = System.currentTimeMillis() + DURATION_MS;
+                NewBeta.LOGGER.info("[PeacefulTransition] Started 3:00 timer");
+            }
+        }
+        prevMouseDown = mouseDown;
+
+        if (pending) {
+            long remaining = Math.max(0L, endTimeMs - System.currentTimeMillis());
+            long totalSec = (remaining + 999L) / 1000L;
+            diffBtn.enabled = false;
+            diffBtn.displayString = String.format("Peaceful in %d:%02d", totalSec / 60L, totalSec % 60L);
         }
     }
 
@@ -125,6 +104,7 @@ public class PeacefulTransitionHandler {
         if (mc.thePlayer != null) {
             mc.thePlayer.addChatMessage(new ChatComponentText("Game difficulty changed to peaceful"));
         }
+        NewBeta.LOGGER.info("[PeacefulTransition] Difficulty changed to PEACEFUL");
     }
 
     @SubscribeEvent
@@ -137,6 +117,30 @@ public class PeacefulTransitionHandler {
 
         mc.getTextureManager().bindTexture(PEACEFUL_HEARTS);
         GL11.glColor4f(1F, 1F, 1F, 1F);
+    }
+
+    private GuiButton findDifficultyButton(GuiOptions gui) {
+        for (Object obj : getButtonList(gui)) {
+            if (obj instanceof GuiOptionButton) {
+                GuiOptionButton btn = (GuiOptionButton) obj;
+                if (btn.returnEnumOptions() == GameSettings.Options.DIFFICULTY) {
+                    return btn;
+                }
+            } else if (obj instanceof GuiButton) {
+                GuiButton btn = (GuiButton) obj;
+                if (btn.id == GameSettings.Options.DIFFICULTY.ordinal()) {
+                    return btn;
+                }
+            }
+        }
+        return null;
+    }
+
+    private boolean isMouseOver(GuiButton btn, int mouseX, int mouseY) {
+        return mouseX >= btn.xPosition
+                && mouseY >= btn.yPosition
+                && mouseX < btn.xPosition + btn.width
+                && mouseY < btn.yPosition + btn.height;
     }
 
     @SuppressWarnings("unchecked")

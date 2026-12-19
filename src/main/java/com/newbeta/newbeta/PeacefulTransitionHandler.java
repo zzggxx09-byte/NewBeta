@@ -12,19 +12,24 @@ import net.minecraft.client.gui.GuiOptions;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.world.EnumDifficulty;
+import net.minecraft.world.WorldServer;
 import net.minecraft.server.integrated.IntegratedServer;
 
 import net.minecraftforge.client.event.GuiScreenEvent;
+
+import java.lang.reflect.Field;
+import java.util.Collections;
+import java.util.List;
 
 @SideOnly(Side.CLIENT)
 public class PeacefulTransitionHandler {
 
     private static final long DURATION = 180000L;
 
+    private static final String BUTTON_TEXT = "Peaceful in ";
+
     private static boolean pending = false;
     private static long endTime = 0L;
-
-    private static final String BUTTON_TEXT = "Peaceful in ";
 
     // Перехоплення кнопки складності
     @SubscribeEvent
@@ -32,7 +37,8 @@ public class PeacefulTransitionHandler {
 
         if (!(event.gui instanceof GuiOptions)) return;
 
-        if (event.button.id != GameSettings.Options.DIFFICULTY.returnEnumOrdinal()) {
+        if (event.button.id !=
+                GameSettings.Options.DIFFICULTY.returnEnumOrdinal()) {
             return;
         }
 
@@ -47,14 +53,14 @@ public class PeacefulTransitionHandler {
             return;
         }
 
-        // Перевіряємо, чи наступний режим буде Peaceful
-        int nextId = (mc.gameSettings.difficulty.getDifficultyId() + 1) & 3;
+        int nextId =
+                (mc.gameSettings.difficulty.getDifficultyId() + 1) & 3;
 
-        if (EnumDifficulty.getDifficultyEnum(nextId) != EnumDifficulty.PEACEFUL) {
+        if (EnumDifficulty.getDifficultyEnum(nextId)
+                != EnumDifficulty.PEACEFUL) {
             return;
         }
 
-        // Працюємо тільки в одиночному світі
         if (mc.getIntegratedServer() == null) return;
 
         pending = true;
@@ -66,13 +72,11 @@ public class PeacefulTransitionHandler {
         event.setCanceled(true);
     }
 
-    // Оновлення тексту кнопки
+    // Оновлення напису кнопки
     @SubscribeEvent
     public void onDraw(GuiScreenEvent.DrawScreenEvent.Pre event) {
 
         if (!pending || !(event.gui instanceof GuiOptions)) return;
-
-        Minecraft mc = Minecraft.getMinecraft();
 
         long remaining = endTime - System.currentTimeMillis();
 
@@ -81,35 +85,60 @@ public class PeacefulTransitionHandler {
         long seconds = (remaining + 999L) / 1000L;
 
         String time = String.format(
-            "%d:%02d",
-            seconds / 60,
-            seconds % 60
+                "%d:%02d",
+                seconds / 60,
+                seconds % 60
         );
 
-        for (Object obj : event.gui.buttonList) {
+        GuiOptions gui = (GuiOptions) event.gui;
+
+        for (Object obj : getButtons(gui)) {
 
             if (!(obj instanceof GuiButton)) continue;
 
             GuiButton button = (GuiButton) obj;
 
-            if (button.id == GameSettings.Options.DIFFICULTY.returnEnumOrdinal()) {
+            if (button.id ==
+                    GameSettings.Options.DIFFICULTY.returnEnumOrdinal()) {
+
                 button.enabled = false;
                 button.displayString = BUTTON_TEXT + time;
             }
         }
     }
 
-    // Таймер
+    // Доступ до списку кнопок
+    private List getButtons(GuiOptions gui) {
+
+        try {
+            Field field =
+                    net.minecraft.client.gui.GuiScreen.class
+                            .getDeclaredField("buttonList");
+
+            field.setAccessible(true);
+
+            return (List) field.get(gui);
+
+        } catch (Exception e) {
+
+            NewBeta.LOGGER.error(
+                    "Cannot access difficulty button", e
+            );
+
+            return Collections.emptyList();
+        }
+    }
+
+    // Таймер та зміна складності
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
 
         if (event.phase != TickEvent.Phase.END) return;
-
         if (!pending) return;
 
         Minecraft mc = Minecraft.getMinecraft();
 
-        // Вихід зі світу скидає таймер
+        // Скидання при виході зі світу
         if (mc.theWorld == null || mc.thePlayer == null) {
             reset();
             return;
@@ -124,22 +153,28 @@ public class PeacefulTransitionHandler {
             return;
         }
 
-        // Змінюємо складність на сервері
-        server.setDifficultyForAllWorlds(EnumDifficulty.PEACEFUL);
+        // Зміна складності серверних світів
+        WorldServer[] worlds = server.worldServers;
 
-        // Синхронізуємо клієнт
+        for (WorldServer world : worlds) {
+
+            if (world != null) {
+                world.difficultySetting = EnumDifficulty.PEACEFUL;
+            }
+        }
+
+        // Синхронізація клієнта
         mc.gameSettings.difficulty = EnumDifficulty.PEACEFUL;
 
-        mc.theWorld.getWorldInfo().setDifficulty(EnumDifficulty.PEACEFUL);
         mc.theWorld.difficultySetting = EnumDifficulty.PEACEFUL;
 
         mc.gameSettings.saveOptions();
 
-        // Повідомлення в чат
+        // Повідомлення
         mc.thePlayer.addChatMessage(
-            new ChatComponentText(
-                "Game difficulty changed to peaceful"
-            )
+                new ChatComponentText(
+                        "Game difficulty changed to peaceful"
+                )
         );
 
         reset();

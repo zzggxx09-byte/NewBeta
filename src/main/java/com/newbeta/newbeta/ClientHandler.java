@@ -16,7 +16,7 @@ import org.lwjgl.opengl.GL11;
 @SideOnly(Side.CLIENT)
 public class ClientHandler extends Gui {
 
-    private static final float SCALE = 1.15F; // розмір іконок
+    private static final float SCALE = 1.25F; // розмір іконок
     private static final int PER_ROW = 4;    // сердець у ряду
     private static final int BUBBLES = 4;    // кількість бульбашок
 

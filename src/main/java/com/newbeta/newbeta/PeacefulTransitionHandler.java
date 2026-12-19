@@ -46,6 +46,7 @@ public class PeacefulTransitionHandler {
     private static boolean pending = false;
     private static long remainingTicks = 0L;
     private static boolean lockedByUs = false;
+    private static EnumDifficulty lastDifficulty = null;
 
     private boolean isGamePaused(Minecraft mc) {
         if (mc.isGamePaused()) {
@@ -76,6 +77,9 @@ public class PeacefulTransitionHandler {
         if (!(event.gui instanceof GuiOptions) || !isDifficultyButton(event.button)) return;
 
         Minecraft mc = Minecraft.getMinecraft();
+        NewBeta.LOGGER.info("[PeacefulTransition] click on difficulty button, current="
+                + mc.gameSettings.difficulty + ", integrated=" + mc.isIntegratedServerRunning());
+
         if (mc.theWorld == null || mc.thePlayer == null) return;
         if (!mc.isIntegratedServerRunning()) return;
         if (mc.theWorld.getWorldInfo().isHardcoreModeEnabled()) return;
@@ -124,7 +128,25 @@ public class PeacefulTransitionHandler {
         if (mc.theWorld == null || mc.thePlayer == null) {
             pending = false;
             remainingTicks = 0L;
+            lastDifficulty = null;
             return;
+        }
+
+        // Запасний шлях: якщо складність все ж стала Peaceful без таймера,
+        // повертаємо попередню і запускаємо відлік
+        if (mc.isIntegratedServerRunning() && mc.gameSettings != null
+                && !mc.theWorld.getWorldInfo().isHardcoreModeEnabled()) {
+            EnumDifficulty cur = mc.gameSettings.difficulty;
+            if (!pending && lastDifficulty != null
+                    && lastDifficulty != EnumDifficulty.PEACEFUL
+                    && cur == EnumDifficulty.PEACEFUL) {
+                mc.gameSettings.difficulty = lastDifficulty;
+                cur = lastDifficulty;
+                pending = true;
+                remainingTicks = DURATION_TICKS;
+                NewBeta.LOGGER.info("[PeacefulTransition] Started 3:00 tick timer (fallback)");
+            }
+            lastDifficulty = cur;
         }
 
         // Тримаємо клієнтський світ у відповідності з налаштуванням (одиночна гра)
@@ -143,6 +165,7 @@ public class PeacefulTransitionHandler {
 
         applyPeaceful(mc);
         pending = false;
+        lastDifficulty = EnumDifficulty.PEACEFUL;
     }
 
     private void applyPeaceful(Minecraft mc) {

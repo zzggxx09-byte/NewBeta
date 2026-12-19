@@ -1,0 +1,164 @@
+{
+  "headphones.calm1": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "minecraft:music/game/calm1",
+        "stream": true
+      }
+    ]
+  },
+  "headphones.calm2": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "minecraft:music/game/calm2",
+        "stream": true
+      }
+    ]
+  },
+  "headphones.calm3": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "minecraft:music/game/calm3",
+        "stream": true
+      }
+    ]
+  },
+  "headphones.hal1": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "minecraft:music/game/hal1",
+        "stream": true
+      }
+    ]
+  },
+  "headphones.hal2": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "minecraft:music/game/hal2",
+        "stream": true
+      }
+    ]
+  },
+  "headphones.hal3": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "minecraft:music/game/hal3",
+        "stream": true
+      }
+    ]
+  },
+  "headphones.hal4": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "minecraft:music/game/hal4",
+        "stream": true
+      }
+    ]
+  },
+  "headphones.nuance1": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "minecraft:music/game/nuance1",
+        "stream": true
+      }
+    ]
+  },
+  "headphones.nuance2": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "minecraft:music/game/nuance2",
+        "stream": true
+      }
+    ]
+  },
+  "headphones.piano1": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "minecraft:music/game/piano1",
+        "stream": true
+      }
+    ]
+  },
+  "headphones.piano2": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "minecraft:music/game/piano2",
+        "stream": true
+      }
+    ]
+  },
+  "headphones.piano3": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "minecraft:music/game/piano3",
+        "stream": true
+      }
+    ]
+  },
+  "headphones.creative1": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "minecraft:music/game/creative/creative1",
+        "stream": true
+      }
+    ]
+  },
+  "headphones.creative2": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "minecraft:music/game/creative/creative2",
+        "stream": true
+      }
+    ]
+  },
+  "headphones.creative3": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "minecraft:music/game/creative/creative3",
+        "stream": true
+      }
+    ]
+  },
+  "headphones.creative4": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "minecraft:music/game/creative/creative4",
+        "stream": true
+      }
+    ]
+  },
+  "headphones.creative5": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "minecraft:music/game/creative/creative5",
+        "stream": true
+      }
+    ]
+  },
+  "headphones.creative6": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "minecraft:music/game/creative/creative6",
+        "stream": true
+      }
+    ]
+  }
+}

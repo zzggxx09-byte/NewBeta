@@ -11,7 +11,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.util.ArrayList;
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -57,7 +57,7 @@ public class HeadphonesClient {
 
     private final Random random = new Random();
     private final Map<SoundCategory, Float> saved =
-            new EnumMap<SoundCategory, Float>(SoundCategory.class);
+            new LinkedHashMap<SoundCategory, Float>();
     private final boolean[] broken = new boolean[TRACKS.length];
 
     private boolean active;
@@ -256,8 +256,10 @@ public class HeadphonesClient {
     private void writeBackup(Minecraft mc) {
         try {
             Properties props = new Properties();
-            for (Map.Entry<SoundCategory, Float> e : saved.entrySet()) {
-                props.setProperty(e.getKey().name(), String.valueOf(e.getValue()));
+            SoundCategory[] all = SoundCategory.values();
+            for (int i = 0; i < all.length; i++) {
+                Float value = saved.get(all[i]);
+                if (value != null) props.setProperty(String.valueOf(i), String.valueOf(value));
             }
             FileOutputStream out = new FileOutputStream(backupFile(mc));
             try {
@@ -282,9 +284,13 @@ public class HeadphonesClient {
             } finally {
                 in.close();
             }
+            SoundCategory[] all = SoundCategory.values();
             for (String key : props.stringPropertyNames()) {
-                mc.gameSettings.setSoundLevel(SoundCategory.valueOf(key),
-                        Float.parseFloat(props.getProperty(key)));
+                int index = Integer.parseInt(key);
+                if (index >= 0 && index < all.length) {
+                    mc.gameSettings.setSoundLevel(all[index],
+                            Float.parseFloat(props.getProperty(key)));
+                }
             }
         } catch (Exception e) {
             NewBeta.LOGGER.warn("NewBeta: не вдалося відновити налаштування звуку", e);

@@ -56,11 +56,10 @@ public class NewBeta {
             CreativeTabCustomizer.applyIconChanges();
             MinecraftForge.EVENT_BUS.register(new CreativeTabCustomizer());
             MinecraftForge.EVENT_BUS.register(new BackpackBackRenderHandler());
-            PeacefulTransitionHandler peacefulHandler =
-        new PeacefulTransitionHandler();
-
+            PeacefulTransitionHandler peacefulHandler = new PeacefulTransitionHandler();
 MinecraftForge.EVENT_BUS.register(peacefulHandler);
 FMLCommonHandler.instance().bus().register(peacefulHandler);
+            
 
             PanoramaCaptureTool panoramaTool = new PanoramaCaptureTool();
             FMLCommonHandler.instance().bus().register(panoramaTool);

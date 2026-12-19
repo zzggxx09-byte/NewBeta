@@ -1,3 +1,4 @@
+
 package com.newbeta.newbeta;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -208,93 +209,57 @@ public class ContentFilter {
 
     private static void variants() {
 
-        // Wooden planks
-        // 0 Oak
-        // 1 Spruce
-        // 2 Birch
-        // 3 Jungle
-        // 4 Acacia
-        // 5 Dark Oak
-
         variant(
                 Item.getItemFromBlock(Blocks.planks),
                 1, 2, 3, 4, 5
         );
 
-        // Wooden slabs
         variant(
                 Item.getItemFromBlock(Blocks.wooden_slab),
                 1, 2, 3, 4, 5
         );
-
-        // Saplings
-        // 3 Jungle
-        // 4 Acacia
-        // 5 Dark Oak
 
         variant(
                 Item.getItemFromBlock(Blocks.sapling),
                 3, 4, 5
         );
 
-        // Leaves
-        // Jungle
-
         variant(
                 Item.getItemFromBlock(Blocks.leaves),
                 3
         );
-
-        // Leaves2
-        // 0 Acacia
-        // 1 Dark Oak
 
         variant(
                 Item.getItemFromBlock(Blocks.leaves2),
                 0, 1
         );
 
-        // Logs
-        // 3 Jungle
-
         variant(
                 Item.getItemFromBlock(Blocks.log),
                 3
         );
-
-        // Logs2
-        // 0 Acacia
-        // 1 Dark Oak
 
         variant(
                 Item.getItemFromBlock(Blocks.log2),
                 0, 1
         );
 
-        // Stone slabs
-        // 6 Nether Brick
-        // 7 Quartz
-
         variant(
                 Item.getItemFromBlock(Blocks.stone_slab),
                 6, 7
         );
 
-        // Double stone slabs
         variant(
                 Item.getItemFromBlock(Blocks.double_stone_slab),
                 6
         );
 
         // Red flowers
-        // Keep only poppy
-
         variant(
                 Item.getItemFromBlock(Blocks.red_flower),
                 2, 3, 4, 5, 6, 7, 8
         );
 
-        // Mossy cobblestone wall
         variant(
                 Item.getItemFromBlock(Blocks.cobblestone_wall),
                 1
@@ -310,45 +275,30 @@ public class ContentFilter {
         variant(Items.spawn_egg, MOB_EGG_IDS);
 
         // Red Sand
-        // 1 = Red Sand
-
         variant(
                 Item.getItemFromBlock(Blocks.sand),
                 1
         );
 
         // Podzol
-        // 2 = Podzol
-
         variant(
                 Item.getItemFromBlock(Blocks.dirt),
                 2
         );
 
         // Stone Brick
-        // 0 = Normal
-        // 1 = Mossy
-        // 2 = Cracked
-        // 3 = Chiseled
-
         variant(
                 Item.getItemFromBlock(Blocks.stonebrick),
                 1, 2, 3
         );
 
         // Sandstone
-        // 0 = Normal
-        // 1 = Chiseled
-        // 2 = Smooth
-
         variant(
                 Item.getItemFromBlock(Blocks.sandstone),
                 1, 2
         );
 
         // Cocoa Beans
-        // Dye metadata 3
-
         variant(Items.dye, 3);
     }
 
@@ -390,35 +340,30 @@ public class ContentFilter {
     // 6. FOOD FILTER
     // ==========================================
 
-    // ==========================================
-// 6. FOOD FILTER
-// ==========================================
+    private static void addFoodItems() {
 
-private static void addFoodItems() {
+        Iterator it = Item.itemRegistry.iterator();
 
-    Iterator it = Item.itemRegistry.iterator();
+        while (it.hasNext()) {
 
-    while (it.hasNext()) {
+            Object o = it.next();
 
-        Object o = it.next();
+            // Remove all food except Wheat
+            if (o instanceof ItemFood && o != Items.wheat) {
 
-        if (o instanceof ItemFood) {
+                wholeItems.add((Item) o);
+            }
 
-            if (o != Items.wheat) {
+            // Remove all seeds except Wheat Seeds
+            if (o instanceof ItemSeeds && o != Items.wheat_seeds) {
+
                 wholeItems.add((Item) o);
             }
         }
 
-        if (o instanceof ItemSeeds) {
-
-            if (o != Items.wheat_seeds) {
-                wholeItems.add((Item) o);
-            }
-        }
+        // Remove cake
+        wholeItems.add(Items.cake);
     }
-
-    wholeItems.add(Items.cake);
-}
 
     // ==========================================
     // 7. HOE FILTER
@@ -508,10 +453,8 @@ private static void addFoodItems() {
 
         addHoeItems();
 
-        if (!ModConfig.foodEnabled) {
-
-            addFoodItems();
-        }
+        // Food filter is now always active
+        addFoodItems();
     }
 
     // ==========================================
@@ -669,7 +612,6 @@ private static void addFoodItems() {
     public void onEntityJoin(EntityJoinWorldEvent event) {
 
         // Remove XP orbs
-
         if (event.entity instanceof EntityXPOrb) {
 
             event.setCanceled(true);
@@ -677,10 +619,8 @@ private static void addFoodItems() {
             return;
         }
 
-        // Disable fishing when food is disabled
-
-        if (!ModConfig.foodEnabled &&
-                event.entity instanceof EntityFishHook) {
+        // Disable fishing
+        if (event.entity instanceof EntityFishHook) {
 
             event.setCanceled(true);
 
@@ -688,7 +628,6 @@ private static void addFoodItems() {
         }
 
         // Remove hidden item drops
-
         if (event.entity instanceof EntityItem) {
 
             ItemStack stack =
@@ -703,7 +642,6 @@ private static void addFoodItems() {
         }
 
         // Remove selected mobs
-
         String name =
                 EntityList.getEntityString(event.entity);
 

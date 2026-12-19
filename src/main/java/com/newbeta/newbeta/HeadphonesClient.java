@@ -71,7 +71,13 @@ public class HeadphonesClient {
     private int wait;
     private int age;
 
+    private static boolean created;
+
     public void init() {
+        // Захист від подвійної реєстрації: інакше музика накладається
+        if (created) return;
+        created = true;
+
         ClientRegistry.registerKeyBinding(nextKey);
         FMLCommonHandler.instance().bus().register(this);
         MinecraftForge.EVENT_BUS.register(this);
@@ -119,8 +125,8 @@ public class HeadphonesClient {
 
         // Трек закінчився: одразу наступний
         if (current == null || !mc.getSoundHandler().isSoundPlaying(current)) {
-            // Замовк занадто швидко: файлу немає, більше його не беремо
-            if (current != null && age < 100 && currentIndex >= 0) {
+            // Замовк за перші секунди: файлу немає, більше його не беремо
+            if (current != null && age < 400 && currentIndex >= 0) {
                 broken[currentIndex] = true;
             }
             playNext(mc);
@@ -159,6 +165,7 @@ public class HeadphonesClient {
 
         applyVolumes(mc);
         stopVanillaMusic(mc);
+        mc.getSoundHandler().stopSounds(); // обриваємо все, що вже грало
         playNext(mc);
     }
 
@@ -193,32 +200,27 @@ public class HeadphonesClient {
     private void playNext(Minecraft mc) {
         stopCurrent(mc);
 
-        for (int attempt = 0; attempt < 4; attempt++) {
-            int index = pickTrack();
-            if (index < 0) {
-                gaveUp = true;
-                NewBeta.LOGGER.warn("NewBeta: навушники не знайшли жодного треку");
-                return;
-            }
-
-            ISound sound = PositionedSoundRecord.func_147673_a(
-                    new ResourceLocation(DOMAIN, "headphones." + TRACKS[index][0]));
-
-            ourPlay = true;
-            mc.getSoundHandler().playSound(sound);
-            ourPlay = false;
-
-            if (mc.getSoundHandler().isSoundPlaying(sound)) {
-                current = sound;
-                currentIndex = index;
-                lastIndex = index;
-                title = TRACKS[index][1];
-                age = 0;
-                wait = 10;
-                return;
-            }
-            broken[index] = true;
+        int index = pickTrack();
+        if (index < 0) {
+            gaveUp = true;
+            NewBeta.LOGGER.warn("NewBeta: навушники не знайшли жодного треку");
+            return;
         }
+
+        ISound sound = PositionedSoundRecord.func_147673_a(
+                new ResourceLocation(DOMAIN, "headphones." + TRACKS[index][0]));
+
+        ourPlay = true;
+        mc.getSoundHandler().playSound(sound);
+        ourPlay = false;
+
+        // Звук стартує не одразу, тому одразу не перевіряємо, а даємо кілька секунд
+        current = sound;
+        currentIndex = index;
+        lastIndex = index;
+        title = TRACKS[index][1];
+        age = 0;
+        wait = 60;
     }
 
     // ----- Гучність -----

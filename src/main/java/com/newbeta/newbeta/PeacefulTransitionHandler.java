@@ -1,5 +1,6 @@
 package com.newbeta.newbeta;
 
+import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.Side;
@@ -30,7 +31,7 @@ import java.util.List;
 @SideOnly(Side.CLIENT)
 public class PeacefulTransitionHandler {
 
-    private static final long DURATION_TICKS = 20L * 60L * 3L; // 3 хвилини (3600 тіків)
+    private static final long DURATION_TICKS = 20L * 60L; // 1 хвилина (1200 тіків)
 
     private static final ResourceLocation TEX_HEART_FULL =
             new ResourceLocation(NewBeta.MODID, "textures/gui/heart_full.png");
@@ -50,6 +51,13 @@ public class PeacefulTransitionHandler {
         return mc.isIntegratedServerRunning() && mc.currentScreen instanceof GuiIngameMenu;
     }
 
+    private boolean isPeacefulActive(Minecraft mc) {
+        if (mc.gameSettings != null && mc.gameSettings.difficulty == EnumDifficulty.PEACEFUL) {
+            return true;
+        }
+        return mc.theWorld != null && mc.theWorld.difficultySetting == EnumDifficulty.PEACEFUL;
+    }
+
     @SubscribeEvent
     public void onDrawScreenPost(GuiScreenEvent.DrawScreenEvent.Post event) {
         if (!(event.gui instanceof GuiOptions)) return;
@@ -63,7 +71,7 @@ public class PeacefulTransitionHandler {
 
         boolean mouseDown = Mouse.isButtonDown(0);
         if (mouseDown && !prevMouseDown && isMouseOver(diffBtn, event.mouseX, event.mouseY)) {
-            if (!pending && mc.gameSettings.difficulty != EnumDifficulty.PEACEFUL) {
+            if (!pending && !isPeacefulActive(mc)) {
                 pending = true;
                 remainingTicks = DURATION_TICKS;
                 NewBeta.LOGGER.info("[PeacefulTransition] Started 3:00 tick timer");
@@ -118,22 +126,36 @@ public class PeacefulTransitionHandler {
 
         if (mc.thePlayer != null) {
             mc.thePlayer.addChatMessage(new ChatComponentText("Game difficulty changed to peaceful"));
+            // Звук XP при переході в мирний режим
+            mc.thePlayer.playSound("random.levelup", 1.0F, 1.0F);
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onRenderOverlayPre(RenderGameOverlayEvent.Pre event) {
         if (event.type != RenderGameOverlayEvent.ElementType.HEALTH) return;
 
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.theWorld == null || mc.thePlayer == null) return;
-        if (mc.theWorld.difficultySetting != EnumDifficulty.PEACEFUL) return;
+        if (!isPeacefulActive(mc)) return;
 
         event.setCanceled(true);
+        drawPeacefulHearts(mc, event.resolution.getScaledWidth(), event.resolution.getScaledHeight());
+    }
 
-        int width = event.resolution.getScaledWidth();
-        int height = event.resolution.getScaledHeight();
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onRenderOverlayPost(RenderGameOverlayEvent.Post event) {
+        if (event.type != RenderGameOverlayEvent.ElementType.HEALTH) return;
 
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.theWorld == null || mc.thePlayer == null) return;
+        if (!isPeacefulActive(mc)) return;
+
+        // Страховка, якщо інший мод (наприклад BetaHealth) перемалював серця поверх
+        drawPeacefulHearts(mc, event.resolution.getScaledWidth(), event.resolution.getScaledHeight());
+    }
+
+    private void drawPeacefulHearts(Minecraft mc, int width, int height) {
         int left = width / 2 - 91;
         int top = height - 39;
 
@@ -143,8 +165,10 @@ public class PeacefulTransitionHandler {
         int fullHearts = (int) Math.floor(hp / 2.0F);
         boolean hasHalf = (hp - fullHearts * 2.0F) >= 1.0F;
 
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT);
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GL11.glDisable(GL11.GL_ALPHA_TEST);
         GL11.glColor4f(1F, 1F, 1F, 1F);
 
         for (int i = 0; i < totalHearts; i++) {
@@ -162,7 +186,7 @@ public class PeacefulTransitionHandler {
             }
         }
 
-        GL11.glDisable(GL11.GL_BLEND);
+        GL11.glPopAttrib();
         mc.getTextureManager().bindTexture(Gui.icons);
     }
 

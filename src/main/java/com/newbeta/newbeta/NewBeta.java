@@ -109,6 +109,7 @@ FMLCommonHandler.instance().bus().register(peacefulHandler);
         MinecraftForge.EVENT_BUS.register(new RegenHandler());
         FMLCommonHandler.instance().bus().register(new FireHandler());
         MinecraftForge.EVENT_BUS.register(new AnimalFeedHandler());
+        MobInvulnHandler.register();
 
         BackpackHandler backpackHandler = new BackpackHandler();
         MinecraftForge.EVENT_BUS.register(backpackHandler);

@@ -37,7 +37,7 @@ import org.lwjgl.input.Keyboard;
 public class HeadphonesClient {
 
     private static final float MUSIC_VOLUME = 1.0F;  // музика
-    private static final float OTHER_VOLUME = 0.1F;  // усі інші звуки
+    private static final float OTHER_VOLUME = 0.05F; // усі інші звуки
 
     // Події з assets/newbeta_music/sounds.json: { назва події, назва треку }
     private static final String DOMAIN = "newbeta_music";

@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiOptionButton;
 import net.minecraft.client.gui.GuiOptions;
+import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.util.ChatComponentText;
@@ -28,8 +29,6 @@ public class PeacefulTransitionHandler {
     private static final long DURATION_MS = 180_000L; // 3 хвилини
     private static final int DIFFICULTY_ID = GameSettings.Options.DIFFICULTY.ordinal();
 
-    // Поклади свою текстуру сердець у:
-    // src/main/resources/assets/newbeta/textures/gui/peaceful_hearts.png
     private static final ResourceLocation PEACEFUL_HEARTS =
             new ResourceLocation(NewBeta.MODID, "textures/gui/peaceful_hearts.png");
 
@@ -48,13 +47,11 @@ public class PeacefulTransitionHandler {
         if (mc.theWorld == null || mc.thePlayer == null) return;
         if (mc.theWorld.getWorldInfo().isHardcoreModeEnabled()) return;
 
-        // Якщо таймер уже йде — не даємо натискати
         if (pending) {
             event.setCanceled(true);
             return;
         }
 
-        // У 1.7.10 порядок складностей: 0=PEACEFUL, 1=EASY, 2=NORMAL, 3=HARD
         int currentId = mc.gameSettings.difficulty.getDifficultyId();
         int nextId = (currentId + 1) % 4;
 
@@ -130,7 +127,6 @@ public class PeacefulTransitionHandler {
         }
     }
 
-    // Заміна текстури сердець у мирному режимі (спрощений оверлей поверх стандартного)
     @SubscribeEvent
     public void onRenderOverlayPre(RenderGameOverlayEvent.Pre event) {
         if (event.type != RenderGameOverlayEvent.ElementType.HEALTH) return;
@@ -139,22 +135,19 @@ public class PeacefulTransitionHandler {
         if (mc.theWorld == null || mc.thePlayer == null) return;
         if (mc.theWorld.difficultySetting != EnumDifficulty.PEACEFUL) return;
 
-        // Якщо хочеш повністю кастомну сітку сердець — заміни стандартний рендер через event.setCanceled(true)
-        // і намалюй іконки з PEACEFUL_HEARTS за поточним HP гравця.
         mc.getTextureManager().bindTexture(PEACEFUL_HEARTS);
         GL11.glColor4f(1F, 1F, 1F, 1F);
     }
 
     @SuppressWarnings("unchecked")
-    private List<Object> getButtonList(GuiOptions gui) {
+    private List<Object> getButtonList(GuiScreen gui) {
         try {
-            Field f = net.minecraft.client.gui.GuiScreen.class.getDeclaredField("buttonList");
+            Field f = GuiScreen.class.getDeclaredField("buttonList");
             f.setAccessible(true);
             return (List<Object>) f.get(gui);
         } catch (Exception ignored) {
             try {
-                // MCP/SRG ім'я у скомпільованому клієнті 1.7.10
-                Field f = net.minecraft.client.gui.GuiScreen.class.getDeclaredField("field_146292_n");
+                Field f = GuiScreen.class.getDeclaredField("field_146292_n");
                 f.setAccessible(true);
                 return (List<Object>) f.get(gui);
             } catch (Exception e) {

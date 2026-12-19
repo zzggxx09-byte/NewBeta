@@ -32,10 +32,6 @@ public class PeacefulTransitionHandler {
 
     private static final long DURATION_TICKS = 20L * 60L * 3L; // 3 хвилини (3600 тіків)
 
-    // Окремі текстури 9x9:
-    // src/main/resources/assets/newbeta/textures/gui/heart_full.png
-    // src/main/resources/assets/newbeta/textures/gui/heart_half.png
-    // src/main/resources/assets/newbeta/textures/gui/heart_empty.png
     private static final ResourceLocation TEX_HEART_FULL =
             new ResourceLocation(NewBeta.MODID, "textures/gui/heart_full.png");
     private static final ResourceLocation TEX_HEART_HALF =
@@ -48,11 +44,10 @@ public class PeacefulTransitionHandler {
     private static boolean prevMouseDown = false;
 
     private boolean isGamePaused(Minecraft mc) {
-        if (mc.isIntegratedServerRunning() && mc.currentScreen instanceof GuiIngameMenu) {
+        if (mc.isGamePaused()) {
             return true;
         }
-        IntegratedServer srv = mc.getIntegratedServer();
-        return srv != null && srv.getServerPaused();
+        return mc.isIntegratedServerRunning() && mc.currentScreen instanceof GuiIngameMenu;
     }
 
     @SubscribeEvent
@@ -94,7 +89,6 @@ public class PeacefulTransitionHandler {
             return;
         }
 
-        // На паузі не відлічуємо
         if (isGamePaused(mc)) return;
 
         if (remainingTicks > 0L) {

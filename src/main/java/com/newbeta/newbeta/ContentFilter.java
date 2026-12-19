@@ -390,30 +390,35 @@ public class ContentFilter {
     // 6. FOOD FILTER
     // ==========================================
 
-    private static void addFoodItems() {
+    // ==========================================
+// 6. FOOD FILTER
+// ==========================================
 
-        Iterator it = Item.itemRegistry.iterator();
+private static void addFoodItems() {
 
-        while (it.hasNext()) {
+    Iterator it = Item.itemRegistry.iterator();
 
-            Object o = it.next();
+    while (it.hasNext()) {
 
-            if (o instanceof ItemFood ||
-                    (o instanceof ItemSeeds && o != Items.nether_wart)) {
+        Object o = it.next();
 
+        if (o instanceof ItemFood) {
+
+            if (o != Items.wheat) {
                 wholeItems.add((Item) o);
             }
         }
 
-        wholeItems.add(Items.cake);
-        wholeItems.add(Items.fishing_rod);
-        wholeItems.add(Items.carrot_on_a_stick);
+        if (o instanceof ItemSeeds) {
 
-        if (ModItems.diggingStick != null) {
-
-            wholeItems.add(ModItems.diggingStick);
+            if (o != Items.wheat_seeds) {
+                wholeItems.add((Item) o);
+            }
         }
     }
+
+    wholeItems.add(Items.cake);
+}
 
     // ==========================================
     // 7. HOE FILTER

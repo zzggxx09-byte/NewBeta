@@ -13,33 +13,42 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 
 public class RegenHandler {
 
-    // false = тільки Peaceful, true = усі режими
-    private static final boolean ALL_MODES = true;
-
-    private static final int REGEN_TICKS = 600;     // 30 секунд
-    private static final float REGEN_AMOUNT = 1.0F; // пів серця
+    private static final int PEACEFUL_REGEN_TICKS = 200; // 10 секунд
+    private static final int OTHER_REGEN_TICKS = 700;    // 35 секунд
+    private static final float REGEN_AMOUNT = 1.0F;      // пів серця
     private static final String TIMER = "NewBetaRegenTimer";
 
     private boolean ownHeal = false;
 
-    private static boolean isSlowRegen(World world) {
-        return ALL_MODES || world.difficultySetting == EnumDifficulty.PEACEFUL;
+    private static boolean isHardcore(World world) {
+        return world.getWorldInfo().isHardcoreModeEnabled();
+    }
+
+    private static int getRegenTicks(World world) {
+        if (isHardcore(world)) {
+            return -1; // без регенерації у хардкорі
+        }
+        return world.difficultySetting == EnumDifficulty.PEACEFUL
+                ? PEACEFUL_REGEN_TICKS
+                : OTHER_REGEN_TICKS;
     }
 
     @SubscribeEvent
     public void onUpdate(LivingEvent.LivingUpdateEvent event) {
         if (!(event.entityLiving instanceof EntityPlayer)) return;
         EntityPlayer player = (EntityPlayer) event.entityLiving;
-        if (player.worldObj.isRemote || !isSlowRegen(player.worldObj)) return;
+        if (player.worldObj.isRemote) return;
 
         NBTTagCompound data = player.getEntityData();
-        if (player.getHealth() <= 0.0F || player.getHealth() >= player.getMaxHealth()) {
+        int regenTicks = getRegenTicks(player.worldObj);
+
+        if (regenTicks < 0 || player.getHealth() <= 0.0F || player.getHealth() >= player.getMaxHealth()) {
             data.setInteger(TIMER, 0);
             return;
         }
 
         int timer = data.getInteger(TIMER) + 1;
-        if (timer >= REGEN_TICKS) {
+        if (timer >= regenTicks) {
             timer = 0;
             ownHeal = true;
             player.heal(REGEN_AMOUNT);
@@ -54,9 +63,7 @@ public class RegenHandler {
         if (ownHeal || !(event.entityLiving instanceof EntityPlayer)) return;
         EntityPlayer player = (EntityPlayer) event.entityLiving;
 
-        if (isSlowRegen(player.worldObj)
-                && event.amount == 1.0F
-                && !player.isPotionActive(Potion.regeneration)) {
+        if (event.amount == 1.0F && !player.isPotionActive(Potion.regeneration)) {
             event.setCanceled(true);
         }
     }
@@ -73,7 +80,7 @@ public class RegenHandler {
         } else if (event.source == DamageSource.onFire
                 || event.source == DamageSource.inFire) {
             // по колу: 0, 0, 0, 1
-            event.ammount = nextHit(player, "NewBetaFire", 4) == 3 ? 1.0F : 0.0F;
+            event.ammount = nextHit(player, "NewBetaFire", 3) == 2 ? 1.0F : 0.0F;
         }
     }
 

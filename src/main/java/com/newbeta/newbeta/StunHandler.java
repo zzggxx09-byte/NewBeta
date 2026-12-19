@@ -1,3 +1,4 @@
+
 package com.newbeta.newbeta;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -6,15 +7,14 @@ import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.boss.IBossDisplayData;
 import net.minecraft.entity.monster.EntityCreeper;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.projectile.EntityEgg;
 import net.minecraft.entity.projectile.EntitySnowball;
+import net.minecraft.entity.projectile.EntityEgg;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemHoe;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
 import net.minecraft.item.ItemTool;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.MathHelper;
 import net.minecraftforge.event.entity.EntityEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -24,51 +24,52 @@ public class StunHandler {
 
     public static final int STUN_WATCHER = 27;
 
-    private static final int STUN_TICKS = 80;          // 3 с
-    private static final int COMBO_TICKS = 45;         // скидання лічильника
-    private static final float THROWABLE_STUN_CHANCE = 0.40F;
-    private static final double THROWABLE_KNOCKBACK = 1.25D;
-    private static final float[] CHANCE = {0.0F, 0.10F, 0.25F, 0.50F, 0.80F, 1.0F};
+    private static final int STUN_TICKS = 80;
+    private static final int COMBO_TICKS = 45;
+
+    private static final float[] CHANCE = {
+        0.0F, 0.10F, 0.25F, 0.50F, 0.80F, 1.0F
+    };
+
+    private static final float PROJECTILE_STUN_CHANCE = 0.50F;
+
+    private static final double PROJECTILE_KNOCKBACK = 1.3D;
+    private static final double PROJECTILE_UPWARD = 0.35D;
 
     private static final String END = "NewBetaStunEnd";
     private static final String HITS = "NewBetaFistHits";
     private static final String LAST = "NewBetaFistLast";
-    private static final String KNOCK_UNTIL = "NewBetaKnockUntil";
 
     @SubscribeEvent
     public void onConstructing(EntityEvent.EntityConstructing event) {
         if (event.entity instanceof EntityLiving) {
-            try {
-                event.entity.getDataWatcher().addObject(STUN_WATCHER, Byte.valueOf((byte) 0));
-            } catch (IllegalArgumentException ignored) {
-                // Якщо індекс уже зайнятий у конкретної сутності — не крашимо клієнт/сервер
-            }
+            event.entity.getDataWatcher().addObject(
+                STUN_WATCHER, Byte.valueOf((byte) 0)
+            );
         }
     }
 
     private static boolean isStunned(Entity e) {
-        if (!(e instanceof EntityLiving)) return false;
-        try {
-            return e.getDataWatcher().getWatchableObjectByte(STUN_WATCHER) == 1;
-        } catch (Exception ignored) {
-            return false;
-        }
-    }
-
-    private static void setStunned(EntityLiving mob, boolean stunned) {
-        try {
-            mob.getDataWatcher().updateObject(STUN_WATCHER, Byte.valueOf((byte) (stunned ? 1 : 0)));
-        } catch (Exception ignored) {
-        }
+        return e instanceof EntityLiving
+            && e.getDataWatcher().getWatchableObjectByte(STUN_WATCHER) == 1;
     }
 
     public static void stun(EntityLiving mob) {
-        if (mob == null || mob.worldObj.isRemote || mob instanceof IBossDisplayData || isStunned(mob)) return;
+        if (mob instanceof IBossDisplayData || isStunned(mob)) return;
 
         mob.getEntityData().setInteger(HITS, 0);
-        mob.getEntityData().setLong(END, mob.worldObj.getTotalWorldTime() + STUN_TICKS);
-        setStunned(mob, true);
+
+        mob.getEntityData().setLong(
+            END,
+            mob.worldObj.getTotalWorldTime() + STUN_TICKS
+        );
+
+        mob.getDataWatcher().updateObject(
+            STUN_WATCHER, Byte.valueOf((byte) 1)
+        );
+
         mob.getNavigator().clearPathEntity();
+
         if (mob instanceof EntityCreeper) {
             ((EntityCreeper) mob).setCreeperState(-1);
         }
@@ -76,103 +77,123 @@ public class StunHandler {
 
     private static boolean isWeapon(ItemStack stack) {
         if (stack == null) return false;
+
         Item item = stack.getItem();
-        return item instanceof ItemSword || item instanceof ItemTool || item instanceof ItemHoe;
+
+        return item instanceof ItemSword
+            || item instanceof ItemTool
+            || item instanceof ItemHoe;
     }
 
-    private static void applyKnockback(EntityLiving mob, Entity sourceEntity, double strength) {
-        double dx = mob.posX - sourceEntity.posX;
-        double dz = mob.posZ - sourceEntity.posZ;
-        double dist = Math.sqrt(dx * dx + dz * dz);
-
-        if (dist < 1.0E-4D) {
-            float yawRad = sourceEntity.rotationYaw * (float) Math.PI / 180.0F;
-            dx = -MathHelper.sin(yawRad);
-            dz = MathHelper.cos(yawRad);
-            dist = Math.sqrt(dx * dx + dz * dz);
-        }
-
-        dx /= dist;
-        dz /= dist;
-
-        mob.isAirBorne = true;
-        mob.motionX = mob.motionX * 0.45D + dx * strength;
-        mob.motionZ = mob.motionZ * 0.45D + dz * strength;
-        if (mob.onGround) {
-            mob.motionY = Math.max(mob.motionY, 0.38D);
-        }
-        mob.velocityChanged = true;
-        mob.getEntityData().setLong(KNOCK_UNTIL, mob.worldObj.getTotalWorldTime() + 10L);
-    }
-
+    // Удари голими руками
     @SubscribeEvent
     public void onHurt(LivingHurtEvent event) {
-        if (event.entityLiving.worldObj.isRemote) return;
-        if (!(event.entityLiving instanceof EntityLiving)) return;
-
-        EntityLiving mob = (EntityLiving) event.entityLiving;
-        Entity source = event.source.getEntity();
-
-        // 1. Сніжки та яйця: сильніше відкидання + 50% шанс оглушення
-        if (source instanceof EntitySnowball || source instanceof EntityEgg) {
-            applyKnockback(mob, source, THROWABLE_KNOCKBACK);
-            if (!isStunned(mob) && mob.getRNG().nextFloat() < THROWABLE_STUN_CHANCE) {
-                stun(mob);
-            }
-            return;
-        }
-
-        // 2. Удари гравця голими руками: накопичення комбо на оглушення
         if (!"player".equals(event.source.getDamageType())) return;
-        if (!(source instanceof EntityPlayer)) return;
-        EntityPlayer player = (EntityPlayer) source;
+
+        if (!(event.source.getEntity() instanceof EntityPlayer)) return;
+
+        EntityPlayer player = (EntityPlayer) event.source.getEntity();
+
         if (isWeapon(player.getCurrentEquippedItem())) return;
 
         event.ammount = 0.0F;
+
+        if (!(event.entityLiving instanceof EntityLiving)) return;
+
+        EntityLiving mob = (EntityLiving) event.entityLiving;
+
         if (isStunned(mob)) return;
 
         NBTTagCompound data = mob.getEntityData();
+
         long now = mob.worldObj.getTotalWorldTime();
-        int hits = (now - data.getLong(LAST) > COMBO_TICKS) ? 0 : data.getInteger(HITS);
+
+        int hits = now - data.getLong(LAST) > COMBO_TICKS
+            ? 0
+            : data.getInteger(HITS);
+
         hits++;
+
         data.setLong(LAST, now);
         data.setInteger(HITS, hits);
 
         float chance = CHANCE[Math.min(hits, CHANCE.length) - 1];
+
         if (mob.getRNG().nextFloat() < chance) {
             stun(mob);
         }
     }
 
+    // Оглушення та посилене відкидання від сніжок і яєць
     @SubscribeEvent
-    public void onUpdate(LivingEvent.LivingUpdateEvent event) {
-        if (event.entityLiving.worldObj.isRemote || !isStunned(event.entityLiving)) return;
-        EntityLiving mob = (EntityLiving) event.entityLiving;
+    public void onAttack(LivingAttackEvent event) {
 
-        long now = mob.worldObj.getTotalWorldTime();
-        long left = mob.getEntityData().getLong(END) - now;
-        if (left <= 0 || mob.isDead || mob.getHealth() <= 0.0F) {
-            setStunned(mob, false);
+        Entity source = event.source.getSourceOfDamage();
+
+        if (source instanceof EntitySnowball || source instanceof EntityEgg) {
+
+            if (event.entityLiving.worldObj.isRemote) return;
+
+            if (!(event.entityLiving instanceof EntityLiving)) return;
+
+            EntityLiving mob = (EntityLiving) event.entityLiving;
+
+            // Напрямок відкидання за траєкторією снаряда
+            double dx = source.motionX;
+            double dz = source.motionZ;
+
+            double length = Math.sqrt(dx * dx + dz * dz);
+
+            if (length > 0.001D) {
+                dx /= length;
+                dz /= length;
+
+                // Посилене відкидання
+                mob.motionX += dx * PROJECTILE_KNOCKBACK;
+                mob.motionZ += dz * PROJECTILE_KNOCKBACK;
+                mob.motionY += PROJECTILE_UPWARD;
+
+                mob.velocityChanged = true;
+            }
+
+            // 50% шанс оглушення
+            if (!isStunned(mob)
+                    && mob.getRNG().nextFloat() < PROJECTILE_STUN_CHANCE) {
+                stun(mob);
+            }
+
             return;
         }
 
-        // Вимикаємо AI-оновлення, але не гасимо свіжий політ від сніжок/яєць
-        event.setCanceled(true);
-        mob.onEntityUpdate();
-
-        long knockUntil = mob.getEntityData().getLong(KNOCK_UNTIL);
-        if (now > knockUntil) {
-            mob.motionX *= 0.5D;
-            mob.motionZ *= 0.5D;
-        }
-        mob.moveEntityWithHeading(0.0F, 0.0F);
-    }
-
-    @SubscribeEvent
-    public void onAttack(LivingAttackEvent event) {
-        if (event.entityLiving.worldObj.isRemote) return;
-        if (isStunned(event.source.getSourceOfDamage())) {
+        // Скасування атак оглушених мобів
+        if (isStunned(source)) {
             event.setCanceled(true);
         }
+    }
+
+    // Оновлення стану оглушення
+    @SubscribeEvent
+    public void onUpdate(LivingEvent.LivingUpdateEvent event) {
+
+        if (event.entityLiving.worldObj.isRemote
+                || !isStunned(event.entityLiving)) return;
+
+        EntityLiving mob = (EntityLiving) event.entityLiving;
+
+        long left = mob.getEntityData().getLong(END)
+            - mob.worldObj.getTotalWorldTime();
+
+        if (left <= 0 || mob.getHealth() <= 0.0F) {
+            mob.getDataWatcher().updateObject(
+                STUN_WATCHER, Byte.valueOf((byte) 0)
+            );
+            return;
+        }
+
+        // Вимикаємо AI, але залишаємо фізику
+        event.setCanceled(true);
+
+        mob.onEntityUpdate();
+        mob.moveEntityWithHeading(0.0F, 0.0F);
     }
 }

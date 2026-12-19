@@ -104,6 +104,7 @@ public class NewBeta {
         MinecraftForge.EVENT_BUS.register(new InventoryHandler());
         MinecraftForge.EVENT_BUS.register(new RegenHandler());
         FMLCommonHandler.instance().bus().register(new FireHandler());
+        MinecraftForge.EVENT_BUS.register(new AnimalFeedHandler());
 
         BackpackHandler backpackHandler = new BackpackHandler();
         MinecraftForge.EVENT_BUS.register(backpackHandler);

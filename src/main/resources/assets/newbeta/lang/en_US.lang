@@ -28,4 +28,9 @@ item.life_vest.name=Life Vest
 key.categories.newbeta=NewBeta
 key.backpack=Open Backpack
 key.newbeta.capture_panorama=Capture Panorama
+item.headphones.name=Headphones
+tile.fertile_dirt.name=Fertile Dirt
+tile.fertile_grass.name=Fertile Grass
+tile.charred_wood.name=Charred Wood
+
 

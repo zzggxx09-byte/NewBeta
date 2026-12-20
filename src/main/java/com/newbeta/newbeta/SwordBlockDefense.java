@@ -19,6 +19,15 @@ public class SwordBlockDefense {
     private static final double BLOCK_KNOCKBACK = 0.9D;
     private static final double BLOCK_UPWARD = 0.25D;
 
+    // 4 варіанти звуку (всі під одним ключем у sounds.json, щоб гра сама брала випадковий)
+    private static final String[] PARRY_SOUNDS = {
+            NewBeta.MODID + ":block_parry1",
+            NewBeta.MODID + ":block_parry2",
+            NewBeta.MODID + ":block_parry3",
+            NewBeta.MODID + ":block_parry4"
+    };
+    private static final String PARRY_POOL_SOUND = NewBeta.MODID + ":block_parry";
+
     private static boolean isBlockingWithSword(EntityPlayer player) {
         if (!player.isUsingItem()) return false;
         ItemStack held = player.getCurrentEquippedItem();
@@ -46,6 +55,8 @@ public class SwordBlockDefense {
 
         if (player.worldObj.isRemote) return;
 
+        playParrySound(player);
+
         // Скидаємо блок на сервері та синхронізуємо скидання з клієнтом
         player.clearItemInUse();
         if (player instanceof EntityPlayerMP) {
@@ -71,5 +82,11 @@ public class SwordBlockDefense {
                 StunHandler.stun(mob);
             }
         }
+    }
+
+    private static void playParrySound(EntityPlayer player) {
+        float pitch = 0.95F + player.worldObj.rand.nextFloat() * 0.10F;
+        // Якщо хочеш жорстко обирати з масиву вручну — можна передати PARRY_SOUNDS[player.getRNG().nextInt(PARRY_SOUNDS.length)]
+        player.worldObj.playSoundEffect(player.posX, player.posY, player.posZ, PARRY_POOL_SOUND, 1.0F, pitch);
     }
 }

@@ -1,4 +1,3 @@
-
 package com.newbeta.newbeta;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -58,10 +57,9 @@ public class ContentFilter {
                 Blocks.quartz_block,
                 Blocks.quartz_stairs,
 
-                                // Lapis (only ore and block, keep dye)
+                // Lapis (only ore and block, keep dye)
                 Blocks.lapis_ore,
                 Blocks.lapis_block,
-            
 
                 // Flowers
                 Blocks.double_plant,
@@ -120,6 +118,13 @@ public class ContentFilter {
     private static Item[] items() {
 
         return new Item[] {
+
+                // Stone tools
+                Items.stone_sword,
+                Items.stone_pickaxe,
+                Items.stone_axe,
+                Items.stone_shovel,
+                Items.stone_hoe,
 
                 // Previous items
                 Items.iron_door,

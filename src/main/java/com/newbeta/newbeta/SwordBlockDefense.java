@@ -5,6 +5,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.item.EnumAction;
 import net.minecraft.item.ItemStack;
@@ -45,8 +46,11 @@ public class SwordBlockDefense {
 
         if (player.worldObj.isRemote) return;
 
-        // Скидаємо активний блок на сервері
+        // Скидаємо блок на сервері та синхронізуємо скидання з клієнтом
         player.clearItemInUse();
+        if (player instanceof EntityPlayerMP) {
+            SwordBlock.CHANNEL.sendTo(new SwordBlock.ResetMessage(), (EntityPlayerMP) player);
+        }
 
         if (isMeleeMob) {
             EntityLiving mob = (EntityLiving) attacker;

@@ -20,6 +20,9 @@ public class ModRecipes {
         ContentFilter.removeRecipes();
         ContentFilter.hideFromCreative();
 
+        // Blue Orchid -> лазурит (замість світло-синього барвника)
+        replaceBlueOrchidRecipe();
+
         // 1. Спочатку видаляємо ванільні рецепти (порядок важливий!)
         removeRecipesFor(
                 Items.wooden_sword, Items.wooden_pickaxe, Items.wooden_axe,
@@ -39,18 +42,18 @@ public class ModRecipes {
                 Items.diamond_leggings, Items.diamond_boots);
 
         // 2. Cobblestone інструменти (булижник + палиці, без Plant Fiber)
-GameRegistry.addShapedRecipe(new ItemStack(ModItems.cobbleSword),
-        "C", "C", "S",
-        'C', Blocks.cobblestone, 'S', Items.stick);
-GameRegistry.addShapedRecipe(new ItemStack(ModItems.cobblePickaxe),
-        "CCC", " S ", " S ",
-        'C', Blocks.cobblestone, 'S', Items.stick);
-GameRegistry.addShapedRecipe(new ItemStack(ModItems.cobbleAxe),
-        "CC", "CS", " S",
-        'C', Blocks.cobblestone, 'S', Items.stick);
-GameRegistry.addShapedRecipe(new ItemStack(ModItems.cobbleHoe),
-        "CC", " S", " S",
-        'C', Blocks.cobblestone, 'S', Items.stick);
+        GameRegistry.addShapedRecipe(new ItemStack(ModItems.cobbleSword),
+                "C", "C", "S",
+                'C', Blocks.cobblestone, 'S', Items.stick);
+        GameRegistry.addShapedRecipe(new ItemStack(ModItems.cobblePickaxe),
+                "CCC", " S ", " S ",
+                'C', Blocks.cobblestone, 'S', Items.stick);
+        GameRegistry.addShapedRecipe(new ItemStack(ModItems.cobbleAxe),
+                "CC", "CS", " S",
+                'C', Blocks.cobblestone, 'S', Items.stick);
+        GameRegistry.addShapedRecipe(new ItemStack(ModItems.cobbleHoe),
+                "CC", " S", " S",
+                'C', Blocks.cobblestone, 'S', Items.stick);
 
         // 3. Дерев'яні інструменти (дошки + палиці + Plant Fiber)
         addWithFiber(new ItemStack(Items.wooden_sword),   "P", "P", "S");
@@ -101,15 +104,14 @@ GameRegistry.addShapedRecipe(new ItemStack(ModItems.cobbleHoe),
         GameRegistry.addRecipe(new WoodRepairRecipe());
 
         // Рюкзак: сундук по центру, 8 шкіри навколо
-GameRegistry.addShapedRecipe(new ItemStack(ItemBackpack.backpack),
-        "LLL", "LCL", "LLL",
-        'L', Items.leather, 'C', Blocks.chest);
+        GameRegistry.addShapedRecipe(new ItemStack(ItemBackpack.backpack),
+                "LLL", "LCL", "LLL",
+                'L', Items.leather, 'C', Blocks.chest);
 
-// Рятувальний жилет: шкіра з боків (2 зверху, 2 посередині), оранжева шерсть (метадата 1) — 1 по центру, 3 знизу
-GameRegistry.addShapedRecipe(new ItemStack(ItemLifeVest.lifeVest),
-        "L L", "LWL", "WWW",
-        'L', Items.leather, 'W', new ItemStack(Blocks.wool, 1, 1));
-        
+        // Рятувальний жилет: шкіра з боків (2 зверху, 2 посередині), оранжева шерсть (метадата 1) — 1 по центру, 3 знизу
+        GameRegistry.addShapedRecipe(new ItemStack(ItemLifeVest.lifeVest),
+                "L L", "LWL", "WWW",
+                'L', Items.leather, 'W', new ItemStack(Blocks.wool, 1, 1));
 
         // 11. Броня: як нагрудник
         GameRegistry.addShapedRecipe(new ItemStack(ItemArmorSet.leather),
@@ -124,6 +126,56 @@ GameRegistry.addShapedRecipe(new ItemStack(ItemLifeVest.lifeVest),
                 "M M", "BBB", "MMM", 'M', Items.iron_ingot, 'B', Blocks.iron_block);
         GameRegistry.addShapedRecipe(new ItemStack(ItemArmorSet.diamond),
                 "M M", "BBB", "MMM", 'M', Items.diamond, 'B', Blocks.diamond_block);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void replaceBlueOrchidRecipe() {
+        List<IRecipe> list = (List<IRecipe>) CraftingManager.getInstance().getRecipeList();
+        Iterator<IRecipe> it = list.iterator();
+
+        while (it.hasNext()) {
+            IRecipe recipe = it.next();
+            ItemStack out = recipe.getRecipeOutput();
+            if (out == null) continue;
+
+            if (out.getItem() == Items.dye && out.getItemDamage() == 12) {
+                if (recipe instanceof ShapelessOreRecipe) {
+                    ShapelessOreRecipe ore = (ShapelessOreRecipe) recipe;
+                    for (Object input : ore.getInput()) {
+                        if (matchesBlueOrchid(input)) {
+                            it.remove();
+                            break;
+                        }
+                    }
+                } else if (recipe instanceof ShapedOreRecipe) {
+                    ShapedOreRecipe ore = (ShapedOreRecipe) recipe;
+                    for (Object input : ore.getInput()) {
+                        if (matchesBlueOrchid(input)) {
+                            it.remove();
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        GameRegistry.addShapelessRecipe(
+                new ItemStack(Items.dye, 1, 4),
+                new ItemStack(Blocks.red_flower, 1, 1)
+        );
+    }
+
+    private static boolean matchesBlueOrchid(Object input) {
+        if (input instanceof ItemStack) {
+            ItemStack s = (ItemStack) input;
+            return s.getItem() == Item.getItemFromBlock(Blocks.red_flower) && s.getItemDamage() == 1;
+        }
+        if (input instanceof List) {
+            for (Object o : (List<?>) input) {
+                if (matchesBlueOrchid(o)) return true;
+            }
+        }
+        return false;
     }
 
     @SuppressWarnings("unchecked")

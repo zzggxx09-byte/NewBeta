@@ -109,7 +109,7 @@ public class NewBeta {
         FMLCommonHandler.instance().bus().register(new FireHandler());
         MinecraftForge.EVENT_BUS.register(new AnimalFeedHandler());
         MobInvulnHandler.register();
-        MinecraftForge.EVENT_BUS.register(new SwordBlockDefense());.
+        MinecraftForge.EVENT_BUS.register(new SwordBlockDefense());
 
         // Блок мечем після утримання ПКМ
         SwordBlock.register();

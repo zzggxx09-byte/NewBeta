@@ -22,7 +22,7 @@ import net.minecraftforge.event.entity.player.PlayerUseItemEvent;
 public class SwordBlock {
 
     // Скільки треба тримати праву кнопку (мілісекунди). Кадри прицілу підлаштуються самі.
-    public static final long REQUIRED_MS = 400L;
+    public static final long REQUIRED_MS = 500L;
 
     // Прапорці клієнта (клієнтський клас лише керує ними)
     public static boolean clientAllow = false;

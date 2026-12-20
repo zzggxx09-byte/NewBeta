@@ -113,6 +113,8 @@ LanguageRegistry.instance().addStringLocalization("item.dyePowder.blue.name", "e
         MinecraftForge.EVENT_BUS.register(new AnimalFeedHandler());
         MobInvulnHandler.register();
         MinecraftForge.EVENT_BUS.register(new SwordBlockDefense());
+        MinecraftForge.ORE_GEN_BUS.register(new LapisOreGenBlock());
+        
 
         // Блок мечем після утримання ПКМ
         SwordBlock.register();

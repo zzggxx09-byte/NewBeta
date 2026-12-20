@@ -57,9 +57,8 @@ public class NewBeta {
             MinecraftForge.EVENT_BUS.register(new CreativeTabCustomizer());
             MinecraftForge.EVENT_BUS.register(new BackpackBackRenderHandler());
             PeacefulTransitionHandler peacefulHandler = new PeacefulTransitionHandler();
-MinecraftForge.EVENT_BUS.register(peacefulHandler);
-FMLCommonHandler.instance().bus().register(peacefulHandler);
-            
+            MinecraftForge.EVENT_BUS.register(peacefulHandler);
+            FMLCommonHandler.instance().bus().register(peacefulHandler);
 
             PanoramaCaptureTool panoramaTool = new PanoramaCaptureTool();
             FMLCommonHandler.instance().bus().register(panoramaTool);
@@ -110,6 +109,9 @@ FMLCommonHandler.instance().bus().register(peacefulHandler);
         FMLCommonHandler.instance().bus().register(new FireHandler());
         MinecraftForge.EVENT_BUS.register(new AnimalFeedHandler());
         MobInvulnHandler.register();
+
+        // Блок мечем після утримання ПКМ
+        SwordBlock.register();
 
         BackpackHandler backpackHandler = new BackpackHandler();
         MinecraftForge.EVENT_BUS.register(backpackHandler);

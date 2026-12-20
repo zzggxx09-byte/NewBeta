@@ -21,11 +21,13 @@ import net.minecraftforge.event.entity.player.PlayerUseItemEvent;
 public class SwordBlock {
 
     // Скільки треба тримати праву кнопку (мілісекунди). Кадри прицілу підлаштуються самі.
-    public static final long REQUIRED_MS = 700L;
+    public static final long REQUIRED_MS = 600L;
 
     // Прапорці клієнта (клієнтський клас лише керує ними)
     public static boolean clientAllow = false;
     public static boolean clientPending = false;
+    // Кулдаун меча: поки ПКМ не відпустять, блок не вмикаємо
+    public static boolean clientLocked = false;
 
     // Сервер: коли гравець почав тримати ПКМ (номер тіку сервера)
     private static final Map<String, Integer> holdStart = new ConcurrentHashMap<String, Integer>();
@@ -50,6 +52,10 @@ public class SwordBlock {
         EntityPlayer player = event.entityPlayer;
 
         if (player.worldObj.isRemote) {
+            if (clientLocked) {
+                event.setCanceled(true);
+                return;
+            }
             if (!clientAllow) {
                 event.setCanceled(true);
                 clientPending = true; // клієнт запам'ятав, що гравець хоче блок

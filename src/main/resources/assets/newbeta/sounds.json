@@ -1,6 +1,17 @@
 {
   "sword_slash": {
     "category": "player",
-    "sounds": ["sword_slash"]
+    "sounds": [
+      "newbeta:sword_slash"
+    ]
+  },
+  "block_parry": {
+    "category": "player",
+    "sounds": [
+      { "name": "newbeta:block_parry1", "stream": false },
+      { "name": "newbeta:block_parry2", "stream": false },
+      { "name": "newbeta:block_parry3", "stream": false },
+      { "name": "newbeta:block_parry4", "stream": false }
+    ]
   }
 }

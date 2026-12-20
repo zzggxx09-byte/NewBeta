@@ -77,6 +77,8 @@ public class BiomeGenMyForest extends BiomeGenBase {
         // 4. Рідкі купки квітів, щоб не перебивали лісовий тон
         spawnFlowerPatches(world, random, chunkX, z, Blocks.red_flower, 0, 0.12F, 0.05F, 1, 3);
         spawnFlowerPatches(world, random, chunkX, z, Blocks.yellow_flower, 0, 0.10F, 0.05F, 1, 3);
+        // Синя орхідея (Blue Orchid): meta 1 у Blocks.red_flower
+        spawnFlowerPatches(world, random, chunkX, z, Blocks.red_flower, 1, 0.08F, 0.03F, 1, 2);
 
         // 5. Щільний прохід дерев (мінімальна дистанція 1 блок, щоб крони змикались)
         spawnDenseTrees(world, random, chunkX, z, this.treeAttemptsPerChunk);

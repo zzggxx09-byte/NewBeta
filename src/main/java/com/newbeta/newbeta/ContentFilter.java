@@ -58,6 +58,11 @@ public class ContentFilter {
                 Blocks.quartz_block,
                 Blocks.quartz_stairs,
 
+                                // Lapis (only ore and block, keep dye)
+                Blocks.lapis_ore,
+                Blocks.lapis_block,
+            
+
                 // Flowers
                 Blocks.double_plant,
 

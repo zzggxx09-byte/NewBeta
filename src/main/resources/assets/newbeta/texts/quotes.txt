@@ -1,9 +1,100 @@
-Small daily steps build unstoppable momentum when you refuse to quit on days when progress feels slow and invisible to others.
-We suffer more often in imagination than in reality.
-Consistency turns ordinary weeks into lasting change, quietly outperforming sudden bursts of intensity that burn out too fast.
-Peace begins the moment you stop defending illusions and start accepting what is real right in front of you in this moment.
-Discipline is choosing what matters most tonight instead of trading your future self for cheap comfort in the present hour.
-You do not need to have every answer today; you only need enough courage to take the next honest step with full focus.
-Real confidence is quiet and steady, grown from keeping promises to yourself even when nobody is watching or applauding.
-Rest is not a reward you earn only after exhaustion; it is part of the rhythm that keeps your mind sharp and your spirit whole.
-What you practice every day becomes your default reaction when pressure rises and easy excuses start sounding convincing.
+Non est ad astra mollis e terris via, sed qui laborat et perseverat tandem ad summam gloriam pervenit.
+Plura sunt quae nos terrent quam quae premunt, et saepius opinione quam re laboramus.
+Non quia difficilia sunt non audemus, sed quia non audemus difficilia sunt.
+Dum loquimur, fugerit invida aetas: carpe diem, quam minimum credula postero.
+Faber est suae quisque fortunae, nam consilium et industria saepius quam casus vitam regunt.
+Caelum non animum mutant qui trans mare currunt; strenua nos exercet inertia.
+Quidquid agis, prudenter agas et respice finem, ne postea paeniteat facti.
+Vita, si uti scias, longa est; sed multi eam in rebus inanibus frustra consumunt.
+Audentes fortuna iuvat.
+Amicus certus in re incerta cernitur, cum fortuna adversa homines probat.
+Nil sine magno vita labore dedit mortalibus, nec gloria umquam pigris contingit.
+Legum servi sumus ut liberi esse possimus, nam sine legibus nulla civitas stat.
+Naturam expellas furca, tamen usque recurret et mala perrumpet furtim fastidia victrix.
+Imperare sibi maximum imperium est, quod multo difficilius est quam regna vincere.
+Omne initium difficile est, sed qui perseverat paulatim ad finem optatum pervenit.
+Verba volant, scripta manent; idcirco prudens homo prius cogitat quam loquitur.
+Errare humanum est, sed in errore perseverare diabolicum ac stultum esse videtur.
+Non scholae, sed vitae discimus, ut sapientia in omni rebus adversis nos adiuvet.
+Mens sana in corpore sano.
+Fortuna fortes metuit, ignavos premit, quia timiditas semper cladem attrahit.
+Homo sum: humani nihil a me alienum puto, nam omnes eadem natura coniungimur.
+Omnia mutantur, nihil interit; forma rerum mutatur, sed materia semper manet.
+Docendo discimus, quia dum alios erudimus, ipsi res melius intellegimus.
+Virtus est medium vitiorum et utrimque reductum, neque nimis neque parum admittit.
+Dulce et decorum est pro patria mori, cum libertas civium in periculo versatur.
+Quam bene vivas refert, non quam diu; nam beata vita in virtute consistit.
+Saepe creat molles aspera spina rosas, et ex malis interdum bona nascuntur.
+Si vis pacem, para bellum.
+Concordia parvae res crescunt, discordia maximae dilabuntur et pereunt.
+Non nobis solum nati sumus, sed ortus nostri partem patria vindicat, partem amici.
+Gutta cavat lapidem, non vi, sed saepe cadendo; sic homo doctus fit legendo.
+Hominum sententiae tam variae sunt quam facies; quot homines, tot sententiae.
+Nihil est tam difficile quin quaerendo investigari possit et labore superari.
+Aequam memento rebus in arduis servare mentem, non secus in bonis temperantiam.
+Festina lente, nam qui nimis properat saepius in errore cadit et iter perdit.
+Exegi monumentum aere perennius regalique situ pyramidum altius.
+Per aspera ad astra.
+Historia est testis temporum, lux veritatis, vita memoriae, magistra vitae.
+Qui se ipsum vincit, fortior est eo qui moenia munitissima expugnat.
+Dimidium facti, qui coepit, habet: sapere aude, incipe recte vivere.
+Vitiis nemo sine nascitur; optimus ille est qui minimis urgetur.
+Rebus in arduis animus in promptu sit, quia constantia periculum vincit.
+Non omnis moriar, multaque pars mei vitabit Libitinam et laude crescet.
+Nullum est iam dictum quod non dictum sit prius ab antiquis sapientibus.
+Omnia vincit amor, et nos cedamus amori, nam vis eius omnia subigit.
+Memento mori.
+Silent leges inter arma, et iustitia saepius vim ferro armatam timet.
+Summum ius, summa iniuria, nisi aequitas et clementia iudicem dirigant.
+Veritas temporis filia est; quamvis diu lateat, tandem in lucem prodit.
+Usus est magister optimus, nam sola experientia hominem vere prudentem facit.
+Neque semper arcum tendit Apollo, sed interdum quies animo necessaria est.
+Tarde venientibus ossa, nam qui occasionem negligit, frustra postea quaerit.
+Facile est imperium in bonos, sed malos regere magna sapientia opus est.
+Carpe diem.
+Labor omnia vincit improbus et duris urgens in rebus egestas.
+Bona fama plus valet quam divitiae, nam pecunia perit, nomen honestum manet.
+Nemo saltat sobrius, nisi forte insanit, nam pudor amentiam cohibet.
+Sapiens omnia sua secum portat, nec fortunae casibus facile frangitur.
+Quod licet Iovi, non licet bovi; non enim omnibus eadem permittuntur.
+Inter arma enim silent leges, neque iudex inter gladios auditur.
+Dura lex, sed lex; tamen sapientia civium leges aequas semper quaerit.
+Aurea mediocritas est tutissima via inter inopiam et nimias divitias.
+Ars longa, vita brevis.
+Nihil est ab omni parte beatum; omne commodum suum incommodum habet.
+Beneficia eo usque laeta sunt dum videntur exsolvi posse; ubi multum antevenere, pro gratia odium redditur.
+Qui tacet consentire videtur, nisi metus aut prudens silentium os claudat.
+In vino veritas, in aqua sanitas; sed moderatio in omni re optima est.
+Ignorantia non est argumentum, nec error multorum veritatem mutat.
+Barba non facit philosophum, neque pallium sapientiam menti affert.
+Salus populi suprema lex esto, cui omnia privata commoda cedere debent.
+Tempus fugit.
+Cui bono? Hoc semper quaerendum est cum de occulto scelere iudicatur.
+Fortes creantur fortibus et bonis, neque imbellem feroces progenerant aquilae columbam.
+Quis custodiet ipsos custodes, si ipsi a rectitudine defecerint?
+Nihil mortalibus ardui est; caelum ipsum petimus stultitia neque per nostrum scelus patimur.
+Abusus non tollit usum, nam omne bonum male adhiberi potest.
+Et tu, Brute? Sic semper evenit cum amici proditores fiunt.
+Medio tutissimus ibis, quia nimia altitudo periculosa et ima sordida sunt.
+Amicitia semper prodest, amor et nocet aliquando cum ratione caret.
+Dum spiro, spero.
+Ubi concordia, ibi victoria; ubi discordia, ibi clades et ruina.
+Ex nihilo nihil fit, et in nihilum nil posse reverti certa lege naturae.
+Est modus in rebus, sunt certi denique fines quos ultra citraque nequit consistere rectum.
+Nulla dies sine linea, nam parvum opus quotidie magnum tandem fit.
+Veritas odium parit, obsequium amicos, sed honestus homo verum loquitur.
+Fiat iustitia, ruat caelum, quia ordo mundi sine iustitia non stat.
+Pulvis et umbra sumus, cum sine virtute et memoria rerum gestarum vivimus.
+Nosce te ipsum.
+Quod scribis, scribe dilucide, ne lector in obscuris verbis errare cogatur.
+Carmina non dant panem, sed animos hominum alunt et immortalitatem praebent.
+Repetitio mater memoriae est; qui saepius legit, firmius in animo tenet.
+Experientia docet, sed stultus ne damno quidem suo sapiens fit.
+Aetate fruere, mobili cursu fugit, nec iterum redit hora quae periit.
+Omnia tempus habent, et suis spatiis transeunt universa sub caelo.
+Finis coronat opus, nam non initium sed exitus rei laudem meretur.
+Divide et impera.
+Potius sero quam numquam, dummodo animus ad rectam viam tandem revertatur.
+Quo vadis? Haec quaestio cuique homini de cursu vitae cogitanda est.
+Vita brevis est iis qui praeterita obliviscuntur, praesentia neglegunt, futura timent.
+Panem et circenses populus optat, libertate et re publica saepe neglectis.

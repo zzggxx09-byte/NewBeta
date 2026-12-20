@@ -28,7 +28,7 @@ public class SwordBlockClient {
 
     private static final int FRAMES = 13;
     private static final int SIZE = 16;               // розмір текстури
-    private static final float CROSSHAIR_SCALE = 1.5F; // у скільки разів збільшити приціл
+    private static final float CROSSHAIR_SCALE = 1.2F; // у скільки разів збільшити приціл
 
     private static final ResourceLocation[] CHARGE = new ResourceLocation[FRAMES];
     private static final ResourceLocation ACTIVE =

@@ -22,7 +22,8 @@ import org.lwjgl.opengl.GL11;
 public class SwordBlockClient {
 
     private static final int FRAMES = 13;
-    private static final int SIZE = 16;
+    private static final int SIZE = 16;               // розмір текстури
+    private static final float CROSSHAIR_SCALE = 1.3F; // у скільки разів збільшити приціл
 
     private static final ResourceLocation[] CHARGE = new ResourceLocation[FRAMES];
     private static final ResourceLocation ACTIVE =
@@ -36,6 +37,7 @@ public class SwordBlockClient {
     }
 
     private boolean holding;
+    private boolean locked;
     private boolean started;
     private long startMs;
 
@@ -60,8 +62,24 @@ public class SwordBlockClient {
         }
 
         ItemStack held = player.getCurrentEquippedItem();
-        boolean down = isSword(held) && mc.currentScreen == null
+        boolean keyDown = isSword(held) && mc.currentScreen == null
                 && mc.gameSettings.keyBindUseItem.getIsKeyPressed();
+
+        // ПКМ, натиснуту під час кулдауну, блокуємо, поки її не відпустять
+        if (keyDown && isSword(held) && SwordCooldown.onCooldown(player)) {
+            locked = true;
+        }
+        if (!keyDown) {
+            locked = false;
+        }
+        SwordBlock.clientLocked = locked;
+
+        // Якщо блок уже тримався, а почався кулдаун, знімаємо його
+        if (locked && player.isUsingItem() && isSword(held)) {
+            mc.playerController.onStoppedUsingItem(player);
+        }
+
+        boolean down = keyDown && !locked;
 
         if (!down) {
             if (holding) {
@@ -95,6 +113,10 @@ public class SwordBlockClient {
         started = false;
         SwordBlock.clientPending = false;
         SwordBlock.clientAllow = false;
+        if (Minecraft.getMinecraft().thePlayer == null) {
+            locked = false;
+            SwordBlock.clientLocked = false;
+        }
     }
 
     // Приціл: повзунок поки йде відлік, потім статичний щит
@@ -122,14 +144,19 @@ public class SwordBlockClient {
 
         event.setCanceled(true);
 
-        int x = (event.resolution.getScaledWidth() - SIZE) / 2;
-        int y = (event.resolution.getScaledHeight() - SIZE) / 2;
-
         mc.getTextureManager().bindTexture(texture);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        Gui.func_146110_a(x, y, 0.0F, 0.0F, SIZE, SIZE, SIZE, SIZE);
+
+        // Збільшуємо навколо центру екрана
+        GL11.glPushMatrix();
+        GL11.glTranslatef(event.resolution.getScaledWidth() / 2.0F,
+                event.resolution.getScaledHeight() / 2.0F, 0.0F);
+        GL11.glScalef(CROSSHAIR_SCALE, CROSSHAIR_SCALE, 1.0F);
+        Gui.func_146110_a(-SIZE / 2, -SIZE / 2, 0.0F, 0.0F, SIZE, SIZE, SIZE, SIZE);
+        GL11.glPopMatrix();
+
         GL11.glDisable(GL11.GL_BLEND);
 
         mc.getTextureManager().bindTexture(Gui.icons);

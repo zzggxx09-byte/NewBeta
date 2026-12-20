@@ -25,6 +25,9 @@ public class BiomeGenMyShrubland extends BiomeGenBase {
     // Майже без високої трави, щоб тримати вайб Beta 1.7.3 Shrubland
     private final int customGrassTriesPerChunk = 1;
 
+    // Рідкі невеликі ділянки родючої землі
+    private final float fertilePatchChunkChance = 0.08F;
+
     public BiomeGenMyShrubland(int id) {
         super(id);
 
@@ -84,8 +87,50 @@ public class BiomeGenMyShrubland extends BiomeGenBase {
         spawnFlowerPatches(world, random, chunkX, z, Blocks.red_flower, 0, 0.06F, 1, 3);
         spawnFlowerPatches(world, random, chunkX, z, Blocks.yellow_flower, 0, 0.08F, 1, 3);
 
-        // 4. Поодинокі дерева з великим відступом
+        // 4. Рідкі невеликі ділянки родючої землі
+        spawnFertilePatches(world, random, chunkX, z);
+
+        // 5. Поодинокі дерева з великим відступом
         spawnSparseTrees(world, random, chunkX, z);
+    }
+
+    private void spawnFertilePatches(World world, Random random, int chunkX, int z) {
+        if (random.nextFloat() >= this.fertilePatchChunkChance) {
+            return;
+        }
+
+        int centerX = chunkX + random.nextInt(16) + 8;
+        int centerZ = z + random.nextInt(16) + 8;
+        int radius = 2 + random.nextInt(2); // 2 або 3 блоки радіусу
+        int radiusSq = radius * radius;
+
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                int distSq = dx * dx + dz * dz;
+                if (distSq > radiusSq + random.nextInt(2)) {
+                    continue;
+                }
+
+                int x = centerX + dx;
+                int zz = centerZ + dz;
+                int y = world.getHeightValue(x, zz) - 1;
+
+                if (y <= 2 || y >= 254) continue;
+                if (world.getBlock(x, y, zz) != Blocks.grass) continue;
+
+                // Верхній шар — Fertile Grass
+                world.setBlock(x, y, zz, ModBlocks.fertileGrass, 0, 2);
+
+                // Під ним — 1–2 шари Fertile Dirt
+                int depth = 1 + random.nextInt(2);
+                for (int d = 1; d <= depth; d++) {
+                    Block below = world.getBlock(x, y - d, zz);
+                    if (below == Blocks.dirt || below == Blocks.grass) {
+                        world.setBlock(x, y - d, zz, ModBlocks.fertileDirt, 0, 2);
+                    }
+                }
+            }
+        }
     }
 
     private void spawnSparseTrees(World world, Random random, int chunkX, int z) {

@@ -1,15 +1,20 @@
 package com.newbeta.newbeta;
 
 import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.ObfuscationReflectionHelper;
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
+import cpw.mods.fml.relauncher.ReflectionHelper;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import java.lang.reflect.Field;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.renderer.ItemRenderer;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.EnumAction;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
 import net.minecraft.util.ResourceLocation;
@@ -23,7 +28,7 @@ public class SwordBlockClient {
 
     private static final int FRAMES = 13;
     private static final int SIZE = 16;               // розмір текстури
-    private static final float CROSSHAIR_SCALE = 1.3F; // у скільки разів збільшити приціл
+    private static final float CROSSHAIR_SCALE = 1.5F; // у скільки разів збільшити приціл
 
     private static final ResourceLocation[] CHARGE = new ResourceLocation[FRAMES];
     private static final ResourceLocation ACTIVE =
@@ -36,14 +41,35 @@ public class SwordBlockClient {
         }
     }
 
+    private static SwordBlockClient instance;
+
+    // ----- Без "смикання" меча при ПКМ по блоку -----
+    private static final int EQUIP_GRACE_TICKS = 20; // скільки лишаємо звичайну анімацію діставання
+    private Field progressField;
+    private Field prevProgressField;
+    private boolean reflectionTried;
+    private int lastSlot = -1;
+    private Item lastItem;
+    private int grace;
+
     private boolean holding;
     private boolean locked;
     private boolean started;
     private long startMs;
 
     public void init() {
+        instance = this;
         FMLCommonHandler.instance().bus().register(this);
         MinecraftForge.EVENT_BUS.register(this);
+    }
+
+    public static void onBlockBroken() {
+        if (instance == null) return;
+        instance.holding = false;
+        instance.started = false;
+        instance.startMs = Minecraft.getSystemTime();
+        SwordBlock.clientPending = false;
+        SwordBlock.clientAllow = false;
     }
 
     private static boolean isSword(ItemStack stack) {
@@ -62,6 +88,18 @@ public class SwordBlockClient {
         }
 
         ItemStack held = player.getCurrentEquippedItem();
+
+        // Зміна предмета або слота: даємо звичайну анімацію діставання
+        int slot = player.inventory.currentItem;
+        Item item = held == null ? null : held.getItem();
+        if (slot != lastSlot || item != lastItem) {
+            grace = EQUIP_GRACE_TICKS;
+            lastSlot = slot;
+            lastItem = item;
+        } else if (grace > 0) {
+            grace--;
+        }
+
         boolean keyDown = isSword(held) && mc.currentScreen == null
                 && mc.gameSettings.keyBindUseItem.getIsKeyPressed();
 
@@ -116,6 +154,40 @@ public class SwordBlockClient {
         if (Minecraft.getMinecraft().thePlayer == null) {
             locked = false;
             SwordBlock.clientLocked = false;
+        }
+    }
+
+    // Тримаємо руку з мечем піднятою: гра сама опускає предмет при ПКМ по блоку
+    @SubscribeEvent
+    public void onRenderTick(TickEvent.RenderTickEvent event) {
+        if (event.phase != TickEvent.Phase.START || grace > 0) return;
+
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer == null || !isSword(mc.thePlayer.getCurrentEquippedItem())) return;
+
+        if (!reflectionTried) {
+            reflectionTried = true;
+            try {
+                progressField = ReflectionHelper.findField(ItemRenderer.class,
+                        ObfuscationReflectionHelper.remapFieldNames(
+                                "net.minecraft.client.renderer.ItemRenderer",
+                                "equippedProgress", "field_78454_c"));
+                prevProgressField = ReflectionHelper.findField(ItemRenderer.class,
+                        ObfuscationReflectionHelper.remapFieldNames(
+                                "net.minecraft.client.renderer.ItemRenderer",
+                                "prevEquippedProgress", "field_78451_d"));
+            } catch (Exception e) {
+                NewBeta.LOGGER.warn("NewBeta: не вдалося вимкнути смикання меча", e);
+            }
+        }
+        if (progressField == null || prevProgressField == null) return;
+
+        try {
+            ItemRenderer renderer = mc.entityRenderer.itemRenderer;
+            progressField.setFloat(renderer, 1.0F);
+            prevProgressField.setFloat(renderer, 1.0F);
+        } catch (Exception e) {
+            progressField = null;
         }
     }
 

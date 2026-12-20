@@ -11,6 +11,7 @@ import cpw.mods.fml.relauncher.Side;
 import io.netty.buffer.ByteBuf;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemSword;
 import net.minecraft.server.MinecraftServer;
@@ -21,7 +22,7 @@ import net.minecraftforge.event.entity.player.PlayerUseItemEvent;
 public class SwordBlock {
 
     // Скільки треба тримати праву кнопку (мілісекунди). Кадри прицілу підлаштуються самі.
-    public static final long REQUIRED_MS = 600L;
+    public static final long REQUIRED_MS = 400L;
 
     // Прапорці клієнта (клієнтський клас лише керує ними)
     public static boolean clientAllow = false;
@@ -38,6 +39,7 @@ public class SwordBlock {
     // Один виклик у NewBeta.init
     public static void register() {
         CHANNEL.registerMessage(HoldHandler.class, HoldMessage.class, 0, Side.SERVER);
+        CHANNEL.registerMessage(ResetHandler.class, ResetMessage.class, 1, Side.CLIENT);
         MinecraftForge.EVENT_BUS.register(new SwordBlock());
 
         if (FMLCommonHandler.instance().getSide() == Side.CLIENT) {
@@ -104,6 +106,31 @@ public class SwordBlock {
             } else {
                 holdStart.remove(name);
             }
+            return null;
+        }
+    }
+
+    // ----- Пакет "Скинути активний блок після удару" -----
+
+    public static class ResetMessage implements IMessage {
+        @Override
+        public void fromBytes(ByteBuf buf) {
+        }
+
+        @Override
+        public void toBytes(ByteBuf buf) {
+        }
+    }
+
+    public static class ResetHandler implements IMessageHandler<ResetMessage, IMessage> {
+        @Override
+        public IMessage onMessage(ResetMessage message, MessageContext ctx) {
+            Minecraft mc = Minecraft.getMinecraft();
+            EntityPlayer player = mc.thePlayer;
+            if (player != null) {
+                player.clearItemInUse();
+            }
+            SwordBlockClient.onBlockBroken();
             return null;
         }
     }

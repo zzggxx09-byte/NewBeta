@@ -198,7 +198,7 @@ public class MenuCleaner {
                 ((GuiButton) button).drawButton(mc, mouseX, mouseY);
             }
 
-            drawString(fontRendererObj, "NewBeta 0.0.1a", 2, height - 10, 0xFFFFFF);
+            drawString(fontRendererObj, "NewBeta 0.0.2a", 2, height - 10, 0xFFFFFF);
         }
     }
 }

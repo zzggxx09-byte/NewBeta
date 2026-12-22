@@ -178,7 +178,7 @@ public class MenuCleaner {
     public static class CleanMainMenu extends GuiMainMenu {
 
         private static final ResourceLocation LOGO =
-                new ResourceLocation("textures/gui/title/minecraft.png");
+                new ResourceLocation(NewBeta.MODID, "textures/gui/title/minecraft.png");
 
         @Override
         public void drawScreen(int mouseX, int mouseY, float partialTicks) {
@@ -198,7 +198,7 @@ public class MenuCleaner {
                 ((GuiButton) button).drawButton(mc, mouseX, mouseY);
             }
 
-            drawString(fontRendererObj, "NewBeta 0.0.2a", 2, height - 10, 0xFFFFFF);
+            drawString(fontRendererObj, "NewBeta 0.0.1a", 2, height - 10, 0xFFFFFF);
         }
     }
 }

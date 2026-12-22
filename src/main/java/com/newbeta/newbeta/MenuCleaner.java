@@ -186,6 +186,9 @@ public class MenuCleaner {
             drawRect(0, 0, width, height, 0x60000000); // затемнення
 
             GL11.glColor4f(1F, 1F, 1F, 1F);
+            GL11.glEnable(GL11.GL_BLEND);
+            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            GL11.glEnable(GL11.GL_ALPHA_TEST);
             mc.getTextureManager().bindTexture(LOGO);
             int x = width / 2 - 137;
             drawTexturedModalRect(x, 30, 0, 0, 155, 44);
@@ -195,7 +198,7 @@ public class MenuCleaner {
                 ((GuiButton) button).drawButton(mc, mouseX, mouseY);
             }
 
-            drawString(fontRendererObj, "NewBeta 0.0.1a", 2, height - 10, 0xFFFFFF);
+            drawString(fontRendererObj, "NewBeta 0.0.2a", 2, height - 10, 0xFFFFFF);
         }
     }
 }

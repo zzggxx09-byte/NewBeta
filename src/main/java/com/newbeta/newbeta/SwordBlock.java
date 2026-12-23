@@ -22,16 +22,23 @@ import net.minecraftforge.event.entity.player.PlayerUseItemEvent;
 public class SwordBlock {
 
     // Скільки треба тримати праву кнопку (мілісекунди). Кадри прицілу підлаштуються самі.
-    public static final long REQUIRED_MS = 500L;
+    public static final long REQUIRED_MS = 100L;
+
+    // Кулдаун блоку після успішно відбитого удару (мілісекунди)
+    public static final long BLOCK_COOLDOWN_MS = 500L;
 
     // Прапорці клієнта (клієнтський клас лише керує ними)
     public static boolean clientAllow = false;
     public static boolean clientPending = false;
     // Кулдаун меча: поки ПКМ не відпустять, блок не вмикаємо
     public static boolean clientLocked = false;
+    // Клієнт: до якого моменту (мс) триває кулдаун блоку після відбиття
+    public static long clientBlockCooldownUntil = 0L;
 
     // Сервер: коли гравець почав тримати ПКМ (номер тіку сервера)
     private static final Map<String, Integer> holdStart = new ConcurrentHashMap<String, Integer>();
+    // Сервер: до якого тіку триває кулдаун блоку після відбиття
+    private static final Map<String, Integer> blockCooldownEnd = new ConcurrentHashMap<String, Integer>();
 
     public static final SimpleNetworkWrapper CHANNEL =
             NetworkRegistry.INSTANCE.newSimpleChannel("newbeta_sb");
@@ -45,6 +52,13 @@ public class SwordBlock {
         if (FMLCommonHandler.instance().getSide() == Side.CLIENT) {
             new SwordBlockClient().init();
         }
+    }
+
+    // Викликається після успішно відбитого удару (на сервері)
+    public static void startBlockCooldown(EntityPlayer player) {
+        int ticks = (int) (BLOCK_COOLDOWN_MS / 50L);
+        blockCooldownEnd.put(player.getCommandSenderName(),
+                MinecraftServer.getServer().getTickCounter() + ticks);
     }
 
     // Початок використання меча (= початок блоку) дозволяємо тільки після затримки
@@ -66,8 +80,17 @@ public class SwordBlock {
         }
 
         // Сервер: допускаємо тільки якщо ПКМ тримали достатньо довго
-        Integer start = holdStart.get(player.getCommandSenderName());
+        String name = player.getCommandSenderName();
         int now = MinecraftServer.getServer().getTickCounter();
+
+        // Кулдаун після відбитого удару
+        Integer cooldownEnd = blockCooldownEnd.get(name);
+        if (cooldownEnd != null && now < cooldownEnd) {
+            event.setCanceled(true);
+            return;
+        }
+
+        Integer start = holdStart.get(name);
         int needTicks = (int) (REQUIRED_MS / 50L * 8L / 10L); // з невеликим запасом на лаг
         if (start == null || now - start < needTicks) {
             event.setCanceled(true);

@@ -2,28 +2,15 @@ package com.newbeta.newbeta;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ItemRenderer;
+import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
 import net.minecraftforge.client.IItemRenderer;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL12;
 
 @SideOnly(Side.CLIENT)
 public class SwordRenderer implements IItemRenderer {
-
-    // Статична поза під час кулдауну
-    private static final float POSE_X = 0.45F;   // більше = правіше
-    private static final float POSE_Y = -0.40F;  // більше = вище
-    private static final float POSE_Z = -0.75F;  // ближче до 0 = ближче до гравця
-    private static final float POSE_YAW = 80.0F; // 90 = строго горизонтально вліво
-
-    // Де рукоять у звичайному стані
-    private static final float GRIP_X = 0.56F;
-    private static final float GRIP_Y = -0.57F;
-    private static final float GRIP_Z = -0.70F;
 
     @Override
     public boolean handleRenderType(ItemStack item, ItemRenderType type) {
@@ -43,55 +30,35 @@ public class SwordRenderer implements IItemRenderer {
         if (icon == null) return;
 
         GL11.glPushMatrix();
-        GL11.glEnable(GL12.GL_RESCALE_NORMAL);
+        GL11.glDisable(GL11.GL_CULL_FACE);
+        GL11.glEnable(GL11.GL_BLEND);
+        OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
 
-        if (type == ItemRenderType.EQUIPPED_FIRST_PERSON
-                && SwordAnim.isPosing(Minecraft.getMinecraft().thePlayer)) {
-            applyPose();
+        // Базове вирівнювання під руку, щоб спрайт не лежав боком
+        if (type == ItemRenderType.EQUIPPED_FIRST_PERSON) {
+            GL11.glTranslatef(0.0F, 0.25F, 0.5F);
+            GL11.glRotatef(-45.0F, 0.0F, 1.0F, 0.0F);
+        } else {
+            GL11.glTranslatef(0.0F, 0.0F, 0.5F);
+            GL11.glRotatef(-45.0F, 0.0F, 1.0F, 0.0F);
         }
 
-        ItemRenderer.renderItemIn2D(
-                Tessellator.instance,
-                icon.getMaxU(), icon.getMinV(),
-                icon.getMinU(), icon.getMaxV(),
-                icon.getIconWidth(), icon.getIconHeight(),
-                0.0625F);
+        float minU = icon.getMinU();
+        float maxU = icon.getMaxU();
+        float minV = icon.getMinV();
+        float maxV = icon.getMaxV();
 
-        GL11.glDisable(GL12.GL_RESCALE_NORMAL);
+        Tessellator tess = Tessellator.instance;
+        tess.startDrawingQuads();
+        tess.setNormal(0.0F, 0.0F, 1.0F);
+        tess.addVertexWithUV(0.0D, 0.0D, 0.0D, maxU, maxV);
+        tess.addVertexWithUV(1.0D, 0.0D, 0.0D, minU, maxV);
+        tess.addVertexWithUV(1.0D, 1.0D, 0.0D, minU, minV);
+        tess.addVertexWithUV(0.0D, 1.0D, 0.0D, maxU, minV);
+        tess.draw();
+
+        GL11.glDisable(GL11.GL_BLEND);
+        GL11.glEnable(GL11.GL_CULL_FACE);
         GL11.glPopMatrix();
-    }
-
-    private void applyPose() {
-        // Скасовуємо перетворення Forge
-        GL11.glTranslatef(0.9375F, 0.0625F, 0.0F);
-        GL11.glRotatef(-335.0F, 0.0F, 0.0F, 1.0F);
-        GL11.glRotatef(-50.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glScalef(1.0F / 1.5F, 1.0F / 1.5F, 1.0F / 1.5F);
-        GL11.glTranslatef(0.0F, 0.3F, 0.0F);
-
-        // Скасовуємо ванільні перетворення
-        GL11.glScalef(2.5F, 2.5F, 2.5F);
-        GL11.glRotatef(-45.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glTranslatef(-0.56F, 0.52F, 0.72F);
-
-        // Поза відносно екрана
-        GL11.glTranslatef(POSE_X, POSE_Y, POSE_Z);
-        GL11.glRotatef(POSE_YAW, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(-80.0F, 1.0F, 0.0F, 0.0F);
-        GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(-21.0F, 1.0F, 0.0F, 0.0F);
-        GL11.glTranslatef(-GRIP_X, -GRIP_Y, -GRIP_Z);
-
-        // Повертаємо ванільні перетворення
-        GL11.glTranslatef(0.56F, -0.52F, -0.72F);
-        GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glScalef(0.4F, 0.4F, 0.4F);
-
-        // Повертаємо перетворення Forge
-        GL11.glTranslatef(0.0F, -0.3F, 0.0F);
-        GL11.glScalef(1.5F, 1.5F, 1.5F);
-        GL11.glRotatef(50.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(335.0F, 0.0F, 0.0F, 1.0F);
-        GL11.glTranslatef(-0.9375F, -0.0625F, 0.0F);
     }
 }

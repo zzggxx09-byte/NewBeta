@@ -42,7 +42,9 @@ public class StunHandler {
 
     @SubscribeEvent
     public void onConstructing(EntityEvent.EntityConstructing event) {
+
         if (event.entity instanceof EntityLiving) {
+
             event.entity.getDataWatcher().addObject(
                 STUN_WATCHER, Byte.valueOf((byte) 0)
             );
@@ -50,18 +52,28 @@ public class StunHandler {
     }
 
     private static boolean isStunned(Entity e) {
+
         return e instanceof EntityLiving
-            && e.getDataWatcher().getWatchableObjectByte(STUN_WATCHER) == 1;
+            && e.getDataWatcher().getWatchableObjectByte(
+                STUN_WATCHER
+            ) == 1;
     }
 
+    // Звичайне оглушення: 4 секунди
     public static void stun(EntityLiving mob) {
+        stun(mob, STUN_TICKS);
+    }
+
+    // Оглушення із заданою тривалістю
+    public static void stun(EntityLiving mob, int durationTicks) {
+
         if (mob instanceof IBossDisplayData || isStunned(mob)) return;
 
         mob.getEntityData().setInteger(HITS, 0);
 
         mob.getEntityData().setLong(
             END,
-            mob.worldObj.getTotalWorldTime() + STUN_TICKS
+            mob.worldObj.getTotalWorldTime() + durationTicks
         );
 
         mob.getDataWatcher().updateObject(
@@ -76,6 +88,7 @@ public class StunHandler {
     }
 
     private static boolean isWeapon(ItemStack stack) {
+
         if (stack == null) return false;
 
         Item item = stack.getItem();
@@ -88,11 +101,13 @@ public class StunHandler {
     // Удари голими руками
     @SubscribeEvent
     public void onHurt(LivingHurtEvent event) {
+
         if (!"player".equals(event.source.getDamageType())) return;
 
         if (!(event.source.getEntity() instanceof EntityPlayer)) return;
 
-        EntityPlayer player = (EntityPlayer) event.source.getEntity();
+        EntityPlayer player =
+                (EntityPlayer) event.source.getEntity();
 
         if (isWeapon(player.getCurrentEquippedItem())) return;
 
@@ -117,20 +132,23 @@ public class StunHandler {
         data.setLong(LAST, now);
         data.setInteger(HITS, hits);
 
-        float chance = CHANCE[Math.min(hits, CHANCE.length) - 1];
+        float chance = CHANCE[
+            Math.min(hits, CHANCE.length) - 1
+        ];
 
         if (mob.getRNG().nextFloat() < chance) {
             stun(mob);
         }
     }
 
-    // Оглушення та посилене відкидання від сніжок і яєць
+    // Оглушення та відкидання від сніжок і яєць
     @SubscribeEvent
     public void onAttack(LivingAttackEvent event) {
 
         Entity source = event.source.getSourceOfDamage();
 
-        if (source instanceof EntitySnowball || source instanceof EntityEgg) {
+        if (source instanceof EntitySnowball
+                || source instanceof EntityEgg) {
 
             if (event.entityLiving.worldObj.isRemote) return;
 
@@ -138,17 +156,16 @@ public class StunHandler {
 
             EntityLiving mob = (EntityLiving) event.entityLiving;
 
-            // Напрямок відкидання за траєкторією снаряда
             double dx = source.motionX;
             double dz = source.motionZ;
 
             double length = Math.sqrt(dx * dx + dz * dz);
 
             if (length > 0.001D) {
+
                 dx /= length;
                 dz /= length;
 
-                // Посилене відкидання
                 mob.motionX += dx * PROJECTILE_KNOCKBACK;
                 mob.motionZ += dz * PROJECTILE_KNOCKBACK;
                 mob.motionY += PROJECTILE_UPWARD;
@@ -156,9 +173,10 @@ public class StunHandler {
                 mob.velocityChanged = true;
             }
 
-            // 50% шанс оглушення
             if (!isStunned(mob)
-                    && mob.getRNG().nextFloat() < PROJECTILE_STUN_CHANCE) {
+                    && mob.getRNG().nextFloat()
+                    < PROJECTILE_STUN_CHANCE) {
+
                 stun(mob);
             }
 
@@ -184,13 +202,14 @@ public class StunHandler {
             - mob.worldObj.getTotalWorldTime();
 
         if (left <= 0 || mob.getHealth() <= 0.0F) {
+
             mob.getDataWatcher().updateObject(
                 STUN_WATCHER, Byte.valueOf((byte) 0)
             );
+
             return;
         }
 
-        // Вимикаємо AI, але залишаємо фізику
         event.setCanceled(true);
 
         mob.onEntityUpdate();

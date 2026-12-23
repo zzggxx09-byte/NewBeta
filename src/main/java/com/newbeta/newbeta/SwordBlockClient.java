@@ -28,11 +28,14 @@ public class SwordBlockClient {
 
     private static final int FRAMES = 13;
     private static final int SIZE = 16;               // розмір текстури
-    private static final float CROSSHAIR_SCALE = 1.2F; // у скільки разів збільшити приціл
+    private static final float CROSSHAIR_SCALE = 1.1F; // у скільки разів збільшити приціл
 
     private static final ResourceLocation[] CHARGE = new ResourceLocation[FRAMES];
     private static final ResourceLocation ACTIVE =
             new ResourceLocation(NewBeta.MODID, "textures/gui/sword_block_active.png");
+    // Той самий приціл, що й під час кулдауну удару мечем
+    private static final ResourceLocation COOLDOWN =
+            new ResourceLocation(NewBeta.MODID, "textures/gui/sword_cooldown_crosshair.png");
 
     static {
         for (int i = 0; i < FRAMES; i++) {
@@ -63,13 +66,21 @@ public class SwordBlockClient {
         MinecraftForge.EVENT_BUS.register(this);
     }
 
+    // Викликається, коли блок відбив удар: скидаємо стан і вмикаємо кулдаун блоку
     public static void onBlockBroken() {
+        SwordBlock.clientBlockCooldownUntil =
+                Minecraft.getSystemTime() + SwordBlock.BLOCK_COOLDOWN_MS;
+
         if (instance == null) return;
         instance.holding = false;
         instance.started = false;
         instance.startMs = Minecraft.getSystemTime();
         SwordBlock.clientPending = false;
         SwordBlock.clientAllow = false;
+    }
+
+    private static boolean blockCooling() {
+        return Minecraft.getSystemTime() < SwordBlock.clientBlockCooldownUntil;
     }
 
     private static boolean isSword(ItemStack stack) {
@@ -83,6 +94,7 @@ public class SwordBlockClient {
         Minecraft mc = Minecraft.getMinecraft();
         EntityPlayer player = mc.thePlayer;
         if (player == null || mc.theWorld == null) {
+            SwordBlock.clientBlockCooldownUntil = 0L;
             reset();
             return;
         }
@@ -103,8 +115,10 @@ public class SwordBlockClient {
         boolean keyDown = isSword(held) && mc.currentScreen == null
                 && mc.gameSettings.keyBindUseItem.getIsKeyPressed();
 
-        // ПКМ, натиснуту під час кулдауну, блокуємо, поки її не відпустять
-        if (keyDown && isSword(held) && SwordCooldown.onCooldown(player)) {
+        // ПКМ, натиснуту під час кулдауну (удару або відбитого блоку),
+        // блокуємо, поки її не відпустять
+        if (keyDown && isSword(held)
+                && (SwordCooldown.onCooldown(player) || blockCooling())) {
             locked = true;
         }
         if (!keyDown) {
@@ -191,7 +205,7 @@ public class SwordBlockClient {
         }
     }
 
-    // Приціл: повзунок поки йде відлік, потім статичний щит
+    // Приціл: кулдаун після блоку, повзунок поки йде відлік, потім статичний щит
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onCrosshair(RenderGameOverlayEvent.Pre event) {
         if (event.type != RenderGameOverlayEvent.ElementType.CROSSHAIRS) return;
@@ -204,7 +218,12 @@ public class SwordBlockClient {
         if (!isSword(held)) return;
 
         ResourceLocation texture;
-        if (player.isUsingItem() && held.getItemUseAction() == EnumAction.block) {
+        float scale = CROSSHAIR_SCALE;
+        // Хрестик кулдауну лише поки тримають ПКМ під час кулдауну блоку
+        if (blockCooling() && mc.gameSettings.keyBindUseItem.getIsKeyPressed()) {
+            texture = COOLDOWN;
+            scale = 1.0F; // такого ж розміру, як приціл кулдауну удару
+        } else if (player.isUsingItem() && held.getItemUseAction() == EnumAction.block) {
             texture = ACTIVE;
         } else if (holding && SwordBlock.clientPending && !started) {
             float progress = (Minecraft.getSystemTime() - startMs) / (float) SwordBlock.REQUIRED_MS;
@@ -225,7 +244,7 @@ public class SwordBlockClient {
         GL11.glPushMatrix();
         GL11.glTranslatef(event.resolution.getScaledWidth() / 2.0F,
                 event.resolution.getScaledHeight() / 2.0F, 0.0F);
-        GL11.glScalef(CROSSHAIR_SCALE, CROSSHAIR_SCALE, 1.0F);
+        GL11.glScalef(scale, scale, 1.0F);
         Gui.func_146110_a(-SIZE / 2, -SIZE / 2, 0.0F, 0.0F, SIZE, SIZE, SIZE, SIZE);
         GL11.glPopMatrix();
 

@@ -57,6 +57,9 @@ public class SwordBlockDefense {
 
         playParrySound(player);
 
+        // Кулдаун блоку: ПКМ не працює 0,5 с після успішного відбиття
+        SwordBlock.startBlockCooldown(player);
+
         // Скидаємо блок на сервері та синхронізуємо скидання з клієнтом
         player.clearItemInUse();
         if (player instanceof EntityPlayerMP) {

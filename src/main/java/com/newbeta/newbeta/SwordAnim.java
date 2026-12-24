@@ -8,7 +8,7 @@ import net.minecraft.entity.player.EntityPlayer;
 @SideOnly(Side.CLIENT)
 public class SwordAnim {
 
-    private static final long SWING_MS = 300L;       // стільки триватиме анімація кадрів
+    private static final long SWING_MS = 300L;
     private static final long SOUND_DELAY_MS = 0L;   // без затримки
 
     private static long startMs = -1L;
@@ -19,24 +19,21 @@ public class SwordAnim {
         soundPlayed = false;
     }
 
-    // Замах уже минув, а кулдаун ще триває (використовує SwordClient)
+    // Скільки часу минуло від початку удару
+    public static long getElapsed() {
+        return startMs < 0 ? Long.MAX_VALUE : Minecraft.getSystemTime() - startMs;
+    }
+
+    // Використовує SwordClient
     public static boolean isPosing(EntityPlayer player) {
         return player != null
                 && SwordCooldown.onCooldown(player)
-                && Minecraft.getSystemTime() - startMs >= SWING_MS;
-    }
-
-    // Кадр 0 = спокій, решта програються під час удару
-    public static int getFrame(int frames) {
-        long time = Minecraft.getSystemTime() - startMs;
-        if (frames <= 1 || startMs < 0 || time >= SWING_MS) return 0;
-        return 1 + (int) (time * (frames - 1) / SWING_MS);
+                && getElapsed() >= SWING_MS;
     }
 
     // Викликається кожен кадр із SwordClient
     public static void updateSound() {
-        if (soundPlayed
-                || Minecraft.getSystemTime() - startMs < SOUND_DELAY_MS) return;
+        if (soundPlayed || getElapsed() < SOUND_DELAY_MS) return;
         soundPlayed = true;
 
         Minecraft mc = Minecraft.getMinecraft();

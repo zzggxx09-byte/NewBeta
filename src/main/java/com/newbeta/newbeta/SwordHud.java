@@ -19,19 +19,30 @@ import org.lwjgl.opengl.GL11;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @SideOnly(Side.CLIENT)
 public class SwordHud {
 
-    private static final int FRAMES = 1;       // кадрів у текстурі (в ряд зліва направо)
-    private static final float HEIGHT = 1.0F;  // 1.0 = від низу до самого верху
-    private static final int OFFSET_X = 0;     // більше = правіше
-    private static final int OFFSET_Y = 0;     // більше = нижче
+    // Скільки мілісекунд тримається один кадр (менше = швидше)
+    private static final long WALK_MS = 120L;
+    private static final long USE_MS = 80L;     // ламання і взаємодія
+    private static final long ATTACK_MS = 60L;  // удар по мобу
+
+    private static final float HEIGHT = 1.0F;   // 1.0 = від низу до самого верху
+    private static final int OFFSET_X = 0;      // більше = правіше
+    private static final int OFFSET_Y = 0;      // більше = нижче
+
+    private long walkStart = -1L;
+    private long useStart = -1L;
 
     // ширина і висота кожної текстури; {0, 0} = файлу немає
     private final Map<ResourceLocation, int[]> sizes = new HashMap<ResourceLocation, int[]>();
+    private final Map<String, List<ResourceLocation>> animations =
+            new HashMap<String, List<ResourceLocation>>();
 
     @SubscribeEvent
     public void onOverlay(RenderGameOverlayEvent.Pre event) {
@@ -46,27 +57,21 @@ public class SwordHud {
         if (stack == null || !(MinecraftForgeClient.getItemRenderer(
                 stack, ItemRenderType.EQUIPPED_FIRST_PERSON) instanceof SwordRenderer)) return;
 
-        // Своя текстура для меча, інакше спільна sword.png
+        // Своя текстура для меча, інакше спільна sword
         String name = Item.itemRegistry.getNameForObject(stack.getItem());
         name = name.substring(name.indexOf(':') + 1);
-        ResourceLocation texture = new ResourceLocation("newbeta", "textures/weapons/" + name + ".png");
+        if (getSize(mc, location(name))[0] == 0) name = "sword";
+
+        ResourceLocation texture = chooseFrame(mc, player, name);
         int[] size = getSize(mc, texture);
-        if (size[0] == 0) {
-            texture = new ResourceLocation("newbeta", "textures/weapons/sword.png");
-            size = getSize(mc, texture);
-            if (size[0] == 0) return;
-        }
+        if (size[0] == 0) return;
 
         float screenW = event.resolution.getScaledWidth();
         float screenH = event.resolution.getScaledHeight();
         float h = screenH * HEIGHT;
-        float w = h * (size[0] / (float) FRAMES) / size[1];
+        float w = h * size[0] / size[1];
         float x = screenW - w + OFFSET_X;
         float y = screenH - h + OFFSET_Y;
-
-        int frame = SwordAnim.getFrame(FRAMES);
-        double u0 = frame / (double) FRAMES;
-        double u1 = (frame + 1) / (double) FRAMES;
         float light = getLight(mc.theWorld, player);
 
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_CURRENT_BIT);
@@ -78,13 +83,70 @@ public class SwordHud {
 
         Tessellator t = Tessellator.instance;
         t.startDrawingQuads();
-        t.addVertexWithUV(x, y + h, -90.0D, u0, 1.0D);
-        t.addVertexWithUV(x + w, y + h, -90.0D, u1, 1.0D);
-        t.addVertexWithUV(x + w, y, -90.0D, u1, 0.0D);
-        t.addVertexWithUV(x, y, -90.0D, u0, 0.0D);
+        t.addVertexWithUV(x, y + h, -90.0D, 0.0D, 1.0D);
+        t.addVertexWithUV(x + w, y + h, -90.0D, 1.0D, 1.0D);
+        t.addVertexWithUV(x + w, y, -90.0D, 1.0D, 0.0D);
+        t.addVertexWithUV(x, y, -90.0D, 0.0D, 0.0D);
         t.draw();
 
         GL11.glPopAttrib();
+    }
+
+    // Пріоритет: удар, потім взаємодія, потім ходьба, потім спокій
+    private ResourceLocation chooseFrame(Minecraft mc, EntityClientPlayerMP player, String name) {
+        long now = Minecraft.getSystemTime();
+
+        List<ResourceLocation> attack = getFrames(mc, name + "_attack");
+        long attackTime = SwordAnim.getElapsed();
+        if (attackTime < attack.size() * ATTACK_MS) {
+            useStart = -1L;
+            return attack.get((int) (attackTime / ATTACK_MS));
+        }
+
+        List<ResourceLocation> use = getFrames(mc, name + "_use");
+        boolean using = player.isSwingInProgress && !SwordCooldown.onCooldown(player);
+        if (using && useStart < 0) useStart = now;
+        if (useStart >= 0 && !use.isEmpty()) {
+            long time = now - useStart;
+            long duration = use.size() * USE_MS;
+            // почата анімація догравається до кінця
+            if (time < duration || using) {
+                return use.get((int) (time % duration / USE_MS));
+            }
+        }
+        if (!using) useStart = -1L;
+
+        List<ResourceLocation> walk = getFrames(mc, name + "_walk");
+        double dx = player.posX - player.prevPosX;
+        double dz = player.posZ - player.prevPosZ;
+        boolean walking = player.onGround && dx * dx + dz * dz > 0.001D;
+        if (!walking) {
+            walkStart = -1L;
+        } else if (!walk.isEmpty()) {
+            if (walkStart < 0) walkStart = now;
+            return walk.get((int) ((now - walkStart) / WALK_MS % walk.size()));
+        }
+
+        return location(name);
+    }
+
+    // Шукає файли prefix_1, prefix_2, ... поки вони є
+    private List<ResourceLocation> getFrames(Minecraft mc, String prefix) {
+        List<ResourceLocation> frames = animations.get(prefix);
+        if (frames != null) return frames;
+
+        frames = new ArrayList<ResourceLocation>();
+        for (int i = 1; ; i++) {
+            ResourceLocation frame = location(prefix + "_" + i);
+            if (getSize(mc, frame)[0] == 0) break;
+            frames.add(frame);
+        }
+        animations.put(prefix, frames);
+        return frames;
+    }
+
+    private ResourceLocation location(String file) {
+        return new ResourceLocation("newbeta", "textures/weapons/" + file + ".png");
     }
 
     private int[] getSize(Minecraft mc, ResourceLocation texture) {
@@ -101,7 +163,7 @@ public class SwordHud {
                 in.close();
             }
         } catch (Exception ignored) {
-            // текстури ще немає
+            // такого файлу немає
         }
         sizes.put(texture, size);
         return size;

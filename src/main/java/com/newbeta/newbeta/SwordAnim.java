@@ -3,6 +3,7 @@ package com.newbeta.newbeta;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.Minecraft;
+import net.minecraft.entity.player.EntityPlayer;
 
 @SideOnly(Side.CLIENT)
 public class SwordAnim {
@@ -16,6 +17,13 @@ public class SwordAnim {
     public static void start() {
         startMs = Minecraft.getSystemTime();
         soundPlayed = false;
+    }
+
+    // Замах уже минув, а кулдаун ще триває (використовує SwordClient)
+    public static boolean isPosing(EntityPlayer player) {
+        return player != null
+                && SwordCooldown.onCooldown(player)
+                && Minecraft.getSystemTime() - startMs >= SWING_MS;
     }
 
     // Кадр 0 = спокій, решта програються під час удару

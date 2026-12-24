@@ -26,8 +26,8 @@ import java.util.Map;
 public class SwordHud {
 
     private static final int FRAMES = 1;       // кадрів у текстурі (в ряд зліва направо)
-    private static final float HEIGHT = 0.60F; // висота меча: частка висоти екрана
-    private static final float POS_X = 0.70F;  // центр по ширині: 0 = зліва, 1 = справа
+    private static final float HEIGHT = 1.0F;  // 1.0 = від низу до самого верху
+    private static final int OFFSET_X = 0;     // більше = правіше
     private static final int OFFSET_Y = 0;     // більше = нижче
 
     // ширина і висота кожної текстури; {0, 0} = файлу немає
@@ -61,7 +61,7 @@ public class SwordHud {
         float screenH = event.resolution.getScaledHeight();
         float h = screenH * HEIGHT;
         float w = h * (size[0] / (float) FRAMES) / size[1];
-        float x = screenW * POS_X - w / 2.0F;
+        float x = screenW - w + OFFSET_X;
         float y = screenH - h + OFFSET_Y;
 
         int frame = SwordAnim.getFrame(FRAMES);
